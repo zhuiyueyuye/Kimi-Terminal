@@ -7,7 +7,6 @@ import { CloseButton } from '../common/close-button'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'
 import { DropdownSelect } from '../common/dropdown-select'
 import { StableButtonContent, StableButtonLabel } from '../common/stable-button-content'
-import { WorkspaceLoadingState } from '../common/workspace-loading-state'
 import { t, formatMessage } from '../../i18n'
 
 const initialDraft = (): SshForwardRule => ({
@@ -126,9 +125,7 @@ export function SshTunnelPanel({ tabId }: { tabId: string }) {
         {error ? <p className="ssh-tunnel-error">{error}</p> : null}
       </div>
       <div aria-busy={isLoading} className={`ssh-tunnel-list${isLoading ? ' is-loading' : ''}`}>
-        {isLoading ? (
-          <WorkspaceLoadingState label={t.loadingTunnels} />
-        ) : tunnels.length ? (
+        {isLoading ? null : tunnels.length ? (
           tunnels.map((tunnel) => (
             <TunnelRow key={tunnel.id} tabId={tabId} tunnel={tunnel} onChange={setTunnels} onError={setError} />
           ))

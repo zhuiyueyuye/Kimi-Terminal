@@ -27,12 +27,6 @@ export type StoredMainTabUiState = {
   systemSidebarCollapsedByTabId: Record<string, boolean>
 }
 
-export type TerminalDockSendState = {
-  scope: SendScope
-  selectedTabIds: string[]
-  rememberSelection: boolean
-}
-
 export type WorkspaceTabContextMenu = {
   x: number
   y: number
@@ -83,7 +77,6 @@ export type WorkspaceTabsDerivedState = {
   workspaceNavDirection: WorkspaceNavigationDirection
   orderedTabs: OrderedTabEntry[]
   sessionSendTargets: SessionSendTarget[]
-  activeTerminalDockSendState: TerminalDockSendState
   isHomeWorkspaceVisible: boolean
   showSidebar: boolean
 }
@@ -126,9 +119,7 @@ export type WorkspaceTabsActionContext = Pick<
   isHomeWorkspaceVisible: boolean
   activeLocalTabIdForUi: string | null
   hasHydratedMainTabUiState: boolean
-  activeTerminalDockSendState: TerminalDockSendState
   sessionSendTargets: SessionSendTarget[]
-  setTerminalDockSendStateByTabId: Dispatch<SetStateAction<Record<string, TerminalDockSendState>>>
   setClosingSessionTabIds: Dispatch<SetStateAction<string[]>>
   tabContextMenu: WorkspaceTabContextMenu | null
   setTabContextMenu: Dispatch<SetStateAction<WorkspaceTabContextMenu | null>>

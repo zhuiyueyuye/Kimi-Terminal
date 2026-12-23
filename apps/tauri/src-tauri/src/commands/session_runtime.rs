@@ -140,8 +140,8 @@ pub(crate) async fn send_worker_cmd_with_response_timeout<T>(
 }
 
 /// Send a worker command with an optional request cancellation boundary. A
-/// command may already be queued while Copilot is waiting for its response;
-/// selecting cancellation here prevents the AI request from remaining stuck
+/// command may already be queued while the caller is waiting for its response;
+/// selecting cancellation here prevents the request from remaining stuck
 /// behind an unrelated worker operation until the normal response timeout.
 /// Timeouts also cancel the request token so an already accepted remote command
 /// cannot keep running after this IPC call has given up.
@@ -164,18 +164,18 @@ pub(crate) async fn send_worker_cmd_with_response_timeout_cancellable<T>(
     let cmd = make_cmd(tx);
     if cancellation.is_some_and(|token| token.is_cancelled()) {
         return Err(AppError::Command(
-            crate::services::action_review::AI_REQUEST_CANCELLED.to_string(),
+            crate::services::action_review::REMOTE_REQUEST_CANCELLED.to_string(),
         ));
     }
 
     // 不持有 workers 读锁跨 await：clone sender 后立即释放，避免后续写锁死锁。
-    // send 必须超时，worker 卡死时前端能拿到明确错误而不是永久 hang；Copilot
+    // send 必须超时，worker 卡死时前端能拿到明确错误而不是永久 hang；the caller
     // 还要能在 send 阶段被 Stop 立即唤醒。
     let send_result = if let Some(cancellation) = cancellation {
         tokio::select! {
             _ = cancellation.cancelled() => {
                 return Err(AppError::Command(
-                    crate::services::action_review::AI_REQUEST_CANCELLED.to_string(),
+                    crate::services::action_review::REMOTE_REQUEST_CANCELLED.to_string(),
                 ));
             }
             result = timeout(WORKER_FILE_CMD_SEND_TIMEOUT, sender.send(cmd)) => result,
@@ -206,7 +206,7 @@ pub(crate) async fn send_worker_cmd_with_response_timeout_cancellable<T>(
         tokio::select! {
             _ = cancellation.cancelled() => {
                 return Err(AppError::Command(
-                    crate::services::action_review::AI_REQUEST_CANCELLED.to_string(),
+                    crate::services::action_review::REMOTE_REQUEST_CANCELLED.to_string(),
                 ));
             }
             result = timeout(response_timeout, rx) => result,
@@ -511,7 +511,7 @@ async fn cleanup_unattached_session(
         .write()
         .await
         .retain(|root_id, active_tab_id| root_id != tab_id && active_tab_id != tab_id);
-    state.remove_ai_session_revision(tab_id).await;
+    state.remove_terminal_session_revision(tab_id).await;
     state.forget_terminal_output_tab(tab_id);
 }
 

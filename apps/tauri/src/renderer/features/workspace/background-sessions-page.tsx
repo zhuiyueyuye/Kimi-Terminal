@@ -53,9 +53,6 @@ function sessionSourceLabel(source: WorkspaceTab['source']) {
   if (source === 'cli') {
     return t.sessionSourceCli
   }
-  if (source === 'mcp') {
-    return t.sessionSourceMcp
-  }
   return '—'
 }
 

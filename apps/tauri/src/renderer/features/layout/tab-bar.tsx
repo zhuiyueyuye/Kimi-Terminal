@@ -9,7 +9,7 @@ import { CloseButton } from '../common/close-button'
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
 import { AppIcon } from '../common/app-icon'
 import { StatusIndicator } from '../common/status-indicator'
-import { useBroadcastInput } from '../common/broadcast-input-context'
+import { BroadcastButton } from './workspace-tools'
 import { usePointerSortFallback } from '../../hooks/use-pointer-sort-fallback'
 import type { HostNavigation } from './use-host-navigation'
 
@@ -94,7 +94,6 @@ export function TabBar({
   orderedTabs,
   hostNavigation
 }: TabBarProps) {
-  const broadcast = useBroadcastInput()
   const visibleTabs = hostNavigation ? hostNavigation.activeEntries : orderedTabs
   const focusModeLabel = isWorkspaceFocusMode ? t.exitWorkspaceFocusMode : t.enterWorkspaceFocusMode
   const suppressTabClickRef = useRef(false)
@@ -253,15 +252,7 @@ export function TabBar({
         </div>
         {!toolsInMenubar ? (
           <div className="window-tools">
-            <label className="broadcast-input-toggle">
-              <input
-                type="checkbox"
-                checked={broadcast.enabled}
-                onChange={broadcast.toggleEnabled}
-                aria-label="广播输入"
-              />
-              <span>广播输入</span>
-            </label>
+            <BroadcastButton />
             {activeSessionTabId && !activeHomeTabId ? (
               <button
                 className="connection-manager-button"

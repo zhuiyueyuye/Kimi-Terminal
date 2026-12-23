@@ -34,8 +34,8 @@ mod tests {
         assert_eq!(EXEC_CHANNEL_OPEN_RETRY_ATTEMPTS, 3);
         assert_eq!(EXEC_CHANNEL_OPEN_RETRY_DELAY, Duration::from_millis(150));
         assert!(is_retryable_exec_channel_open_error("channel open rejected"));
-        assert!(!is_retryable_exec_channel_open_error("AI_REQUEST_TIMEOUT"));
-        assert!(!is_retryable_exec_channel_open_error("AI_REQUEST_CANCELLED"));
+        assert!(!is_retryable_exec_channel_open_error("REMOTE_REQUEST_TIMEOUT"));
+        assert!(!is_retryable_exec_channel_open_error("REMOTE_REQUEST_CANCELLED"));
     }
 
     #[test]

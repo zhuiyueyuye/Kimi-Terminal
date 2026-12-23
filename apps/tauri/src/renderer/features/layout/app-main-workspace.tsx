@@ -1,6 +1,11 @@
 import './app-main-workspace.css'
 import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react'
-import { DEFAULT_UI_ZOOM_PERCENT, MAX_UI_ZOOM_PERCENT, MIN_UI_ZOOM_PERCENT, UI_ZOOM_PERCENT_STEP } from '@kimiterminal/core'
+import {
+  DEFAULT_UI_ZOOM_PERCENT,
+  MAX_UI_ZOOM_PERCENT,
+  MIN_UI_ZOOM_PERCENT,
+  UI_ZOOM_PERCENT_STEP
+} from '@kimiterminal/core'
 import { ConnectionSidebar } from './connection-sidebar'
 import { WorkspaceFileHostContext } from './workspace-file-host'
 import { WorkspaceTools } from './workspace-tools'
@@ -52,7 +57,6 @@ export function AppMainWorkspace({ model }: { model: AppViewModel }) {
   } = shell
   const {
     isWorkspaceTransitionActive,
-    isWorkspaceSwitching,
     visibleWorkspaceTabs,
     backgroundWorkspaceTabs,
     activeLocalTab,
@@ -68,9 +72,6 @@ export function AppMainWorkspace({ model }: { model: AppViewModel }) {
     workspaceNavDirection,
     orderedTabs,
     sessionSendTargets,
-    activeTerminalDockSendState,
-    updateTerminalDockSendScope,
-    updateTerminalDockSelectedTabIds,
     sendTerminalCommand,
     openProfile,
     openLocalTerminal,
@@ -443,8 +444,6 @@ export function AppMainWorkspace({ model }: { model: AppViewModel }) {
                 onFilePanelSnapTargetCommit={commitActiveFilePanelSnapTarget}
                 rememberFilePanelRatio={filePanelRememberRatio}
                 sendTargets={sessionSendTargets}
-                terminalDockSendScope={activeTerminalDockSendState.scope}
-                terminalDockSelectedTabIds={activeTerminalDockSendState.selectedTabIds}
                 commandFolders={workspace.commandFolders || []}
                 commandTemplates={workspace.commandTemplates || []}
                 folders={workspace.folders || []}
@@ -455,7 +454,6 @@ export function AppMainWorkspace({ model }: { model: AppViewModel }) {
                 isLocalNetworkShare={workspaceState.isLocalNetworkShare}
                 isLocalDirectoryLoading={shell.isLocalDirectoryLoading}
                 isWorkspaceRefreshing={isWorkspaceRefreshing}
-                isWorkspaceSwitching={isWorkspaceSwitching}
                 canPasteToLocal={canPasteIntoLocal}
                 canPasteToRemote={canPasteIntoRemote}
                 clipboardStatusText={clipboardStatusText}
@@ -477,8 +475,6 @@ export function AppMainWorkspace({ model }: { model: AppViewModel }) {
                   }
                   return false
                 }}
-                onTerminalDockSendScopeChange={updateTerminalDockSendScope}
-                onTerminalDockSelectedTabIdsChange={updateTerminalDockSelectedTabIds}
                 onOpenCommandManager={openCommandManager}
                 onOpenFileTransfers={openFileTransfers}
                 profiles={workspace.profiles}

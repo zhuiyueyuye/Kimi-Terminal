@@ -199,36 +199,7 @@ pub async fn app_delete_profile(
 ) -> Result<serde_json::Value, AppError> {
     let _guard = lock_library_after_transfer_hydration(&app).await?;
     crate::services::profile_ops::delete_profile(&app, &profile_id)?;
-    if let Err(error) = clear_deleted_profile_from_mcp_policy(&app, &profile_id) {
-        crate::services::logging::warn(
-            &app,
-            "ui-preferences",
-            format!("failed to clean deleted profile from MCP policy: {error}"),
-        );
-    }
     get_workspace_snapshot_and_emit(&app).await
-}
-
-fn clear_deleted_profile_from_mcp_policy(
-    app: &AppHandle,
-    profile_id: &str,
-) -> Result<(), AppError> {
-    let mut preferences = app_get_ui_preferences(app.clone())?;
-    let original_len = preferences.mcp_agent.allowed_profile_ids.len();
-    preferences
-        .mcp_agent
-        .allowed_profile_ids
-        .retain(|allowed_id| allowed_id != profile_id);
-    if preferences.mcp_agent.allowed_profile_ids.len() == original_len {
-        return Ok(());
-    }
-
-    let path = crate::storage::state_path(app)?;
-    let content = serde_json::to_string_pretty(&preferences)
-        .map_err(|error| AppError::Serialization(error.to_string()))?;
-    std::fs::write(path, content).map_err(|error| AppError::Storage(error.to_string()))?;
-    let _ = app.emit("app:ui-preferences-changed", &preferences);
-    Ok(())
 }
 
 #[tauri::command]

@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { SelectionControl } from '../common/selection-control'
-import { ExternalOperationConfirmation } from '../connections/external-operation-confirmation'
 import { ConnectionImportPreviewModal } from '../connections/connection-import-preview-modal'
 import { ModalPortalManager, type FileActionModalBinding } from './modal-portal-manager'
 import type { AppViewModel } from './app-view-model'
 import { setLocale, t } from '../../i18n'
 
 export function AppModalPortals({ model }: { model: AppViewModel }) {
-  const { route, shell, workspace: workspaceState, data } = model
-  const { isMainWorkspaceWindow } = route
+  const { shell, workspace: workspaceState, data } = model
   const {
     workspace,
     desktopApi,
@@ -22,11 +20,6 @@ export function AppModalPortals({ model }: { model: AppViewModel }) {
     connectionImportPlan,
     setConnectionImportPlan,
     commitConnectionJsonPreview,
-    actionApprovalRequests,
-    resolvingActionApprovalId,
-    riskAcknowledgedRequestId,
-    setRiskAcknowledgedRequestId,
-    resolveActionApproval,
     setThemeConfig,
     setCustomThemes,
     settingsInitialTab
@@ -440,18 +433,6 @@ export function AppModalPortals({ model }: { model: AppViewModel }) {
         }
         windowCloseConfirm={windowCloseConfirmProps}
       />
-      {isMainWorkspaceWindow && actionApprovalRequests[0] ? (
-        <ExternalOperationConfirmation
-          key={actionApprovalRequests[0].requestId}
-          request={actionApprovalRequests[0]}
-          isSubmitting={resolvingActionApprovalId === actionApprovalRequests[0].requestId}
-          riskAcknowledged={riskAcknowledgedRequestId === actionApprovalRequests[0].requestId}
-          onRiskAcknowledged={(value) =>
-            setRiskAcknowledgedRequestId(value ? actionApprovalRequests[0].requestId : null)
-          }
-          onResolve={(approved) => void resolveActionApproval(approved)}
-        />
-      ) : null}
     </>
   )
 }

@@ -446,34 +446,3 @@
   margin: 0;
   line-height: 1.4;
 }
-
-/* Compact responsive styling for Overview page when AI Copilot panel is active */
-.fs-shell.has-ai-copilot .overview-page {
-  padding: 20px 24px 16px;
-  gap: 16px;
-}
-
-.fs-shell.has-ai-copilot .overview-hero {
-  padding: 16px 0 12px;
-}
-
-.fs-shell.has-ai-copilot .hero-title {
-  font-size: 24px;
-  margin-bottom: 8px;
-}
-
-.fs-shell.has-ai-copilot .hero-subtitle {
-  font-size: 13px;
-  margin-bottom: 18px;
-}
-
-.fs-shell.has-ai-copilot .hero-btn {
-  height: 36px;
-  padding: 0 16px;
-  font-size: 12px;
-}
-
-.fs-shell.has-ai-copilot .recent-grid {
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  column-gap: 20px;
-}

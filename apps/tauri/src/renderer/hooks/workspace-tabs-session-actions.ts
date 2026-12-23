@@ -32,9 +32,7 @@ export function createWorkspaceTabsSessionActions(context: WorkspaceTabsActionCo
     setTabOrder,
     visibleWorkspaceTabs,
     activePaneTab,
-    activeTerminalDockSendState,
     sessionSendTargets,
-    setTerminalDockSendStateByTabId,
     setClosingSessionTabIds,
     pendingHomeReplacementKeyRef,
     pendingProfileOpenIdRef,
@@ -44,46 +42,6 @@ export function createWorkspaceTabsSessionActions(context: WorkspaceTabsActionCo
   const applySnapshot = (snapshot: WorkspaceSnapshot) => {
     setClosingSessionTabIds((current) => current.filter((tabId) => snapshot.tabs.some((tab) => tab.id === tabId)))
     onSnapshot(snapshot)
-  }
-
-  const updateTerminalDockSendState = (
-    updater: (current: typeof activeTerminalDockSendState) => typeof activeTerminalDockSendState
-  ) => {
-    if (!activePaneTab) {
-      return
-    }
-
-    setTerminalDockSendStateByTabId((currentByTabId) => {
-      const current = currentByTabId[activePaneTab.id] ?? activeTerminalDockSendState
-      const next = updater(current)
-      return {
-        ...currentByTabId,
-        [activePaneTab.id]: {
-          ...next,
-          selectedTabIds: next.selectedTabIds.filter((tabId) =>
-            sessionSendTargets.some((target) => target.tabId === tabId)
-          )
-        }
-      }
-    })
-  }
-
-  const updateTerminalDockSendScope = (scope: SendScope, rememberSelection: boolean) => {
-    updateTerminalDockSendState((current) => ({
-      ...current,
-      scope,
-      rememberSelection,
-      selectedTabIds: scope === 'selected-ssh' ? current.selectedTabIds : []
-    }))
-  }
-
-  const updateTerminalDockSelectedTabIds = (selectedTabIds: string[], rememberSelection: boolean) => {
-    updateTerminalDockSendState((current) => ({
-      ...current,
-      scope: 'selected-ssh',
-      selectedTabIds,
-      rememberSelection
-    }))
   }
 
   const sendTerminalCommand = async (
@@ -96,9 +54,8 @@ export function createWorkspaceTabsSessionActions(context: WorkspaceTabsActionCo
       return
     }
 
-    const usesDockState = options === undefined && scope === undefined && selectedTabIds === undefined
-    const effectiveScope = scope ?? activeTerminalDockSendState.scope
-    const effectiveSelectedTabIds = selectedTabIds ?? activeTerminalDockSendState.selectedTabIds
+    const effectiveScope = scope ?? 'current'
+    const effectiveSelectedTabIds = selectedTabIds ?? []
     const targetIds = resolveSelectedTabIds(effectiveScope, activePaneTab, effectiveSelectedTabIds, sessionSendTargets)
 
     if (!targetIds.length) {
@@ -117,17 +74,6 @@ export function createWorkspaceTabsSessionActions(context: WorkspaceTabsActionCo
     } catch (error) {
       onError('发送终端命令', error)
       throw error
-    } finally {
-      if (usesDockState && !activeTerminalDockSendState.rememberSelection && activePaneTab) {
-        setTerminalDockSendStateByTabId((current) => ({
-          ...current,
-          [activePaneTab.id]: {
-            scope: 'current',
-            selectedTabIds: [],
-            rememberSelection: false
-          }
-        }))
-      }
     }
   }
 
@@ -185,7 +131,7 @@ export function createWorkspaceTabsSessionActions(context: WorkspaceTabsActionCo
     await openProfileInCurrentWorkspace(profileId)
   }
 
-  const openLocalTerminal = async (options?: LocalTerminalLaunchOptions, startupCommand?: string) => {
+  const openLocalTerminal = async (options?: LocalTerminalLaunchOptions) => {
     if (!desktopApi) {
       return
     }
@@ -206,13 +152,6 @@ export function createWorkspaceTabsSessionActions(context: WorkspaceTabsActionCo
       }
       pendingHomeReplacementKeyRef.current = null
       setActiveLocalTabId(null)
-      if (startupCommand && snapshot.activeTabId) {
-        try {
-          await desktopApi.writeTerminal(snapshot.activeTabId, `${startupCommand}\r`)
-        } catch (error) {
-          onError('启动本地 Agent', error)
-        }
-      }
     } catch (error) {
       pendingHomeReplacementKeyRef.current = null
       onError('打开本地终端', error)
@@ -463,9 +402,6 @@ export function createWorkspaceTabsSessionActions(context: WorkspaceTabsActionCo
     openLocalTerminal,
     openProfile,
     reconnectSessionTab,
-    sendTerminalCommand,
-    updateTerminalDockSendState,
-    updateTerminalDockSelectedTabIds,
-    updateTerminalDockSendScope
+    sendTerminalCommand
   }
 }

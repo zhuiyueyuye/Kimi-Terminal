@@ -271,8 +271,6 @@
   --terminal-frame-gradient: var(--ref-terminal-frame-gradient, none);
   --terminal-right-frame-outer: var(--surface-toolbar);
   --terminal-right-frame-accent: var(--border-default);
-  --terminal-dock-shadow: var(--shadow-lg);
-  --terminal-dock-header-shadow: var(--shadow-md);
 
   /* Controls & Modals */
   --control-shadow: var(--shadow-xs);
@@ -330,7 +328,6 @@
   --theme-surface-secondary: var(--surface-sidebar);
   --theme-surface-elevated: var(--surface-elevated);
   --theme-sidebar-background: var(--surface-sidebar);
-  --theme-terminal-dock-surface: var(--surface-panel);
   --theme-sidebar-backdrop-filter: none;
   --theme-text-primary: var(--text-primary);
   --theme-text-secondary: var(--text-secondary);

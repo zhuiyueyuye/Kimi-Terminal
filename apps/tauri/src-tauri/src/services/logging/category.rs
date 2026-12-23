@@ -60,7 +60,7 @@ impl LogCategory {
             "storage" | "profile" => Some(Self::Storage),
             "security" => Some(Self::Security),
             "update" | "updates" => Some(Self::Updates),
-            "integration" | "mcp" | "ai" | "webdav" | "s3" => Some(Self::Integration),
+            "integration" | "webdav" | "s3" => Some(Self::Integration),
             "logging" => Some(Self::Logging),
             _ => None,
         }

@@ -190,17 +190,17 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn ai_session_revision_ignores_output_and_changes_on_target_transition() {
+    async fn terminal_session_revision_ignores_output_and_changes_on_target_transition() {
         let state = WorkspaceState::default();
 
         state.publish_terminal_output("tab-target", "prompt\r\n");
-        assert_eq!(state.ai_session_revision("tab-target").await, 0);
+        assert_eq!(state.terminal_session_revision("tab-target").await, 0);
 
-        assert_eq!(state.touch_ai_session_revision("tab-target").await, 1);
+        assert_eq!(state.touch_terminal_session_revision("tab-target").await, 1);
         state.publish_terminal_output("tab-target", "command output\r\n");
-        assert_eq!(state.ai_session_revision("tab-target").await, 1);
+        assert_eq!(state.terminal_session_revision("tab-target").await, 1);
 
-        assert_eq!(state.touch_ai_session_revision("tab-target").await, 2);
+        assert_eq!(state.touch_terminal_session_revision("tab-target").await, 2);
     }
 
     #[test]

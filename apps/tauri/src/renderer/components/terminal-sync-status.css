@@ -7,6 +7,7 @@
   height: auto;
 }
 .sync-status-banner {
+  margin-top: 7px;
   box-sizing: border-box;
   display: flex;
   align-items: center;

@@ -89,7 +89,7 @@ async fn spawn_session_for_profile(
             crate::services::SessionSnapshot {
                 transfer_endpoint: None,
                 profile_id: profile_id.to_string(),
-                ai_session_revision: "0".to_string(),
+                terminal_session_revision: "0".to_string(),
                 device_mode: crate::services::workspace::configured_device_mode_for_profile(
                     profile,
                 ),
@@ -216,7 +216,7 @@ async fn spawn_local_terminal_tab(
             crate::services::SessionSnapshot {
                 transfer_endpoint: None,
                 profile_id: "__local_terminal__".to_string(),
-                ai_session_revision: "0".to_string(),
+                terminal_session_revision: "0".to_string(),
                 device_mode: None,
                 access_host: launch.cwd.clone(),
                 summary: launch.shell.clone(),

@@ -172,14 +172,7 @@ test('a manually narrowed sidebar stays narrow when the window grows', () => {
   app.dispose()
 })
 
-function renderWorkspace({
-  home = false,
-  hostGroups = false,
-  local = false,
-  copilot = false,
-  transfers = false,
-  width = 214
-} = {}) {
+function renderWorkspace({ home = false, hostGroups = false, local = false, transfers = false, width = 214 } = {}) {
   const { AppMainWorkspace } = load('../src/renderer/features/layout/app-main-workspace.tsx', {
     require(name) {
       if (name.endsWith('.css')) return {}
@@ -215,13 +208,11 @@ function renderWorkspace({
       workspace: {
         isHomeWorkspaceVisible: home,
         isLocalTerminalWorkspace: local,
-        shouldShowAiCopilot: copilot,
         activeLocalTab: transfers ? { kind: 'transfers' } : home ? { kind: 'home' } : null,
         visibleWorkspaceTabs: [],
         localTabs: [],
         activeSidebarMetricOrder: [],
         activeSidebarMetrics: [],
-        activeTerminalDockSendState: {},
         activeSidebarWidth: width
       },
       data: {},
@@ -242,14 +233,7 @@ test('home and session titlebars and sidebars start at the same default width', 
 })
 
 test('remote, transfer and local tabs reuse the same visible terminal edge frame', () => {
-  for (const options of [
-    {},
-    { home: true },
-    { hostGroups: true },
-    { local: true },
-    { copilot: true },
-    { transfers: true }
-  ]) {
+  for (const options of [{}, { home: true }, { hostGroups: true }, { local: true }, { transfers: true }]) {
     const frame = renderWorkspace(options).children.find((child) =>
       child?.props?.className?.startsWith('terminal-right-frame')
     )

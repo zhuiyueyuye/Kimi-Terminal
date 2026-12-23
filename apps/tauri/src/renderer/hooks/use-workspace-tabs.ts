@@ -8,7 +8,6 @@ import type { OrderedTabEntry } from '../features/layout/tab-bar'
 import type {
   LocalTab,
   StoredMainTabUiState,
-  TerminalDockSendState,
   WorkspaceTabsActionContext,
   UseWorkspaceTabsOptions,
   WorkspaceStageKind,
@@ -21,7 +20,6 @@ import { createWorkspaceTabsPaneActions } from './workspace-tabs-pane-actions'
 import {
   buildOrderedTabs,
   collectPaneLeafTabIds,
-  createDefaultTerminalDockSendState,
   createInitialMainTabUiState,
   formatSystemInfoTabTitle,
   isDefaultPlaceholderHomeTab,
@@ -66,9 +64,6 @@ export function useWorkspaceTabs({
   const [nextHomeTabNumber, setNextHomeTabNumber] = useState(() => initialMainTabUiState.nextHomeTabNumber)
   const [tabOrder, setTabOrder] = useState<string[]>(() => initialMainTabUiState.tabOrder)
   const [hasHydratedMainTabUiState, setHasHydratedMainTabUiState] = useState(!isMainWorkspaceWindow)
-  const [terminalDockSendStateByTabId, setTerminalDockSendStateByTabId] = useState<
-    Record<string, TerminalDockSendState>
-  >({})
   const [draggingTabKey, setDraggingTabKey] = useState<string | null>(null)
   const [tabContextMenu, setTabContextMenu] = useState<WorkspaceTabContextMenu | null>(null)
   const [closingSessionTabIds, setClosingSessionTabIds] = useState<string[]>([])
@@ -463,43 +458,17 @@ export function useWorkspaceTabs({
     [activeTab?.id, orderedTabs, workspace.sessions]
   )
 
-  const activeTerminalDockSendState = activePaneTab
-    ? (terminalDockSendStateByTabId[activePaneTab.id] ?? createDefaultTerminalDockSendState())
-    : createDefaultTerminalDockSendState()
-
   useEffect(() => {
     if (!hasLoadedInitialSnapshot) {
       return
     }
 
     const validTabIds = new Set(workspace.tabs.map((tab) => tab.id))
-    setTerminalDockSendStateByTabId((current) => {
-      const next = Object.fromEntries(Object.entries(current).filter(([tabId]) => validTabIds.has(tabId)))
-      return Object.keys(next).length === Object.keys(current).length ? current : next
-    })
     setSystemSidebarCollapsedByTabId((current) => {
       const next = Object.fromEntries(Object.entries(current).filter(([tabId]) => validTabIds.has(tabId)))
       return Object.keys(next).length === Object.keys(current).length ? current : next
     })
   }, [hasLoadedInitialSnapshot, visibleWorkspaceTabs, workspace.tabs])
-
-  useEffect(() => {
-    const availableTargetIds = new Set(sessionSendTargets.map((target) => target.tabId))
-    setTerminalDockSendStateByTabId((current) => {
-      let changed = false
-      const next = Object.fromEntries(
-        Object.entries(current).map(([tabId, state]) => {
-          const selectedTabIds = state.selectedTabIds.filter((targetTabId) => availableTargetIds.has(targetTabId))
-          if (selectedTabIds.length !== state.selectedTabIds.length) {
-            changed = true
-            return [tabId, { ...state, selectedTabIds }]
-          }
-          return [tabId, state]
-        })
-      )
-      return changed ? next : current
-    })
-  }, [sessionSendTargets])
 
   const sessionActionContext: WorkspaceTabsActionContext = {
     desktopApi,
@@ -537,9 +506,7 @@ export function useWorkspaceTabs({
     isHomeWorkspaceVisible,
     activeLocalTabIdForUi: effectiveActiveLocalTabId,
     hasHydratedMainTabUiState,
-    activeTerminalDockSendState,
     sessionSendTargets,
-    setTerminalDockSendStateByTabId,
     setClosingSessionTabIds,
 
     tabContextMenu,
@@ -563,10 +530,7 @@ export function useWorkspaceTabs({
     openLocalTerminal,
     openProfile,
     reconnectSessionTab,
-    sendTerminalCommand,
-    updateTerminalDockSendState,
-    updateTerminalDockSelectedTabIds,
-    updateTerminalDockSendScope
+    sendTerminalCommand
   } = createWorkspaceTabsSessionActions(sessionActionContext)
 
   useEffect(() => {
@@ -667,8 +631,6 @@ export function useWorkspaceTabs({
     nextHomeTabNumber,
     tabOrder,
     hasHydratedMainTabUiState,
-    terminalDockSendStateByTabId,
-    activeTerminalDockSendState,
     draggingTabKey,
     tabContextMenu,
 
@@ -717,9 +679,6 @@ export function useWorkspaceTabs({
     startTabDrag,
     enterDraggedTab,
     endTabDrag,
-    updateTerminalDockSendState,
-    updateTerminalDockSendScope,
-    updateTerminalDockSelectedTabIds,
     sendTerminalCommand,
     splitPane,
     splitCurrentPane,

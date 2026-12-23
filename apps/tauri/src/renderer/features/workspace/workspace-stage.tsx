@@ -62,8 +62,6 @@ export function WorkspaceStage({
   onFilePanelSnapTargetCommit,
   rememberFilePanelRatio,
   sendTargets,
-  terminalDockSendScope,
-  terminalDockSelectedTabIds,
   commandFolders,
   commandTemplates,
   folders,
@@ -74,7 +72,6 @@ export function WorkspaceStage({
   isLocalNetworkShare,
   isLocalDirectoryLoading,
   isWorkspaceRefreshing,
-  isWorkspaceSwitching,
   canPasteToLocal,
   canPasteToRemote,
   clipboardStatusText,
@@ -99,8 +96,6 @@ export function WorkspaceStage({
   onExecuteCommand,
   onSendTerminalCommand,
   onSaveTemporaryCommand,
-  onTerminalDockSendScopeChange,
-  onTerminalDockSelectedTabIdsChange,
   onOpenCommandManager,
   onOpenFileTransfers,
   onChooseUploadFiles,
@@ -189,8 +184,6 @@ export function WorkspaceStage({
   onFilePanelSnapTargetCommit(target: FilePanelSnapTarget | null): void
   rememberFilePanelRatio: boolean
   sendTargets: SessionSendTarget[]
-  terminalDockSendScope: SendScope
-  terminalDockSelectedTabIds: string[]
   commandFolders: CommandFolder[]
   commandTemplates: CommandTemplate[]
   folders: ConnectionFolder[]
@@ -201,7 +194,6 @@ export function WorkspaceStage({
   isLocalNetworkShare: boolean
   isLocalDirectoryLoading: boolean
   isWorkspaceRefreshing: boolean
-  isWorkspaceSwitching: boolean
   canPasteToLocal: boolean
   canPasteToRemote: boolean
   clipboardStatusText: string | null
@@ -233,8 +225,6 @@ export function WorkspaceStage({
   onSendTerminalCommand(command: string): Promise<void>
   onSaveTemporaryCommand(command: string, appendCarriageReturn: boolean): Promise<boolean> | boolean | void
   onUpdateCommand(commandId: string, input: CommandTemplateInput): Promise<boolean> | boolean | void
-  onTerminalDockSendScopeChange(scope: SendScope, rememberSelection: boolean): void
-  onTerminalDockSelectedTabIdsChange(tabIds: string[], rememberSelection: boolean): void
   onOpenCommandManager(): void
   onOpenFileTransfers(): void
   onChooseUploadFiles(): void
@@ -366,8 +356,6 @@ export function WorkspaceStage({
         onFilePanelSnapTargetCommit={onFilePanelSnapTargetCommit}
         rememberFilePanelRatio={rememberFilePanelRatio}
         sendTargets={sendTargets}
-        terminalDockSendScope={terminalDockSendScope}
-        terminalDockSelectedTabIds={terminalDockSelectedTabIds}
         commandFolders={commandFolders}
         commandTemplates={commandTemplates}
         isBusy={isBusy}
@@ -377,7 +365,6 @@ export function WorkspaceStage({
         isLocalNetworkShare={isLocalNetworkShare}
         isLocalDirectoryLoading={isLocalDirectoryLoading}
         isWorkspaceRefreshing={isWorkspaceRefreshing}
-        isWorkspaceSwitching={isWorkspaceSwitching}
         canPasteToLocal={canPasteToLocal}
         canPasteToRemote={canPasteToRemote}
         clipboardStatusText={clipboardStatusText}
@@ -390,8 +377,6 @@ export function WorkspaceStage({
         onSendTerminalCommand={onSendTerminalCommand}
         onSaveTemporaryCommand={onSaveTemporaryCommand}
         onUpdateCommand={onUpdateCommand}
-        onTerminalDockSendScopeChange={onTerminalDockSendScopeChange}
-        onTerminalDockSelectedTabIdsChange={onTerminalDockSelectedTabIdsChange}
         onOpenCommandManager={onOpenCommandManager}
         onOpenFileTransfers={onOpenFileTransfers}
         onChooseUploadFiles={onChooseUploadFiles}
@@ -568,7 +553,6 @@ export function KeepAliveWorkspaceStage({
           filePanelRatio={tabFilePanelRatio}
           filePanelSnapTarget={tabFilePanelSnapTarget}
           activePaneTabId={isCurrentTab ? stageProps.activePaneTabId : undefined}
-          isWorkspaceSwitching={isCurrentTab ? stageProps.isWorkspaceSwitching : false}
           isWorkspaceFocusMode={tabWorkspaceFocusMode}
           isWorkspaceActive={isActive}
         />

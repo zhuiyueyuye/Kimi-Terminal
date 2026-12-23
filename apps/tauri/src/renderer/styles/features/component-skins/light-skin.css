@@ -42,10 +42,6 @@
   background: transparent;
 }
 
-:root[data-theme*='light'] .terminal-dock {
-  --terminal-dock-border: var(--border-light);
-}
-
 :root[data-theme*='light'] .terminal-find button {
   background: var(--bg-hover);
   color: var(--text-main);
@@ -110,26 +106,14 @@
   outline: none !important;
 }
 
-:root[data-theme*='light'] .ai-copilot-resizer {
-  left: -3px !important;
-  width: 6px !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-:root[data-theme*='light'] .sidebar-resizer::after,
-:root[data-theme*='light'] .ai-copilot-resizer::after {
+:root[data-theme*='light'] .sidebar-resizer::after {
   width: 2px !important;
   left: 2px !important;
   background: transparent !important;
 }
 
 :root[data-theme*='light'] .sidebar-resizer:hover::after,
-:root[data-theme*='light'] .sidebar-resizer.is-active::after,
-:root[data-theme*='light'] .ai-copilot-resizer:hover::after,
-:root[data-theme*='light'] .ai-copilot-resizer.is-active::after {
+:root[data-theme*='light'] .sidebar-resizer.is-active::after {
   background: var(--primary) !important;
 }
 

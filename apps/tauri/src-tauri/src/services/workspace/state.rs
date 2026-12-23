@@ -23,10 +23,6 @@ impl Default for WorkspaceState {
             backup_password_renderer_registration: Arc::new(RwLock::new(None)),
             pending_sudo_passwords: Arc::new(RwLock::new(HashMap::new())),
             sudo_password_renderer_registration: Arc::new(RwLock::new(None)),
-            pending_action_approvals: Arc::new(RwLock::new(HashMap::new())),
-            background_remote_commands: Arc::new(
-                crate::services::background_commands::BackgroundRemoteCommandRegistry::default(),
-            ),
             remote_forwards: Arc::new(RwLock::new(HashMap::new())),
             transfers: Arc::new(RwLock::new(Vec::new())),
             transfer_runs: Arc::new(RwLock::new(HashMap::new())),
@@ -47,7 +43,7 @@ impl Default for WorkspaceState {
             workspace_snapshot_lock: Arc::new(Mutex::new(())),
             next_workspace_snapshot_revision: Arc::new(AtomicU64::new(0)),
             active_pane_tab_id_by_root: Arc::new(RwLock::new(HashMap::new())),
-            ai_session_revisions: Arc::new(RwLock::new(HashMap::new())),
+            terminal_session_revisions: Arc::new(RwLock::new(HashMap::new())),
             #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
             downloaded_update: Arc::new(Mutex::new(None)),
         }
@@ -132,8 +128,8 @@ impl WorkspaceState {
             .is_some()
     }
 
-    pub async fn ai_session_revision(&self, tab_id: &str) -> u64 {
-        self.ai_session_revisions
+    pub async fn terminal_session_revision(&self, tab_id: &str) -> u64 {
+        self.terminal_session_revisions
             .read()
             .await
             .get(tab_id)
@@ -141,14 +137,14 @@ impl WorkspaceState {
             .unwrap_or_default()
     }
 
-    pub async fn touch_ai_session_revision(&self, tab_id: &str) -> u64 {
-        let mut revisions = self.ai_session_revisions.write().await;
+    pub async fn touch_terminal_session_revision(&self, tab_id: &str) -> u64 {
+        let mut revisions = self.terminal_session_revisions.write().await;
         let revision = revisions.entry(tab_id.to_string()).or_default();
         *revision = revision.saturating_add(1);
         *revision
     }
 
-    pub async fn remove_ai_session_revision(&self, tab_id: &str) {
-        self.ai_session_revisions.write().await.remove(tab_id);
+    pub async fn remove_terminal_session_revision(&self, tab_id: &str) {
+        self.terminal_session_revisions.write().await.remove(tab_id);
     }
 }

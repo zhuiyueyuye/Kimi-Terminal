@@ -81,13 +81,13 @@ mod tests {
         ));
         let source = root.join("app-data");
         let current = root.join("portable").join("config");
-        fs::create_dir_all(source.join("ai-conversations")).unwrap();
+        fs::create_dir_all(source.join("ssh-keys")).unwrap();
         fs::create_dir_all(&current).unwrap();
         fs::write(source.join("profiles.json"), b"profiles").unwrap();
         fs::write(source.join("secret-store-v1.key"), b"seed").unwrap();
         fs::write(
-            source.join("ai-conversations").join("conversation.json"),
-            b"conversation",
+            source.join("ssh-keys").join("fixture.txt"),
+            b"fixture",
         )
         .unwrap();
         fs::write(source.join("mcp-runtime.json"), b"stale runtime").unwrap();
@@ -105,8 +105,8 @@ mod tests {
             b"seed"
         );
         assert_eq!(
-            fs::read(current.join("ai-conversations").join("conversation.json")).unwrap(),
-            b"conversation"
+            fs::read(current.join("ssh-keys").join("fixture.txt")).unwrap(),
+            b"fixture"
         );
         assert!(!current.join("mcp-runtime.json").exists());
         assert!(!current.join("logs").exists());

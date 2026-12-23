@@ -85,8 +85,6 @@ pub struct UiPreferences {
     pub resource_monitoring_metric_order: Vec<String>,
     #[serde(default)]
     pub connection_defaults: SshConnectionDefaults,
-    #[serde(default)]
-    pub mcp_agent: McpAgentPreferences,
     #[serde(default = "default_overview_show_stats")]
     pub overview_show_stats: bool,
     #[serde(default = "default_overview_show_recent")]
@@ -127,7 +125,6 @@ pub struct UiPreferencesInput {
     pub resource_monitoring_metrics: Option<Vec<String>>,
     pub resource_monitoring_metric_order: Option<Vec<String>>,
     pub connection_defaults: Option<SshConnectionDefaultsInput>,
-    pub mcp_agent: Option<McpAgentPreferencesInput>,
     pub overview_show_stats: Option<bool>,
     pub overview_show_recent: Option<bool>,
     pub overview_show_all_connections: Option<bool>,
@@ -314,42 +311,6 @@ fn default_reconnect_mode() -> String {
 
 fn default_legacy_algorithms() -> bool {
     false
-}
-
-fn default_mcp_connection_scope() -> String {
-    "selected-connections".to_string()
-}
-
-fn default_mcp_operation_policy() -> String {
-    "basic-safe-operations".to_string()
-}
-
-fn normalize_mcp_operation_policy(operation_policy: &str) -> String {
-    match operation_policy {
-        "read-only" => "read-only".to_string(),
-        // Keep the previous persisted value readable, but write the clearer
-        // policy name back whenever preferences are saved.
-        "approved-operations" | "basic-safe-operations" => "basic-safe-operations".to_string(),
-        "full-access" => "full-access".to_string(),
-        _ => default_mcp_operation_policy(),
-    }
-}
-
-fn normalize_mcp_allowed_profile_ids(profile_ids: Vec<String>) -> Vec<String> {
-    let mut normalized = Vec::new();
-    for profile_id in profile_ids {
-        let profile_id = profile_id.trim();
-        if profile_id.is_empty() || profile_id.len() > 256 {
-            continue;
-        }
-        if !normalized.iter().any(|existing| existing == profile_id) {
-            normalized.push(profile_id.to_string());
-        }
-        if normalized.len() >= 256 {
-            break;
-        }
-    }
-    normalized
 }
 
 fn default_overview_show_stats() -> bool {
@@ -577,39 +538,6 @@ fn normalize_ui_preferences(mut preferences: UiPreferences) -> UiPreferences {
     ) {
         preferences.connection_defaults.reconnect_mode = default_reconnect_mode();
     }
-    // DBX-style MCP policy has only two connection modes: all saved
-    // connections or an explicit allowlist. Migrate the two older runtime
-    // target modes when loading preferences. An active-session policy has no
-    // stable saved profile to recover, so it fails closed with an empty
-    // allowlist; a default-connection policy can be preserved exactly.
-    let legacy_default_profile_id = preferences
-        .mcp_agent
-        .legacy_default_profile_id
-        .take()
-        .and_then(|profile_id| {
-            let trimmed = profile_id.trim();
-            (!trimmed.is_empty() && trimmed.len() <= 256).then(|| trimmed.to_string())
-        });
-    match preferences.mcp_agent.connection_scope.as_str() {
-        "all-saved-connections" | "selected-connections" => {}
-        "active-session" => {
-            preferences.mcp_agent.connection_scope = "selected-connections".to_string();
-            preferences.mcp_agent.allowed_profile_ids.clear();
-        }
-        "default-connection" => {
-            preferences.mcp_agent.connection_scope = "selected-connections".to_string();
-            if let Some(profile_id) = legacy_default_profile_id {
-                preferences.mcp_agent.allowed_profile_ids.push(profile_id);
-            }
-        }
-        _ => {
-            preferences.mcp_agent.connection_scope = default_mcp_connection_scope();
-        }
-    }
-    preferences.mcp_agent.operation_policy =
-        normalize_mcp_operation_policy(&preferences.mcp_agent.operation_policy);
-    preferences.mcp_agent.allowed_profile_ids =
-        normalize_mcp_allowed_profile_ids(preferences.mcp_agent.allowed_profile_ids);
     preferences.overview_section_order =
         normalize_overview_section_order(preferences.overview_section_order);
     preferences.local_terminal_shells =

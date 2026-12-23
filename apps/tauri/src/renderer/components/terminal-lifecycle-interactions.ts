@@ -56,9 +56,6 @@ export function registerTerminalInteractionHandlers(
     // The earlier pointerdown/mousedown capture handlers are responsible for
     // stopping xterm's mouse-reporting handlers.
     event.stopImmediatePropagation()
-    // Read selection state when the menu is about to show: xterm.js finishes
-    // its selection on pointerup, so at contextmenu time terminal.hasSelection()
-    // is authoritative. Pointerdown/mousedown are too early.
     // Keep the terminal as the focus owner while the portal menu is open so
     // a menu click cannot make a paste target ambiguous on WebKitGTK.
     const selectedText = terminal.getSelection()
@@ -148,27 +145,26 @@ export function registerTerminalInteractionHandlers(
     (document.activeElement === terminalTextarea || isEventInsideTerminal(event))
 
   const onMouseDown = (event: MouseEvent) => {
-    if (!isSecondaryButton(event)) {
-      return
+    if (event.button === 1) {
+      openContextMenu(event)
+    } else if (isSecondaryButton(event)) {
+      event.stopImmediatePropagation()
     }
-    // Vim and other TUI programs enable xterm mouse reporting. xterm.js
-    // registers its own mousedown listener that calls ev.preventDefault() +
-    // this.focus(), suppressing the contextmenu event and sending a mouse
-    // sequence to the remote program. Stop it here so the native contextmenu
-    // event still fires and our menu can open.
-    event.stopImmediatePropagation()
   }
   const onPointerDown = (event: PointerEvent) => {
-    if (!isSecondaryButton(event)) {
-      return
-    }
-    // xterm.js 5.x uses Pointer Events for mouse reporting. Intercept the
-    // right button in the capture phase before xterm converts it into an
-    // escape sequence for Vim/nano. Do not call preventDefault(): that would
-    // break xterm.js text selection. Do not set menu state here: selection is
-    // not final until pointerup/contextmenu.
-    event.stopImmediatePropagation()
+    if (event.button === 1 || isSecondaryButton(event)) event.stopImmediatePropagation()
   }
+
+  let copyTimer: number | undefined
+  const selectionSubscription = terminal.onSelectionChange(() => {
+    window.clearTimeout(copyTimer)
+    copyTimer = undefined
+    if (!terminal.hasSelection() || !isActiveRef.current) return
+    copyTimer = window.setTimeout(() => {
+      copyTimer = undefined
+      if (terminal.hasSelection() && isActiveRef.current && isLastFocusedTerminal()) runCopy()
+    }, 80)
+  })
 
   let controlKeyActive = false
   let wheelZoomDelta = 0
@@ -318,16 +314,19 @@ export function registerTerminalInteractionHandlers(
   }
 
   const onDocumentContextMenu = (event: MouseEvent) => {
-    // Final safety net for Vim/nano with mouse reporting enabled: pointerdown
-    // and mousedown may be consumed by xterm's mouse handler before our
-    // hostRef capture runs in some WKWebView configurations. The contextmenu
-    // event is the canonical right-click event and always fires at document
-    // level, so we catch it here and verify the click landed inside our
-    // terminal before showing the menu.
-    if (!isEventInsideTerminal(event)) {
-      return
+    if (!isEventInsideTerminal(event)) return
+    if (event.button !== 2) return openContextMenu(event)
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    if (copyTimer !== undefined && terminal.hasSelection()) {
+      window.clearTimeout(copyTimer)
+      copyTimer = undefined
+      runCopy()
     }
-    openContextMenu(event)
+    markTerminalFocused()
+    terminal.focus()
+    setContextMenu(null)
+    void runPaste()
   }
   const onDocumentSelectionChange = () => {
     const selection = window.getSelection()
@@ -536,6 +535,8 @@ export function registerTerminalInteractionHandlers(
       host?.removeEventListener('pointerdown', markTerminalFocused, true)
       host?.removeEventListener('pointerenter', onHostPointerEnter)
       host?.removeEventListener('pointerleave', clearTerminalUnderPointer)
+      selectionSubscription.dispose()
+      window.clearTimeout(copyTimer)
       host?.removeEventListener('mousedown', onMouseDown, true)
       host?.removeEventListener('pointerdown', onPointerDown, true)
       window.removeEventListener('wheel', onWheel, true)

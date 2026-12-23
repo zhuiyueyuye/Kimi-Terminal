@@ -246,7 +246,7 @@ mod monitoring_control_tests {
             target_key: None,
         };
         let session = serde_json::from_value(serde_json::json!({
-            "profileId":"profile", "aiSessionRevision":"0", "accessHost":"host",
+            "profileId":"profile", "terminalSessionRevision":"0", "accessHost":"host",
             "summary":"", "terminalTranscript":"", "remotePath":"/", "followShellCwd":false,
             "remoteFilesLoading":false, "remoteFiles":[], "fileAccessMode":"user",
             "hasReusableSudoAuth":false, "connected":true,

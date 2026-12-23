@@ -1,5 +1,4 @@
 pub mod action_review;
-pub mod background_commands;
 pub mod backup_crypto;
 pub mod backup_prompt;
 pub mod connection_operations;

@@ -566,7 +566,7 @@ pub(crate) async fn open_background_exec_channel<H: Handler>(
 
     if cancellation.is_some_and(|token| token.is_cancelled()) {
         let _ = terminate_remote_exec(&channel).await;
-        return Err("AI_REQUEST_CANCELLED".to_string());
+        return Err("REMOTE_REQUEST_CANCELLED".to_string());
     }
     let (reader, writer) = channel.split();
     Ok(BackgroundExecChannel {
@@ -585,7 +585,7 @@ async fn exec_command_internal<H: Handler>(
     cancellation: Option<&tokio_util::sync::CancellationToken>,
 ) -> Result<ExecCommandResult, String> {
     if cancellation.is_some_and(|token| token.is_cancelled()) {
-        return Err("AI_REQUEST_CANCELLED".to_string());
+        return Err("REMOTE_REQUEST_CANCELLED".to_string());
     }
     let deadline = command_timeout.map(|duration| tokio::time::Instant::now() + duration);
     let mut channel = open_exec_channel_with_retry(handle, deadline, cancellation).await?;
@@ -661,7 +661,7 @@ async fn exec_command_internal<H: Handler>(
                     }
                     _ = wait_for_exec_cancellation(cancellation) => {
                         let _ = terminate_remote_exec(&channel).await;
-                        return Err("AI_REQUEST_CANCELLED".to_string());
+                        return Err("REMOTE_REQUEST_CANCELLED".to_string());
                     }
                 }
             }
@@ -673,7 +673,7 @@ async fn exec_command_internal<H: Handler>(
                     },
                     _ = wait_for_exec_cancellation(cancellation) => {
                         let _ = terminate_remote_exec(&channel).await;
-                        return Err("AI_REQUEST_CANCELLED".to_string());
+                        return Err("REMOTE_REQUEST_CANCELLED".to_string());
                     }
                 }
             }
@@ -687,7 +687,7 @@ async fn exec_command_internal<H: Handler>(
                     }
                     _ = wait_for_exec_cancellation(cancellation) => {
                         let _ = terminate_remote_exec(&channel).await;
-                        return Err("AI_REQUEST_CANCELLED".to_string());
+                        return Err("REMOTE_REQUEST_CANCELLED".to_string());
                     }
                 }
             }
@@ -696,7 +696,7 @@ async fn exec_command_internal<H: Handler>(
                     message = channel.wait() => message,
                     _ = wait_for_exec_cancellation(cancellation) => {
                         let _ = terminate_remote_exec(&channel).await;
-                        return Err("AI_REQUEST_CANCELLED".to_string());
+                        return Err("REMOTE_REQUEST_CANCELLED".to_string());
                     }
                 }
             }
@@ -824,7 +824,7 @@ async fn open_exec_channel_with_retry<H: Handler>(
 }
 
 fn is_retryable_exec_channel_open_error(error: &str) -> bool {
-    !matches!(error, "AI_REQUEST_TIMEOUT" | "AI_REQUEST_CANCELLED")
+    !matches!(error, "REMOTE_REQUEST_TIMEOUT" | "REMOTE_REQUEST_CANCELLED")
 }
 
 async fn wait_for_exec_channel_retry(
@@ -834,14 +834,14 @@ async fn wait_for_exec_channel_retry(
 ) -> Result<(), String> {
     if let Some(deadline) = deadline {
         tokio::select! {
-            _ = tokio::time::sleep_until(deadline) => Err("AI_REQUEST_TIMEOUT".to_string()),
+            _ = tokio::time::sleep_until(deadline) => Err("REMOTE_REQUEST_TIMEOUT".to_string()),
             _ = tokio::time::sleep(delay) => Ok(()),
-            _ = wait_for_exec_cancellation(cancellation) => Err("AI_REQUEST_CANCELLED".to_string()),
+            _ = wait_for_exec_cancellation(cancellation) => Err("REMOTE_REQUEST_CANCELLED".to_string()),
         }
     } else {
         tokio::select! {
             _ = tokio::time::sleep(delay) => Ok(()),
-            _ = wait_for_exec_cancellation(cancellation) => Err("AI_REQUEST_CANCELLED".to_string()),
+            _ = wait_for_exec_cancellation(cancellation) => Err("REMOTE_REQUEST_CANCELLED".to_string()),
         }
     }
 }
@@ -859,13 +859,13 @@ where
         match deadline {
             Some(deadline) => timeout_at(deadline, future)
                 .await
-                .map_err(|_| "AI_REQUEST_TIMEOUT".to_string())?
+                .map_err(|_| "REMOTE_REQUEST_TIMEOUT".to_string())?
                 .map_err(|error| error.to_string()),
             None => future.await.map_err(|error| error.to_string()),
         }
     };
     tokio::select! {
-        _ = wait_for_exec_cancellation(cancellation) => Err("AI_REQUEST_CANCELLED".to_string()),
+        _ = wait_for_exec_cancellation(cancellation) => Err("REMOTE_REQUEST_CANCELLED".to_string()),
         result = operation => result,
     }
 }

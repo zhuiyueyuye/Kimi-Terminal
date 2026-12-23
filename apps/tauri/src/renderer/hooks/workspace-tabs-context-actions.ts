@@ -13,7 +13,7 @@ type WorkspaceTabsContextActionContext = WorkspaceTabsActionContext & {
   closeSessionTabById(tabId: string): Promise<WorkspaceSnapshot | null>
   closePane(paneTabId: string): Promise<void>
   applySnapshot(snapshot: WorkspaceSnapshot): void
-  openLocalTerminal(options?: LocalTerminalLaunchOptions, startupCommand?: string): Promise<void>
+  openLocalTerminal(options?: LocalTerminalLaunchOptions): Promise<void>
   openProfile(profileId: string): Promise<void>
   reconnectSessionTab(tabId: string): Promise<void>
   disconnectSessionTab(tabId: string): Promise<void>

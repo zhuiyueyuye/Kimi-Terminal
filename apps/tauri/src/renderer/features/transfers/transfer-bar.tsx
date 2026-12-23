@@ -3,10 +3,6 @@ import { t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
 import { StatusIndicator, type StatusIndicatorStatus } from '../common/status-indicator'
 
-function sessionSourceLabel(source: WorkspaceSessionSource) {
-  return source === 'mcp' ? t.sessionSourceMcp : t.sessionSourceCli
-}
-
 export function TransferBar({
   activeCount,
   activeTabId,
@@ -46,9 +42,9 @@ export function TransferBar({
             {activeTabSource ? (
               <span
                 className={`transfer-session-source is-${activeTabSource}`}
-                title={`${t.sessionSource}: ${sessionSourceLabel(activeTabSource)}`}
+                title={`${t.sessionSource}: ${t.sessionSourceCli}`}
               >
-                {sessionSourceLabel(activeTabSource)}
+                {t.sessionSourceCli}
               </span>
             ) : null}
             {activeTabSource && onHideToBackground ? (

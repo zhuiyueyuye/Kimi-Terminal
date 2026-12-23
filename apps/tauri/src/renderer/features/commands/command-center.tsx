@@ -12,7 +12,6 @@ import { CloseButton } from '../common/close-button'
 import { handleHorizontalWheelScroll } from '../common/horizontal-scroll'
 import type { SendScope, SessionSendTarget } from '../common/session-send-targets'
 import { VerticalScrollbar } from '../common/vertical-scrollbar'
-import { WorkspaceLoadingState } from '../common/workspace-loading-state'
 import { CommandPreviewPane } from './command-preview-pane'
 import { extractCommandParams, groupCommands, sortByOrder } from './command-utils'
 import {
@@ -454,7 +453,6 @@ export function CommandCenter({
 
   return (
     <section className="command-center">
-      {!preferencesLoaded ? <WorkspaceLoadingState label={t.loadingWorkspace} /> : null}
       {preferencesLoaded ? (
         <div
           className="command-center-body"

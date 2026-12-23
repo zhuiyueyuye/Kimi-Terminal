@@ -1,6 +1,7 @@
 import type { UiPreferences } from '@kimiterminal/core'
 
 export const SHORTCUTS = [
+  { id: 'broadcast', zh: '广播输入', en: 'Broadcast input', windows: 'Alt+T+K', mac: 'Alt+T+K' },
   ...Array.from({ length: 9 }, (_, index) => ({
     id: `tab${index + 1}`,
     zh: index === 8 ? '切换到最后一个标签页' : `切换到第 ${index + 1} 个标签页`,
@@ -42,7 +43,6 @@ export const FIXED_SHORTCUTS = [
     mac: 'Meta+C / Meta+X / Meta+V'
   },
   { zh: '文件：取消剪切状态', en: 'Files: cancel cut', windows: 'Escape', mac: 'Escape' },
-  { zh: '终端与命令输入框切换', en: 'Switch terminal / command input', windows: 'Ctrl × 2', mac: 'Ctrl / Meta × 2' },
   { zh: '文件编辑器：保存', en: 'File editor: save', windows: 'Ctrl+S', mac: 'Meta+S' },
   {
     zh: '终端：中断 / 退出 / 清屏',
@@ -70,7 +70,11 @@ export function applyKeyboardPreferences(preferences?: Pick<UiPreferences, 'keyb
   savedBindings = next
 }
 
-export function shortcutBinding(id: string, isMac = window.kimiterminal?.platform === 'darwin', overrides = savedBindings) {
+export function shortcutBinding(
+  id: string,
+  isMac = window.kimiterminal?.platform === 'darwin',
+  overrides = savedBindings
+) {
   const entry = SHORTCUTS.find((item) => item.id === id)
   return entry ? (isMac ? entry.mac : (overrides[id] ?? entry.windows)) : ''
 }
@@ -101,6 +105,13 @@ export function shortcutConflict(
   value: string,
   overrides: Record<string, string>
 ): 'reserved' | 'duplicate' | null {
+  if (id === 'broadcast' && value === 'Alt+T+K') {
+    return SHORTCUTS.some((item) => item.id !== id && shortcutBinding(item.id, false, overrides) === 'Alt+T')
+      ? 'duplicate'
+      : null
+  }
+  if (id !== 'broadcast' && value === 'Alt+T' && shortcutBinding('broadcast', false, overrides) === 'Alt+T+K')
+    return 'duplicate'
   // Avoid single keystrokes, bare Ctrl terminal controls and Windows/AltGr combinations.
   if (
     !/^(Ctrl\+Shift\+|Alt\+(Shift\+)?)([A-Z0-9,=-]|Enter|F[1-9][0-2]?)$/.test(value) &&
@@ -116,4 +127,45 @@ export function shortcutConflict(
   if (SHORTCUTS.some((entry) => entry.id !== id && shortcutBinding(entry.id, false, overrides) === value))
     return 'duplicate'
   return null
+}
+
+// Consume the prefix before xterm or a native menu can receive it.
+export function broadcastShortcutHandler(toggle: () => void) {
+  let prefix = false
+  let consumed = ''
+  const reset = () => {
+    prefix = false
+    consumed = ''
+  }
+  const keydown = (event: KeyboardEvent) => {
+    const target = event.target instanceof Element ? event.target : null
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.getModifierState?.('AltGraph') ||
+      target?.closest(
+        '[data-shortcut-recorder], [contenteditable=true], input, select, textarea:not(.xterm-helper-textarea)'
+      ) ||
+      document.querySelector('[aria-modal=true]')
+    ) {
+      reset()
+      return
+    }
+    const chord = shortcutBinding('broadcast', false) === 'Alt+T+K'
+    const key = eventShortcut(event)
+    if (event.repeat && key === consumed) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      return
+    }
+    const first = chord && key === 'Alt+T'
+    const fire = chord ? prefix && key === 'Alt+K' : matchesShortcut(event, 'broadcast', false)
+    if (!event.repeat) prefix = first
+    if (!first && !fire) return
+    consumed = key
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    if (fire && !event.repeat) toggle()
+  }
+  return { keydown, reset }
 }

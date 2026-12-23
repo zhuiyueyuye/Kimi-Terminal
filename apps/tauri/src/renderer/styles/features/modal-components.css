@@ -1092,8 +1092,7 @@
   border-color: var(--border-light);
 }
 
-.sync-subtabs,
-.agent-mcp-subtabs {
+.sync-subtabs {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1105,12 +1104,7 @@
   margin-bottom: 16px;
 }
 
-.agent-mcp-subtabs {
-  margin-bottom: 0;
-}
-
-.sync-subtab-button,
-.agent-mcp-subtab-button {
+.sync-subtab-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1130,22 +1124,19 @@
   font-size: 16px;
 }
 
-.sync-subtab-button:hover,
-.agent-mcp-subtab-button:hover {
+.sync-subtab-button:hover {
   color: var(--text-main);
   background: var(--surface-hover);
 }
 
-.sync-subtab-button.active,
-.agent-mcp-subtab-button.active {
+.sync-subtab-button.active {
   background: var(--surface-card) !important;
   color: var(--text-primary) !important;
   font-weight: 600;
   box-shadow: var(--shadow-sm);
 }
 
-.sync-subtab-button:focus-visible,
-.agent-mcp-subtab-button:focus-visible {
+.sync-subtab-button:focus-visible {
   outline: 2px solid var(--focus-outline);
   outline-offset: 1px;
 }

@@ -38,7 +38,7 @@ pub async fn app_reconnect_tab(
                         .push_str(crate::sessions::terminal::local_terminal_startup_transcript());
                 }
             }
-            state.touch_ai_session_revision(&tab_id).await;
+            state.touch_terminal_session_revision(&tab_id).await;
 
             let mut launch = state
                 .local_terminal_launches
@@ -155,7 +155,7 @@ pub async fn app_reconnect_tab(
                     session.system_metrics = None;
                 }
             }
-            state.touch_ai_session_revision(&tab_id).await;
+            state.touch_terminal_session_revision(&tab_id).await;
 
             // Renderer-triggered reconnects apply the returned snapshot, but
             // auto-reconnect is initiated by the worker and has no renderer
@@ -283,7 +283,7 @@ pub async fn app_disconnect_tab(
             session.system_metrics = None;
         }
     }
-    state.touch_ai_session_revision(&tab_id).await;
+    state.touch_terminal_session_revision(&tab_id).await;
 
     // Cancelling an SSH worker intentionally suppresses its normal worker
     // shutdown callback. Emit the same terminal notice/state that a network
@@ -385,7 +385,7 @@ pub async fn app_close_tab(app: AppHandle, tab_id: String) -> Result<serde_json:
                 }
             }
         }
-        state.remove_ai_session_revision(&tab_id).await;
+        state.remove_terminal_session_revision(&tab_id).await;
         state.forget_terminal_output_tab(&tab_id);
     } else {
         // 普通关闭（可能是独立 tab 或分屏 root）
@@ -424,7 +424,7 @@ pub async fn app_close_tab(app: AppHandle, tab_id: String) -> Result<serde_json:
             active_panes.remove(&tab_id);
         }
         for id in &all_ids_to_close {
-            state.remove_ai_session_revision(id).await;
+            state.remove_terminal_session_revision(id).await;
             state.forget_terminal_output_tab(id);
         }
     }

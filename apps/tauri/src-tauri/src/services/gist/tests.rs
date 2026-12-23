@@ -189,10 +189,9 @@ fn encrypted_settings_round_trip_and_wrong_password_rejection() {
 
 #[test]
 fn sync_never_imports_machine_paths_security_or_legacy_external_features() {
-    let input = import_preferences(&json!({"locale":"zhCN", "localTerminalShells":{"win32":"remote.exe"}, "mcpAgent":{"enabled":true}, "autoCheckUpdates":true})).unwrap();
+    let input = import_preferences(&json!({"locale":"zhCN", "localTerminalShells":{"win32":"remote.exe"}, "autoCheckUpdates":true})).unwrap();
     assert_eq!(input.locale.as_deref(), Some("zhCN"));
     assert!(input.local_terminal_shells.is_none());
-    assert!(input.mcp_agent.is_none());
     assert!(input.auto_check_updates.is_none());
     assert!(import_preferences(&json!({"keyboardShortcuts":[]})).is_err());
 }

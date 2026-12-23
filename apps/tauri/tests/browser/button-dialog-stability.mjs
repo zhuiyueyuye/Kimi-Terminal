@@ -82,7 +82,6 @@ import {MonitoringToggle} from '${root}${renderer}features/system/monitoring-tog
 import '${root}${renderer}features/system/system-sidebar-controls.css';
 import {PathBookmarksButton} from '${root}${renderer}features/files/path-bookmarks-button.tsx';
 import {FileActionModal} from '${root}${renderer}features/files/file-action-modal.tsx';
-import {AiCopilotConversationList} from '${root}${renderer}features/ai/ai-copilot-conversation-list.tsx';
 import {ConnectionModal} from '${root}${renderer}features/connections/connection-modal.tsx';
 import {defaultForm} from '${root}${renderer}app/app-data.ts';
 import {ProxyEditDialog} from '${root}${renderer}features/proxies/proxy-edit-dialog.tsx';
@@ -98,7 +97,6 @@ import {SmbCredentialsModal} from '${root}${renderer}features/files/smb-credenti
 import {SmbSharePickerModal} from '${root}${renderer}features/files/smb-share-picker-modal.tsx';
 import {FilePermissionModal} from '${root}${renderer}features/files/file-permission-modal.tsx';
 import {SshKeyNoteDialog} from '${root}${renderer}features/ssh-keys/ssh-key-note-dialog.tsx';
-import {ExternalOperationConfirmation} from '${root}${renderer}features/connections/external-operation-confirmation.tsx';
 import {PortableUpdateDialog} from '${root}${renderer}features/common/portable-update-dialog.tsx';
 import {applyThemeVariables} from '${root}${renderer}app/theme-config.ts';
 import {createDefaultThemeConfig} from '${root}packages/core/src/index.ts';
@@ -132,14 +130,12 @@ else if(kind==='keyboard')content=<SshKeyboardInteractiveModal {...shared} reque
 else if(kind==='host')content=<SshHostVerificationModal {...shared} request={{requestId:'host',host:'server.example',port:22,connectionName:'Production',fingerprint:'SHA256:example',knownFingerprint:'SHA256:previous'}} onReject={noop} onAcceptOnce={noop} onAcceptAndSave={noop}/>;
 else if(kind==='smb')content=<SmbCredentialsModal {...shared} path="smb://server/share" onCancel={noop} onSubmit={value=>window.calls.push(['smb',value])}/>;
 else if(kind==='shares')content=<SmbSharePickerModal {...shared} path="smb://server" shares={['documents','backup']} onCancel={noop} onChangeCredentials={noop} onSubmit={value=>window.calls.push(['share',value])}/>;
-else if(kind==='ai-history')content=<AiCopilotConversationList conversation={null} conversationSearch="" filteredConversations={[]} isStreaming={false} loadConversation={async()=>{}} onCloseConversationList={noop} onDeleteConversation={noop} openNewConversation={noop} setConversationSearch={noop}/>;
 else if(kind==='connection-editor')content=<ConnectionModal standalone mode="create" form={{...defaultForm}} setForm={noop} connectionDefaults={{}} groupOptions={[]} errorMessage={null} onClose={noop} onSubmit={noop} onTestConnection={async()=>true}/>;
 else if(kind==='proxy-editor')content=<ProxyEditDialog isOpen isSubmitting={false} onClose={noop} onSave={async()=>{}} onTest={async()=>({success:true})}/>;
 else if(kind==='tunnel-editor')content=<TunnelEditDialog isOpen isSubmitting={false} onClose={noop} onSave={async()=>{}}/>;
 else if(kind==='settings')content=<SettingsModal theme={theme} themeConfig={createDefaultThemeConfig(theme.endsWith('light')?'light':'dark')} customThemes={[]} locale={locale} onSetTheme={noop} onSetThemeConfig={noop} onSetCustomThemes={noop} onSetLocale={noop} onOpenCommandManager={noop} onOpenConnectionManager={noop} onOpenLogsDirectory={noop} onClose={noop}/>;
 else if(kind==='permission')content=<FilePermissionModal {...shared} fileName="config.json" fileType="file" initialPermission="-rw-r--r--" supportsRecursive={false} targetPath="/srv/config.json" onSubmit={noop}/>;
 else if(kind==='ssh-key')content=<SshKeyNoteDialog {...shared} mode="edit" initialNote="production" onSubmit={noop}/>;
-else if(kind==='approval')content=<ExternalOperationConfirmation isSubmitting={busy} riskAcknowledged={true} onRiskAcknowledged={noop} onResolve={noop} request={{source:'cli',requestId:'test',title:'Confirm command',summary:'Execute command on production',destructive:true,details:'ls /srv',requiresRiskAcknowledgement:true}}/>;
 else if(kind==='update')content=<PortableUpdateDialog onClose={noop} onOpenReleasePage={noop}/>;
 else if(kind==='monitor')content=<div className="system-sidebar-layout" style={{width:280,height:440,position:'relative'}}><MonitoringToggle tabId="a" session={{connected:true,monitoring:{phase:'stopped',generation:1}}} onSnapshot={noop}/><MonitoringOverlay tabId="a" session={{connected:true,monitoring:{phase:'failed',generation:1,attempt:3,maxAttempts:3}}} collapsed={false} onSnapshot={noop}/></div>;
 else if(kind==='bookmarks')content=<PathBookmarksButton scope="local" path={model.path||"/srv"} onOpen={item=>window.calls.push(['open-bookmark',item.path])}/>;
@@ -300,7 +296,9 @@ try {
       'single filename input must not have a group border'
     )
     if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
-      await page.screenshot({ path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, `kimiterminal-compact-${title}.png`) })
+      await page.screenshot({
+        path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, `kimiterminal-compact-${title}.png`)
+      })
   }
   const bounds = (target, selector) =>
     target.locator(selector).evaluateAll((nodes) =>
@@ -312,7 +310,7 @@ try {
   for (const locale of ['zhCN', 'enUS'])
     for (const width of [1280, 420]) {
       await page.setViewportSize({ width, height: 900 })
-      for (const kind of ['file-action', 'permission', 'ssh-key', 'approval', 'update']) {
+      for (const kind of ['file-action', 'permission', 'ssh-key', 'update']) {
         const props = { kind, locale, theme: width === 1280 ? 'kimiterminal-dark' : 'kimiterminal-light' }
         await render(page, props)
         if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
@@ -636,8 +634,7 @@ try {
       'connection-editor',
       'proxy-editor',
       'tunnel-editor',
-      'settings',
-      'ai-history'
+      'settings'
     ]) {
       await render(page, { kind, theme })
       await page.keyboard.press('Tab')
@@ -658,12 +655,6 @@ try {
               .map((a) => a.finished.catch(() => {}))
           )
         )
-        if (kind === 'ai-history')
-          assert.equal(
-            await field.evaluate((node) => getComputedStyle(node).boxShadow),
-            'none',
-            'AI search paints focus only on the wrapper'
-          )
         const surfaces = await field.evaluate(inspectFocusShadow)
         if (surfaces.length > 1) shadowAudit.push({ theme, kind, index, duplicateFeedback: surfaces })
         for (const surface of surfaces) if (surface.clips.length) shadowAudit.push({ theme, kind, index, ...surface })

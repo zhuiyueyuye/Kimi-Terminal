@@ -69,9 +69,8 @@ pub struct WorkspaceTab {
 #[derive(Clone, Copy, Default, Serialize, Deserialize, Debug, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum WorkspaceSessionSource {
-    Cli,
     #[default]
-    Mcp,
+    Cli,
 }
 
 /// 分屏方向：row = 左右分（垂直分屏），column = 上下分（水平分屏）
@@ -351,7 +350,7 @@ pub struct SessionSnapshot {
     pub profile_id: String,
     /// Monotonic terminal-target identity. This must not change for ordinary
     /// terminal output; it changes only when the interactive target changes.
-    pub ai_session_revision: String,
+    pub terminal_session_revision: String,
     /// Effective SSH session mode after banner resolution. `auto` is never
     /// exposed here: a connected session is either a normal server or a
     /// network device, while a connecting legacy snapshot keeps this empty.

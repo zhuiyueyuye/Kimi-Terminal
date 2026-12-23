@@ -98,17 +98,6 @@ pub struct PendingSudoPassword {
     pub sender: oneshot::Sender<SudoPasswordResponse>,
 }
 
-pub struct PendingActionApproval {
-    pub sender: oneshot::Sender<crate::services::action_review::ActionApprovalDecision>,
-    /// Copilot-only binding used by the atomic visible-terminal handoff.
-    /// External MCP approvals intentionally leave this unset.
-    pub terminal_handoff: Option<crate::services::action_review::ActionApprovalTargetBinding>,
-    /// Serializes the approval timeout's final claim with the terminal
-    /// handoff's validation and PTY write. The handoff holds this through its
-    /// bounded write so an expiry cannot drop the receiver mid-operation.
-    pub handoff_gate: Arc<Mutex<()>>,
-}
-
 pub struct WorkspaceState {
     pub monitoring_controls: Arc<RwLock<HashMap<String, MonitoringControl>>>,
     pub monitoring_leases: Arc<MonitoringLeases>,
@@ -166,17 +155,6 @@ pub struct WorkspaceState {
     /// values are never routed through terminal input or an Agent context.
     pub pending_sudo_passwords: Arc<RwLock<HashMap<String, PendingSudoPassword>>>,
     pub sudo_password_renderer_registration: Arc<RwLock<Option<String>>>,
-    /// Pending one-time action approvals. MCP and Copilot share this
-    /// queue; the renderer resolves each request through
-    /// `app_resolve_action_approval` or the Copilot terminal-handoff command.
-    /// Dropping or timing out a request denies it, so there is no durable
-    /// approval state.
-    pub pending_action_approvals: Arc<RwLock<HashMap<String, PendingActionApproval>>>,
-    /// Long-running external-Agent commands keep their SSH channel and bounded
-    /// output buffer here instead of tying the remote process lifetime to one
-    /// short MCP loopback request.
-    pub background_remote_commands:
-        Arc<crate::services::background_commands::BackgroundRemoteCommandRegistry>,
     pub remote_forwards: Arc<RwLock<HashMap<String, Vec<RemoteForwardTarget>>>>,
     /// Transfer snapshots are durable domain state. Run handles are
     /// runtime-only and never serialized to the renderer or journal. A
@@ -232,12 +210,11 @@ pub struct WorkspaceState {
     pub next_workspace_snapshot_revision: Arc<AtomicU64>,
     /// 分屏 root tabId -> 当前活跃 leaf tabId。用于终端输入/文件操作/命令发送定位。
     pub active_pane_tab_id_by_root: Arc<RwLock<HashMap<String, String>>>,
-    /// Monotonic identity revision for terminal targets exposed to the AI
-    /// context-preview contract. It deliberately does not change for every
+    /// Monotonic identity revision for terminal targets. It deliberately does not change for every
     /// terminal output chunk; it changes when the connected target, shell
     /// identity, or shell CWD changes so a reviewed snapshot cannot silently
     /// cross a reconnect or target transition.
-    pub ai_session_revisions: Arc<RwLock<HashMap<String, u64>>>,
+    pub terminal_session_revisions: Arc<RwLock<HashMap<String, u64>>>,
     /// Supported desktop packages keep the verified updater payload in memory until the user
     /// confirms the restart. It is intentionally never persisted to user data.
     #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]

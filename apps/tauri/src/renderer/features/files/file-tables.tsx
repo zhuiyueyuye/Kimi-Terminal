@@ -17,7 +17,9 @@ import type { FileFilterConfig } from './file-filter'
 const FILE_TABLE_ROW_HEIGHT = 24
 const FILE_TABLE_OVERSCAN = 8
 
-export type RemoteFileSortField = 'name' | 'size' | 'type' | 'modified' | 'permission' | 'ownerGroup'
+const defaultFileColumnWidths = [130, 50, 150, 100, 100, 100]
+
+export type RemoteFileSortField = 'name' | 'size' | 'modified' | 'permission' | 'type' | 'ownerGroup'
 
 export interface RemoteFileSortState {
   field: RemoteFileSortField
@@ -191,17 +193,17 @@ export function FileTable({
   const headerCells: Array<{ field: RemoteFileSortField; label: string }> = [
     { field: 'name', label: t.fileName },
     { field: 'size', label: t.size },
-    { field: 'type', label: t.type },
     { field: 'modified', label: t.modifiedAt },
     { field: 'permission', label: t.permission },
+    { field: 'type', label: t.type },
     { field: 'ownerGroup', label: t.ownerGroup }
   ]
 
-  const [widths, setWidths] = useState<number[]>([260, 100, 100, 150, 100, 100])
+  const [widths, setWidths] = useState<number[]>(defaultFileColumnWidths)
 
   useEffect(() => {
     if (resetColumnsTrigger !== undefined && resetColumnsTrigger > 0) {
-      setWidths([260, 100, 100, 150, 100, 100])
+      setWidths(defaultFileColumnWidths)
     }
   }, [resetColumnsTrigger])
 
@@ -386,9 +388,9 @@ export function FileTable({
                       />
                     </td>
                     {!compact ? <td>{row.size}</td> : null}
-                    {!compact ? <td>{typeLabel}</td> : null}
                     {!compact ? <td>{formatFileModified(row.modified)}</td> : null}
                     {!compact ? <td>{row.permission ?? ''}</td> : null}
+                    {!compact ? <td>{typeLabel}</td> : null}
                     {!compact ? <td>{row.ownerGroup ?? ''}</td> : null}
                   </tr>
                 )

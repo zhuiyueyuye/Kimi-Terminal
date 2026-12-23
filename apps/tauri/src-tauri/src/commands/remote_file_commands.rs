@@ -153,7 +153,7 @@ pub async fn app_open_remote_path(
         }
     }
     if target_changed {
-        state.touch_ai_session_revision(&tab_id).await;
+        state.touch_terminal_session_revision(&tab_id).await;
     }
     get_workspace_snapshot(app).await
 }

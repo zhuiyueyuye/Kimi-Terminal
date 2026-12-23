@@ -91,7 +91,7 @@ function Fixture() {
     localPath="/Users/demo" localPanePath="/Users/demo" localItems={[folder('/Users/demo/Documents'),file('/Users/demo/local.txt')]}
     filePaneMode={paneMode} onSetProfileFilePaneMode={async (_,mode)=>{sessionStorage.setItem('fixture-pane-mode',mode);setPaneMode(mode)}}
     commandPaneWidth={240} sendTargets={[]} commandFolders={[]} commandTemplates={[]}
-    isBusy={false} isLocalNetworkShare={false} isLocalDirectoryLoading={false} isWorkspaceRefreshing={false} isWorkspaceSwitching={false}
+    isBusy={false} isLocalNetworkShare={false} isLocalDirectoryLoading={false} isWorkspaceRefreshing={false}
     canPasteToLocal={false} canPasteToRemote={false} clipboardStatusText={null} localCutPaths={[]} remoteCutPaths={[]}
     remoteFileAccessMode={access} isRemoteDirectoryLoading={false}
     onActiveViewChange={noop} onCommandPaneWidthChange={noop} onExecuteCommand={noop} onSendTerminalCommand={async()=>{}}

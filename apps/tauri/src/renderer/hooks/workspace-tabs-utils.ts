@@ -1,6 +1,6 @@
 import type { PaneFocusDirection, PaneNode, WorkspaceSnapshot, WorkspaceTab } from '@kimiterminal/core'
 import { t } from '../i18n'
-import type { LocalTab, StoredMainTabUiState, TerminalDockSendState } from './workspace-tabs-types'
+import type { LocalTab, StoredMainTabUiState } from './workspace-tabs-types'
 import type { OrderedTabEntry } from '../features/layout/tab-bar'
 import { entryHostGroupKey } from '../features/layout/host-groups'
 
@@ -302,14 +302,6 @@ export function isDefaultPlaceholderHomeTab(tab: LocalTab) {
 
 export function isTabActivelyConnected(tab: WorkspaceTab | null | undefined) {
   return Boolean(tab && (tab.status === 'connecting' || tab.status === 'connected'))
-}
-
-export function createDefaultTerminalDockSendState(): TerminalDockSendState {
-  return {
-    scope: 'current',
-    selectedTabIds: [],
-    rememberSelection: false
-  }
 }
 
 /** Prefer the visible neighbour on the right, then the left, before leaving a host group. */

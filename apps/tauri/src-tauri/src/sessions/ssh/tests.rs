@@ -3142,7 +3142,7 @@ mod tests {
             .expect("cancellable exec task should not panic");
         assert!(matches!(
             result,
-            Err(error) if error == "AI_REQUEST_CANCELLED"
+            Err(error) if error == "REMOTE_REQUEST_CANCELLED"
         ));
     }
 

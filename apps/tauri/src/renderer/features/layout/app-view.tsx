@@ -10,7 +10,12 @@ export function AppView({ model }: { model: AppViewModel }) {
   }
 
   return (
-    <BroadcastInputProvider desktopApi={model.shell.desktopApi} targets={model.workspace.sessionSendTargets}>
+    <BroadcastInputProvider
+      desktopApi={model.shell.desktopApi}
+      targets={model.shell.workspace.tabs
+        .filter((tab) => tab.sessionType !== 'ftp' && model.shell.workspace.sessions[tab.id]?.connected)
+        .map((tab) => tab.id)}
+    >
       <AppMainWorkspace model={model} />
       <AppModalPortals model={model} />
     </BroadcastInputProvider>

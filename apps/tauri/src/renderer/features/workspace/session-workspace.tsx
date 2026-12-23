@@ -16,7 +16,6 @@ import { TerminalView } from '../../components/terminal-view'
 import type { SendScope, SessionSendTarget } from '../common/session-send-targets'
 import { AppIcon } from '../common/app-icon'
 import { FileManager } from '../files/file-manager'
-import { TerminalDock } from '../terminal/terminal-dock'
 import { t } from '../../i18n'
 import { SplitPaneLayout } from './split-pane-layout'
 import type { FilePanelSnapTarget } from './file-panel-snap'
@@ -44,15 +43,12 @@ export function SessionWorkspace({
   terminalActiveSession,
   rememberFilePanelRatio,
   sendTargets,
-  terminalDockSendScope,
-  terminalDockSelectedTabIds,
   localItems,
   localPath,
   localPanePath,
   isLocalNetworkShare,
   isLocalDirectoryLoading,
   isWorkspaceRefreshing,
-  isWorkspaceSwitching,
   canPasteToLocal,
   canPasteToRemote,
   clipboardStatusText,
@@ -68,8 +64,6 @@ export function SessionWorkspace({
   onSendTerminalCommand,
   onSaveTemporaryCommand,
   onUpdateCommand,
-  onTerminalDockSendScopeChange,
-  onTerminalDockSelectedTabIdsChange,
   onOpenCommandManager,
   onOpenFileTransfers,
   onOpenLocalItem,
@@ -123,15 +117,12 @@ export function SessionWorkspace({
   onFilePanelSnapTargetCommit(target: FilePanelSnapTarget | null): void
   rememberFilePanelRatio: boolean
   sendTargets: SessionSendTarget[]
-  terminalDockSendScope: SendScope
-  terminalDockSelectedTabIds: string[]
   localItems: LocalFileItem[]
   localPath: string
   localPanePath: string
   isLocalNetworkShare: boolean
   isLocalDirectoryLoading: boolean
   isWorkspaceRefreshing: boolean
-  isWorkspaceSwitching: boolean
   canPasteToLocal: boolean
   canPasteToRemote: boolean
   clipboardStatusText: string | null
@@ -158,8 +149,6 @@ export function SessionWorkspace({
   ): Promise<void>
   onSaveTemporaryCommand(command: string, appendCarriageReturn: boolean): Promise<boolean> | boolean | void
   onUpdateCommand(commandId: string, input: CommandTemplateInput): Promise<boolean> | boolean | void
-  onTerminalDockSendScopeChange(scope: SendScope, rememberSelection: boolean): void
-  onTerminalDockSelectedTabIdsChange(tabIds: string[], rememberSelection: boolean): void
   onOpenCommandManager(): void
   onOpenFileTransfers(): void
   onOpenLocalItem(item: LocalFileItem): void
@@ -233,7 +222,6 @@ export function SessionWorkspace({
           isLocalNetworkShare={isLocalNetworkShare}
           isLocalDirectoryLoading={isLocalDirectoryLoading}
           isWorkspaceRefreshing={isWorkspaceRefreshing}
-          isWorkspaceSwitching={isWorkspaceSwitching}
           canPasteToLocal={canPasteToLocal}
           canPasteToRemote={canPasteToRemote}
           clipboardStatusText={clipboardStatusText}
@@ -303,7 +291,7 @@ export function SessionWorkspace({
         />
       ) : null}
       {!isFileOnly ? (
-        <div className={`terminal-area has-terminal-dock ${splitRootTab?.paneRoot ? 'is-terminal-split' : ''}`}>
+        <div className={`terminal-area ${splitRootTab?.paneRoot ? 'is-terminal-split' : ''}`}>
           {splitRootTab?.paneRoot ? (
             <SplitPaneLayout
               rootTab={splitRootTab}
@@ -334,25 +322,12 @@ export function SessionWorkspace({
               onCloseTab={onCloseTab}
             />
           )}
-          {isActive ? (
-            <TerminalDock
-              activeTab={terminalActiveTab}
-              connected={terminalActiveSession.connected === true}
-              selectedTabIds={terminalDockSelectedTabIds}
-              sendScope={terminalDockSendScope}
-              sendTargets={sendTargets}
-              onSelectedTabIdsChange={onTerminalDockSelectedTabIdsChange}
-              onSendCommand={onSendTerminalCommand}
-              onSendScopeChange={onTerminalDockSendScopeChange}
-              onReconnect={reconnectOnEnter}
-            />
-          ) : null}
           {!useFileHost && !isFileOnly && !isTerminalOnly && !isWorkspaceFocusMode ? (
             <button
-              aria-label={isFilePanelCollapsed ? t.terminalDockShowFilePanel : t.terminalDockHideFilePanel}
+              aria-label={isFilePanelCollapsed ? t.showSessionFilePanel : t.hideSessionFilePanel}
               aria-pressed={isFilePanelCollapsed}
               className={`file-panel-drawer-toggle ${isFilePanelCollapsed ? 'is-collapsed' : ''}`}
-              title={isFilePanelCollapsed ? t.terminalDockShowFilePanel : t.terminalDockHideFilePanel}
+              title={isFilePanelCollapsed ? t.showSessionFilePanel : t.hideSessionFilePanel}
               type="button"
               onClick={handleToggleFilePanelCollapsed}
             >

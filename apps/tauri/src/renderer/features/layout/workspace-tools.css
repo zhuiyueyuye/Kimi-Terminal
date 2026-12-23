@@ -25,20 +25,40 @@
   outline: 1px solid var(--focus-outline);
   outline-offset: -2px;
 }
-.broadcast-input-toggle {
+:is(.workspace-global-tools, .window-tools) button.broadcast-input-toggle {
+  -webkit-app-region: no-drag;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
+  justify-content: center;
+  width: auto;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
   color: var(--text-primary);
+  background: var(--surface-active);
   font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 90ms,
+    background 140ms,
+    color 140ms;
 }
-.broadcast-input-toggle input {
-  accent-color: var(--accent-primary);
+:is(.workspace-global-tools, .window-tools) button.broadcast-input-toggle[aria-pressed='true'] {
+  background: var(--status-success);
+  border-color: var(--status-success);
+  color: var(--surface-app);
+}
+button.broadcast-input-toggle:hover {
+  filter: brightness(1.12);
+}
+button.broadcast-input-toggle:active {
+  transform: scale(0.94);
+}
+button.broadcast-input-toggle:focus-visible {
+  outline: 2px solid var(--focus-outline);
 }
 .workspace-global-tools .material-symbols-outlined {
   font-size: 18px;

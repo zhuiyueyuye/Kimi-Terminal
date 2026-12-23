@@ -1098,11 +1098,6 @@
   color: var(--accent-highlight);
 }
 
-.background-session-source.is-mcp {
-  border-color: color-mix(in srgb, var(--success) 42%, var(--border-light));
-  color: var(--success);
-}
-
 .background-session-status {
   gap: 4px;
   color: var(--text-muted);

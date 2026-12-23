@@ -13,19 +13,13 @@
 
 :root:not([data-theme]) .sidebar-resizer,
 :root:not([data-theme*='light']) .sidebar-resizer,
-:root[data-theme='default'] .sidebar-resizer,
-:root:not([data-theme]) .ai-copilot-resizer,
-:root:not([data-theme*='light']) .ai-copilot-resizer,
-:root[data-theme='default'] .ai-copilot-resizer {
+:root[data-theme='default'] .sidebar-resizer {
   background: transparent;
 }
 
 :root:not([data-theme]) .sidebar-resizer::after,
 :root:not([data-theme*='light']) .sidebar-resizer::after,
-:root[data-theme='default'] .sidebar-resizer::after,
-:root:not([data-theme]) .ai-copilot-resizer::after,
-:root:not([data-theme*='light']) .ai-copilot-resizer::after,
-:root[data-theme='default'] .ai-copilot-resizer::after {
+:root[data-theme='default'] .sidebar-resizer::after {
   width: 2px;
   left: 2px;
 }
@@ -35,13 +29,7 @@
 :root[data-theme='default'] .sidebar-resizer:hover::after,
 :root:not([data-theme]) .sidebar-resizer.is-active::after,
 :root:not([data-theme*='light']) .sidebar-resizer.is-active::after,
-:root[data-theme='default'] .sidebar-resizer.is-active::after,
-:root:not([data-theme]) .ai-copilot-resizer:hover::after,
-:root:not([data-theme*='light']) .ai-copilot-resizer:hover::after,
-:root[data-theme='default'] .ai-copilot-resizer:hover::after,
-:root:not([data-theme]) .ai-copilot-resizer.is-active::after,
-:root:not([data-theme*='light']) .ai-copilot-resizer.is-active::after,
-:root[data-theme='default'] .ai-copilot-resizer.is-active::after {
+:root[data-theme='default'] .sidebar-resizer.is-active::after {
   background: var(--focus-outline);
 }
 

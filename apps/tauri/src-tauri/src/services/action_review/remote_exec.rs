@@ -32,172 +32,22 @@ pub struct RemoteExecResult {
     pub input_kind: Option<String>,
 }
 
-#[derive(Clone, Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct BackgroundRemoteCommandStartResult {
-    pub command_id: String,
-    pub tab_id: String,
-    pub started_at: u64,
-}
-
-#[derive(Clone, Copy, Debug)]
-enum RemoteExecMode {
-    Synchronous,
-    Background,
-}
-
-enum RemoteExecOperationResult {
-    Completed(RemoteExecResult),
-    Started(BackgroundRemoteCommandStartResult),
-}
-
 /// Run one explicit command through the normal Kimi Terminal command boundary.
 /// Server sessions use the independent exec channel; network-device sessions
-/// retain the established raw-PTY fallback used by the renderer and Copilot.
+/// retain the established raw-PTY fallback used by the renderer.
 pub async fn execute_remote_command(
     app: &AppHandle,
     request: RemoteExecRequest,
 ) -> Result<RemoteExecResult, AppError> {
-    match execute_remote_command_inner(app, request, true, None, RemoteExecMode::Synchronous).await? {
-        RemoteExecOperationResult::Completed(result) => Ok(result),
-        RemoteExecOperationResult::Started(_) => Err(AppError::Command(
-            "Internal remote command mode mismatch".to_string(),
-        )),
-    }
-}
-
-/// Run one Copilot command with the request-scoped cancellation token wired
-/// through approval, secure password input, the network-device wait, and the
-/// isolated SSH exec task. External callers keep using the non-cancellable
-/// wrapper above so their existing timeout/error semantics stay unchanged.
-pub async fn execute_remote_command_cancellable(
-    app: &AppHandle,
-    request: RemoteExecRequest,
-    cancellation: &CancellationToken,
-) -> Result<RemoteExecResult, AppError> {
-    match execute_remote_command_inner(
-        app,
-        request,
-        true,
-        Some(cancellation),
-        RemoteExecMode::Synchronous,
-    )
-    .await?
-    {
-        RemoteExecOperationResult::Completed(result) => Ok(result),
-        RemoteExecOperationResult::Started(_) => Err(AppError::Command(
-            "Internal remote command mode mismatch".to_string(),
-        )),
-    }
-}
-
-/// Run one command through the MCP background route. Unlike the normal
-/// Kimi Terminal/Copilot route, this function never falls back to the visible PTY
-/// for a network-device session; the caller must choose the explicit visible
-/// terminal tool instead.
-pub async fn execute_background_remote_command(
-    app: &AppHandle,
-    request: RemoteExecRequest,
-) -> Result<RemoteExecResult, AppError> {
-    match execute_remote_command_inner(app, request, false, None, RemoteExecMode::Synchronous).await? {
-        RemoteExecOperationResult::Completed(result) => Ok(result),
-        RemoteExecOperationResult::Started(_) => Err(AppError::Command(
-            "Internal remote command mode mismatch".to_string(),
-        )),
-    }
-}
-
-/// Cancellable counterpart used by the long-lived MCP bridge. The token is
-/// passed into the SSH worker so cancellation terminates the existing exec
-/// channel instead of merely abandoning the local response future.
-pub async fn execute_background_remote_command_cancellable(
-    app: &AppHandle,
-    request: RemoteExecRequest,
-    cancellation: &CancellationToken,
-) -> Result<RemoteExecResult, AppError> {
-    match execute_remote_command_inner(
-        app,
-        request,
-        false,
-        Some(cancellation),
-        RemoteExecMode::Synchronous,
-    )
-    .await?
-    {
-        RemoteExecOperationResult::Completed(result) => Ok(result),
-        RemoteExecOperationResult::Started(_) => Err(AppError::Command(
-            "Internal remote command mode mismatch".to_string(),
-        )),
-    }
-}
-
-/// Start a long-running server command and return after the SSH exec channel
-/// has accepted it. The caller must use the MCP background-command read tools
-/// to observe completion; this function deliberately does not wait for the
-/// command or retry it on a replacement channel.
-pub async fn start_background_remote_command(
-    app: &AppHandle,
-    request: RemoteExecRequest,
-) -> Result<BackgroundRemoteCommandStartResult, AppError> {
-    match execute_remote_command_inner(app, request, false, None, RemoteExecMode::Background).await? {
-        RemoteExecOperationResult::Started(result) => Ok(result),
-        RemoteExecOperationResult::Completed(_) => Err(AppError::Command(
-            "Internal remote command mode mismatch".to_string(),
-        )),
-    }
-}
-
-pub async fn start_background_remote_command_cancellable(
-    app: &AppHandle,
-    request: RemoteExecRequest,
-    cancellation: &CancellationToken,
-) -> Result<BackgroundRemoteCommandStartResult, AppError> {
-    match execute_remote_command_inner(
-        app,
-        request,
-        false,
-        Some(cancellation),
-        RemoteExecMode::Background,
-    )
-    .await?
-    {
-        RemoteExecOperationResult::Started(result) => Ok(result),
-        RemoteExecOperationResult::Completed(_) => Err(AppError::Command(
-            "Internal remote command mode mismatch".to_string(),
-        )),
-    }
-}
-
-async fn execute_remote_command_inner(
-    app: &AppHandle,
-    request: RemoteExecRequest,
-    allow_network_device_fallback: bool,
-    cancellation: Option<&CancellationToken>,
-    mode: RemoteExecMode,
-) -> Result<RemoteExecOperationResult, AppError> {
-    check_cancellation(cancellation)?;
+    let cancellation: Option<&CancellationToken> = None;
     let tab_id = validate_remote_exec_tab_id(&request.tab_id)?;
     let command = validate_remote_exec_command(&request.command)?;
     let requested_cwd = validate_remote_exec_cwd(request.cwd)?;
 
-    if matches!(mode, RemoteExecMode::Background)
-        && (request.save_sudo_password || request.save_su_password)
-    {
-        return Err(AppError::Command(
-            BACKGROUND_REMOTE_SAVE_PASSWORD_UNSUPPORTED.to_string(),
-        ));
-    }
-    let (default_timeout_ms, max_timeout_ms) = match mode {
-        RemoteExecMode::Synchronous => (DEFAULT_REMOTE_EXEC_TIMEOUT_MS, MAX_REMOTE_EXEC_TIMEOUT_MS),
-        RemoteExecMode::Background => (
-            DEFAULT_BACKGROUND_REMOTE_EXEC_TIMEOUT_MS,
-            MAX_BACKGROUND_REMOTE_EXEC_TIMEOUT_MS,
-        ),
-    };
     let timeout_ms = request
         .timeout_ms
-        .unwrap_or(default_timeout_ms)
-        .clamp(MIN_REMOTE_EXEC_TIMEOUT_MS, max_timeout_ms);
+        .unwrap_or(DEFAULT_REMOTE_EXEC_TIMEOUT_MS)
+        .clamp(MIN_REMOTE_EXEC_TIMEOUT_MS, MAX_REMOTE_EXEC_TIMEOUT_MS);
     let state = app.state::<crate::services::workspace::WorkspaceState>();
     let session_type = {
         let tabs = state.tabs.read().await;
@@ -211,13 +61,13 @@ async fn execute_remote_command_inner(
             "Remote command execution is only supported for SSH sessions".to_string(),
         ));
     }
-    // External CLI/MCP callers do not carry the AI context revision, but they
+    // External CLI/MCP callers do not carry the session revision, but they
     // still need the same target binding: a disconnect/reconnect while the
     // command is waiting must not make it run against a replacement session
     // that happens to reuse the same tab ID.
     let bound_session_revision = match request.expected_session_revision.clone() {
         Some(expected) => Some(expected),
-        None => Some(state.ai_session_revision(&tab_id).await.to_string()),
+        None => Some(state.terminal_session_revision(&tab_id).await.to_string()),
     };
     ensure_expected_session_revision(&state, &tab_id, bound_session_revision.as_deref()).await?;
     let (cwd, profile_id, host, shell_user, network_device) = {
@@ -250,11 +100,6 @@ async fn execute_remote_command_inner(
     };
 
     if network_device {
-        if !allow_network_device_fallback {
-            return Err(AppError::Command(
-                NETWORK_DEVICE_REMOTE_EXEC_UNSUPPORTED.to_string(),
-            ));
-        }
         let command = validate_network_device_command(&request.command)?;
         if requested_cwd.is_some() {
             return Err(AppError::Command(
@@ -279,16 +124,7 @@ async fn execute_remote_command_inner(
             bound_session_revision.as_deref(),
             cancellation,
         )
-        .await
-        .map(RemoteExecOperationResult::Completed);
-    }
-
-    if matches!(mode, RemoteExecMode::Background) {
-        state
-            .background_remote_commands
-            .ensure_capacity(&tab_id)
-            .await
-            .map_err(AppError::Command)?;
+        .await;
     }
 
     let initial_prepared = prepare_remote_exec(
@@ -345,60 +181,23 @@ async fn execute_remote_command_inner(
 
     ensure_expected_session_revision(&state, &tab_id, bound_session_revision.as_deref()).await?;
 
-    let result = match mode {
-        RemoteExecMode::Synchronous => {
-            let result = crate::commands::send_worker_cmd_with_response_timeout_cancellable(
-                app,
-                &tab_id,
-                Duration::from_millis(timeout_ms.saturating_add(5_000)),
-                cancellation,
-                |respond_to| WorkerCmd::ExecuteRemoteCommand {
-                    command: prepared.command.clone(),
-                    cwd: cwd.clone(),
-                    timeout_ms,
-                    stdin: prepared.stdin.clone(),
-                    request_pty: prepared.request_pty,
-                    cancellation: cancellation.cloned(),
-                    respond_to,
-                },
-            )
-            .await?;
-            check_cancellation(cancellation)?;
-            RemoteExecOperationResult::Completed(parse_remote_exec_result(result)?)
-        }
-        RemoteExecMode::Background => {
-            let lifetime_cancellation = state
-                .worker_controls
-                .read()
-                .await
-                .get(&tab_id)
-                .cloned()
-                .ok_or_else(|| AppError::Storage("SSH worker is not running".to_string()))?
-                .child_token();
-            let result = crate::commands::send_worker_cmd_with_response_timeout_cancellable(
-                app,
-                &tab_id,
-                Duration::from_secs(35),
-                cancellation,
-                |respond_to| WorkerCmd::StartBackgroundRemoteCommand {
-                    command: prepared.command.clone(),
-                    cwd: cwd.clone(),
-                    timeout_ms,
-                    stdin: prepared.stdin.clone(),
-                    request_pty: prepared.request_pty,
-                    start_cancellation: cancellation.cloned(),
-                    lifetime_cancellation,
-                    respond_to,
-                },
-            )
-            .await?;
-            check_cancellation(cancellation)?;
-            RemoteExecOperationResult::Started(parse_background_remote_command_start(result)?)
-        }
-    };
-    let RemoteExecOperationResult::Completed(parsed) = result else {
-        return Ok(result);
-    };
+    let result = crate::commands::send_worker_cmd_with_response_timeout_cancellable(
+        app,
+        &tab_id,
+        Duration::from_millis(timeout_ms.saturating_add(5_000)),
+        cancellation,
+        |respond_to| WorkerCmd::ExecuteRemoteCommand {
+            command: prepared.command.clone(),
+            cwd: cwd.clone(),
+            timeout_ms,
+            stdin: prepared.stdin.clone(),
+            request_pty: prepared.request_pty,
+            cancellation: cancellation.cloned(),
+            respond_to,
+        },
+    )
+    .await?;
+    let parsed = parse_remote_exec_result(result)?;
     if let Some(kind) = prepared.kind {
         if detect_privileged_auth_failure(&parsed.output, kind) {
             if prepared.used_saved_password {
@@ -437,39 +236,7 @@ async fn execute_remote_command_inner(
             }
         }
     }
-    Ok(RemoteExecOperationResult::Completed(parsed))
-}
-
-fn parse_background_remote_command_start(
-    value: Value,
-) -> Result<BackgroundRemoteCommandStartResult, AppError> {
-    let command_id = value
-        .get("commandId")
-        .and_then(Value::as_str)
-        .filter(|value| !value.is_empty())
-        .ok_or_else(|| {
-            AppError::Serialization("Background remote command id was invalid".to_string())
-        })?
-        .to_string();
-    let tab_id = value
-        .get("tabId")
-        .and_then(Value::as_str)
-        .filter(|value| !value.is_empty())
-        .ok_or_else(|| {
-            AppError::Serialization("Background remote command tab id was invalid".to_string())
-        })?
-        .to_string();
-    let started_at = value
-        .get("startedAt")
-        .and_then(Value::as_u64)
-        .ok_or_else(|| {
-            AppError::Serialization("Background remote command start time was invalid".to_string())
-        })?;
-    Ok(BackgroundRemoteCommandStartResult {
-        command_id,
-        tab_id,
-        started_at,
-    })
+    Ok(parsed)
 }
 
 /// Resolve a visible-terminal target and require that it is the session the
@@ -540,55 +307,6 @@ async fn visible_terminal_session_context(
         ));
     }
     Ok((tab_id, network_device))
-}
-
-/// Send one explicit command to the already-active visible SSH terminal.
-/// Unlike `execute_remote_command`, this route deliberately does not create a
-/// separate exec channel or collect a command result for server sessions: the
-/// terminal owns the prompt, echo, output and any follow-up interaction.
-pub async fn execute_visible_terminal_command(
-    app: &AppHandle,
-    raw_tab_id: &str,
-    raw_command: &str,
-    timeout_ms: Option<u64>,
-) -> Result<RemoteExecResult, AppError> {
-    let command = validate_visible_terminal_command(raw_command)?;
-    let timeout_ms = timeout_ms
-        .unwrap_or(DEFAULT_REMOTE_EXEC_TIMEOUT_MS)
-        .clamp(MIN_REMOTE_EXEC_TIMEOUT_MS, MAX_REMOTE_EXEC_TIMEOUT_MS);
-    let (tab_id, network_device) = visible_terminal_session_context(app, raw_tab_id).await?;
-    let state = app.state::<crate::services::workspace::WorkspaceState>();
-
-    let expected_session_revision = state.ai_session_revision(&tab_id).await.to_string();
-    ensure_expected_session_revision(&state, &tab_id, Some(&expected_session_revision)).await?;
-    if network_device {
-        return execute_network_device_command(
-            &state,
-            &tab_id,
-            &command,
-            timeout_ms,
-            Some(&expected_session_revision),
-            None,
-        )
-        .await;
-    }
-
-    crate::commands::send_exact_active_terminal_input(
-        &state,
-        &tab_id,
-        Some(&expected_session_revision),
-        format!("{command}\r"),
-    )
-    .await?;
-    Ok(RemoteExecResult {
-        output: String::new(),
-        exit_code: None,
-        timed_out: false,
-        output_truncated: false,
-        raw_terminal: true,
-        input_required: false,
-        input_kind: None,
-    })
 }
 
 /// Send one single-line native network-device command to the existing shell
@@ -722,11 +440,11 @@ async fn ensure_expected_session_revision(
         || expected_session_revision.len() > 64
         || expected_session_revision.chars().any(char::is_control)
     {
-        return Err(AppError::Command("AI_AUTO_MODE_TARGET_CHANGED".to_string()));
+        return Err(AppError::Command("TERMINAL_TARGET_CHANGED".to_string()));
     }
-    let current_session_revision = state.ai_session_revision(tab_id).await.to_string();
+    let current_session_revision = state.terminal_session_revision(tab_id).await.to_string();
     if current_session_revision != expected_session_revision {
-        return Err(AppError::Command("AI_AUTO_MODE_TARGET_CHANGED".to_string()));
+        return Err(AppError::Command("TERMINAL_TARGET_CHANGED".to_string()));
     }
     Ok(())
 }

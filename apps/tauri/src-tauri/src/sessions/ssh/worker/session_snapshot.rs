@@ -78,7 +78,7 @@ let state = startup.state;
                 .and_then(|id| id.as_str())
                 .unwrap_or("")
                 .to_string(),
-            ai_session_revision: state.ai_session_revision(tab_id).await.to_string(),
+            terminal_session_revision: state.terminal_session_revision(tab_id).await.to_string(),
             device_mode: crate::services::workspace::configured_device_mode_for_profile(
                 profile,
             ),
@@ -159,7 +159,7 @@ mod monitoring_startup_config_tests {
     async fn profile_disable_while_connecting_survives_shell_hydration() {
         let state = crate::services::workspace::WorkspaceState::default();
         let session = serde_json::from_value(serde_json::json!({
-            "profileId":"profile", "aiSessionRevision":"0", "accessHost":"host",
+            "profileId":"profile", "terminalSessionRevision":"0", "accessHost":"host",
             "summary":"", "terminalTranscript":"", "remotePath":"/", "followShellCwd":false,
             "remoteFilesLoading":false, "remoteFiles":[], "fileAccessMode":"user",
             "hasReusableSudoAuth":false, "connected":false,

@@ -47,14 +47,6 @@
   display: none;
 }
 
-.fs-shell:not(.has-host-rail, .has-ai-copilot) .file-transfer-workspace {
-  padding-inline-end: 12px;
-}
-
-.fs-shell:not(.has-host-rail, .has-ai-copilot) .file-transfer-workspace::after {
-  display: none;
-}
-
 .file-transfer-workspace :is(.dropdown-select-trigger, .ft-select-shell) {
   min-height: var(--control-height-md);
   max-height: var(--control-height-md);

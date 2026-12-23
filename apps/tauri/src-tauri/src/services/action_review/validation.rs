@@ -36,15 +36,6 @@ fn validate_network_device_command(raw_command: &str) -> Result<String, AppError
     validate_remote_exec_command(raw_command)
 }
 
-fn validate_visible_terminal_command(raw_command: &str) -> Result<String, AppError> {
-    if raw_command.chars().any(char::is_control) {
-        return Err(AppError::Command(
-            VISIBLE_TERMINAL_COMMAND_INVALID.to_string(),
-        ));
-    }
-    validate_remote_exec_command(raw_command)
-}
-
 fn validate_remote_exec_cwd(cwd: Option<String>) -> Result<Option<String>, AppError> {
     let cwd = cwd
         .map(|value| value.trim().to_string())

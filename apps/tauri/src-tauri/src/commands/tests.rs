@@ -36,214 +36,6 @@ mod command_template_tests {
 }
 
 #[cfg(test)]
-mod mcp_agent_setup_tests {
-    use super::{
-        app_get_mcp_agent_setup, append_home_cli_search_paths, opencode_extra_search_paths,
-        resolve_local_cli_from_paths, quote_executable_argument, executable_invocation,
-    };
-    use std::path::{Path, PathBuf};
-
-    #[test]
-    fn separates_powershell_invocation_from_registration_argument() {
-        let argument = quote_executable_argument(r"C:\Program Files\O'Brien $Tools\Kimi Terminal.exe", true);
-        assert_eq!(argument, r"'C:\Program Files\O''Brien $Tools\Kimi Terminal.exe'");
-        assert_eq!(executable_invocation(&argument, true), format!("& {argument}"));
-        assert_eq!(executable_invocation(&argument, false), argument);
-        assert_eq!(quote_executable_argument("/opt/O'Brien/Kimi Terminal", false), "'/opt/O'\"'\"'Brien/Kimi Terminal'");
-    }
-
-    #[test]
-    fn resolves_cli_from_ordered_search_paths_without_running_it() {
-        let root =
-            std::env::temp_dir().join(format!("kimiterminal-cli-discovery-{}", uuid::Uuid::new_v4()));
-        let first_dir = root.join("first");
-        let second_dir = root.join("second");
-        std::fs::create_dir_all(&first_dir).expect("first search directory should be created");
-        std::fs::create_dir_all(&second_dir).expect("second search directory should be created");
-        let first_cli = first_dir.join("claude");
-        let second_cli = second_dir.join("claude");
-        std::fs::write(&first_cli, b"placeholder")
-            .expect("first CLI placeholder should be written");
-        std::fs::write(&second_cli, b"placeholder")
-            .expect("second CLI placeholder should be written");
-
-        let resolved = resolve_local_cli_from_paths("claude", vec![first_dir, second_dir]);
-
-        assert_eq!(resolved, Some(first_cli));
-        std::fs::remove_dir_all(root).expect("temporary CLI discovery directory should be removed");
-    }
-
-    #[test]
-    fn includes_nvm_node_bins_for_desktop_launcher_fallback() {
-        let root = std::env::temp_dir().join(format!("kimiterminal-cli-home-{}", uuid::Uuid::new_v4()));
-        let nvm_bin = root.join(".nvm/versions/node/v24.15.0/bin");
-        std::fs::create_dir_all(&nvm_bin).expect("nvm bin directory should be created");
-        let claude = nvm_bin.join("claude");
-        std::fs::write(&claude, b"placeholder").expect("Claude placeholder should be written");
-
-        let mut search_paths = Vec::new();
-        append_home_cli_search_paths(&mut search_paths, &root);
-        let resolved = resolve_local_cli_from_paths("claude", search_paths);
-
-        assert_eq!(resolved, Some(claude));
-        std::fs::remove_dir_all(root).expect("temporary CLI home should be removed");
-    }
-
-    #[test]
-    fn ignores_claude_npm_stub_when_native_binary_is_missing() {
-        let root =
-            std::env::temp_dir().join(format!("kimiterminal-claude-stub-{}", uuid::Uuid::new_v4()));
-        let npm_bin = root.join("npm");
-        let native_bin = npm_bin.join("node_modules/@anthropic-ai/claude-code/bin");
-        std::fs::create_dir_all(&native_bin)
-            .expect("Claude native bin directory should be created");
-        std::fs::write(
-            npm_bin.join("claude"),
-            b"#!/bin/sh\nexec node_modules/@anthropic-ai/claude-code/bin/claude.exe\n",
-        )
-        .expect("Claude npm shim should be written");
-        std::fs::write(
-            native_bin.join("claude.exe"),
-            b"echo \"Error: claude native binary not installed.\" >&2\nexit 1\n",
-        )
-        .expect("Claude fallback stub should be written");
-
-        let resolved = resolve_local_cli_from_paths("claude", vec![npm_bin]);
-
-        assert_eq!(resolved, None);
-        std::fs::remove_dir_all(root).expect("temporary Claude stub directory should be removed");
-    }
-
-    #[test]
-    fn ignores_codex_bundled_inside_a_macos_desktop_app() {
-        let root =
-            std::env::temp_dir().join(format!("kimiterminal-codex-app-{}", uuid::Uuid::new_v4()));
-        let app_resources = root.join("ChatGPT.app/Contents/Resources");
-        std::fs::create_dir_all(&app_resources)
-            .expect("desktop app Resources directory should be created");
-        let bundled_codex = app_resources.join("codex");
-        std::fs::write(&bundled_codex, b"desktop helper")
-            .expect("bundled Codex placeholder should be written");
-
-        let resolved = resolve_local_cli_from_paths("codex", vec![app_resources]);
-
-        assert_eq!(resolved, None);
-        std::fs::remove_dir_all(root).expect("temporary desktop app directory should be removed");
-    }
-
-    #[test]
-    fn still_resolves_user_codex_cli_outside_a_desktop_app() {
-        let root =
-            std::env::temp_dir().join(format!("kimiterminal-codex-cli-{}", uuid::Uuid::new_v4()));
-        let cli_dir = root.join(".local/bin");
-        std::fs::create_dir_all(&cli_dir).expect("user CLI directory should be created");
-        let codex = cli_dir.join("codex");
-        std::fs::write(&codex, b"user CLI").expect("user Codex placeholder should be written");
-
-        let resolved = resolve_local_cli_from_paths("codex", vec![cli_dir]);
-
-        assert_eq!(resolved, Some(codex));
-        std::fs::remove_dir_all(root).expect("temporary user CLI directory should be removed");
-    }
-
-    #[test]
-    fn includes_opencode_official_and_manager_install_paths_in_priority_order() {
-        let home = Path::new("/home/tester");
-        let gopath = std::env::join_paths([PathBuf::from("/go/path1"), PathBuf::from("/go/path2")])
-            .expect("test GOPATH should be representable");
-
-        let paths = opencode_extra_search_paths(
-            home,
-            Some(std::ffi::OsString::from("/custom/opencode/bin")),
-            Some(std::ffi::OsString::from("/xdg/bin")),
-            Some(gopath),
-        );
-
-        assert_eq!(paths[0], PathBuf::from("/custom/opencode/bin"));
-        assert_eq!(paths[1], PathBuf::from("/xdg/bin"));
-        assert_eq!(paths[2], PathBuf::from("/home/tester/bin"));
-        assert_eq!(paths[3], PathBuf::from("/home/tester/.opencode/bin"));
-        assert!(paths.contains(&PathBuf::from("/home/tester/.bun/bin")));
-        assert!(paths.contains(&PathBuf::from("/home/tester/go/bin")));
-        assert!(paths.contains(&PathBuf::from("/go/path1/bin")));
-        assert!(paths.contains(&PathBuf::from("/go/path2/bin")));
-    }
-
-    #[test]
-    fn resolves_opencode_from_the_official_user_install_directory() {
-        let root =
-            std::env::temp_dir().join(format!("kimiterminal-opencode-cli-{}", uuid::Uuid::new_v4()));
-        let cli_dir = root.join(".opencode/bin");
-        std::fs::create_dir_all(&cli_dir).expect("OpenCode bin directory should be created");
-        let opencode = cli_dir.join("opencode");
-        std::fs::write(&opencode, b"OpenCode CLI").expect("OpenCode placeholder should be written");
-
-        let paths = opencode_extra_search_paths(&root, None, None, None);
-        let resolved = resolve_local_cli_from_paths("opencode", paths);
-
-        assert_eq!(resolved, Some(opencode));
-        std::fs::remove_dir_all(root).expect("temporary OpenCode directory should be removed");
-    }
-
-    #[test]
-    fn deduplicates_opencode_install_paths() {
-        let home = Path::new("/home/tester");
-        let same_dir = std::ffi::OsString::from("/same/opencode/bin");
-
-        let paths = opencode_extra_search_paths(home, Some(same_dir.clone()), Some(same_dir), None);
-
-        assert_eq!(
-            paths
-                .iter()
-                .filter(|path| path.as_path() == Path::new("/same/opencode/bin"))
-                .count(),
-            1
-        );
-    }
-
-    #[test]
-    fn generates_stdio_registration_commands_for_supported_clients() {
-        let setup = app_get_mcp_agent_setup().expect("MCP Agent setup should be readable");
-        assert!(!setup.kimiterminal_command.is_empty());
-        assert!(
-            setup.kimiterminal_command.starts_with(if cfg!(target_os = "windows") { "& '" } else { "'" })
-        );
-
-        let claude = setup
-            .clients
-            .iter()
-            .find(|client| client.id == "claude-code")
-            .expect("Claude Code client should be exposed");
-        assert!(claude
-            .registration_command
-            .starts_with("claude mcp add --scope user kimiterminal -- "));
-        assert!(claude.registration_command.ends_with(" mcp"));
-
-        let codex = setup
-            .clients
-            .iter()
-            .find(|client| client.id == "codex-cli")
-            .expect("Codex CLI client should be exposed");
-        assert!(codex
-            .registration_command
-            .starts_with("codex mcp add kimiterminal -- "));
-        assert!(codex.registration_command.ends_with(" mcp"));
-        assert!(!codex.registration_command.contains("-- & "));
-
-        let opencode = setup
-            .clients
-            .iter()
-            .find(|client| client.id == "opencode")
-            .expect("OpenCode client should be exposed");
-        assert_eq!(opencode.command, "opencode");
-        assert!(opencode
-            .registration_command
-            .starts_with("opencode mcp add kimiterminal -- "));
-        assert!(opencode.registration_command.ends_with(" mcp"));
-    }
-}
-
-#[cfg(test)]
 mod split_pane_close_tests {
     use super::{attach_split_pane_to_tabs, remove_split_pane_from_tabs, supports_split_panes};
     use crate::services::{PaneNode, SplitDirection, WorkspaceTab, WorkspaceTabStatus};
@@ -610,10 +402,10 @@ mod ui_preferences_tests {
         default_compact_tab_bar, default_tab_bar_layout, default_ui_locale,
         default_resource_monitoring_metric_order, default_resource_monitoring_metrics,
         default_theme_config, default_update_channel, normalize_local_terminal_shells,
-        normalize_mcp_operation_policy, normalize_resource_monitoring_metric_order,
+        normalize_resource_monitoring_metric_order,
         normalize_theme_config, normalize_ui_preferences, ui_locale_for_system_tag,
         resolve_profile_with_connection_defaults,
-        LocalTerminalShellPreferences, McpAgentPreferences, SavedTheme, SshConnectionDefaults,
+        LocalTerminalShellPreferences, SavedTheme, SshConnectionDefaults,
         UiPreferences, UiPreferencesInput,
     };
 
@@ -812,7 +604,6 @@ mod ui_preferences_tests {
             resource_monitoring_metrics: default_resource_monitoring_metrics(),
             resource_monitoring_metric_order: default_resource_monitoring_metric_order(),
             connection_defaults: SshConnectionDefaults::default(),
-            mcp_agent: McpAgentPreferences::default(),
             overview_show_stats: true,
             overview_show_recent: true,
             overview_show_all_connections: true,
@@ -865,7 +656,6 @@ mod ui_preferences_tests {
             resource_monitoring_metrics: default_resource_monitoring_metrics(),
             resource_monitoring_metric_order: default_resource_monitoring_metric_order(),
             connection_defaults: SshConnectionDefaults::default(),
-            mcp_agent: McpAgentPreferences::default(),
             overview_show_stats: true,
             overview_show_recent: true,
             overview_show_all_connections: true,
@@ -909,7 +699,6 @@ mod ui_preferences_tests {
             resource_monitoring_metrics: default_resource_monitoring_metrics(),
             resource_monitoring_metric_order: default_resource_monitoring_metric_order(),
             connection_defaults: SshConnectionDefaults::default(),
-            mcp_agent: McpAgentPreferences::default(),
             overview_show_stats: true,
             overview_show_recent: true,
             overview_show_all_connections: true,
@@ -1023,7 +812,6 @@ mod ui_preferences_tests {
             resource_monitoring_metrics: default_resource_monitoring_metrics(),
             resource_monitoring_metric_order: default_resource_monitoring_metric_order(),
             connection_defaults: SshConnectionDefaults::default(),
-            mcp_agent: McpAgentPreferences::default(),
             overview_show_stats: false,
             overview_show_recent: false,
             overview_show_all_connections: true,
@@ -1055,176 +843,6 @@ mod ui_preferences_tests {
                 "quickActions".to_string()
             ]
         );
-    }
-
-    #[test]
-    fn normalizes_invalid_mcp_agent_preferences_fail_closed() {
-        let preferences = normalize_ui_preferences(UiPreferences {
-            close_behavior: "ask".into(),
-            keyboard_shortcuts: BTreeMap::new(),
-            theme: "default-dark".to_string(),
-            locale: "zhCN".to_string(),
-            terminal_renderer: "dom".to_string(),
-            terminal_font_weight: default_terminal_font_weight(),
-            diagnostic_log_categories: crate::services::logging::default_categories(),
-            basic_logging_enabled: default_basic_logging_enabled(),
-            diagnostic_log_defaults_version: 2,
-            theme_config: default_theme_config(),
-            custom_themes: Vec::new(),
-            auto_check_updates: true,
-            show_macos_menu_bar_icon: true,
-            app_icon: default_app_icon(),
-            update_channel: default_update_channel(),
-            terminal_zoom_locked: false,
-            ui_zoom_locked: false,
-            local_terminal_shells: default_local_terminal_shells(),
-            ui_zoom_percent: 100,
-            legacy_file_list_font_size: None,
-            file_panel_remember_ratio: true,
-            remember_window_size: true,
-            tab_bar_layout: default_tab_bar_layout(),
-            compact_tab_bar: default_compact_tab_bar(),
-            resource_monitoring_metrics: default_resource_monitoring_metrics(),
-            resource_monitoring_metric_order: default_resource_monitoring_metric_order(),
-            connection_defaults: SshConnectionDefaults::default(),
-            mcp_agent: McpAgentPreferences {
-                connection_scope: "not-a-scope".to_string(),
-                operation_policy: "not-a-policy".to_string(),
-                allowed_profile_ids: vec![" profile-1 ".to_string(), "profile-1".to_string()],
-                legacy_default_profile_id: Some("  ".to_string()),
-            },
-            overview_show_stats: true,
-            overview_show_recent: true,
-            overview_show_all_connections: true,
-            overview_show_quick_actions: true,
-            overview_section_order: default_overview_section_order(),
-        });
-
-        assert_eq!(
-            preferences.mcp_agent.connection_scope,
-            "selected-connections"
-        );
-        assert_eq!(
-            preferences.mcp_agent.operation_policy,
-            "basic-safe-operations"
-        );
-        assert_eq!(
-            preferences.mcp_agent.allowed_profile_ids,
-            vec!["profile-1".to_string()]
-        );
-        assert_eq!(preferences.mcp_agent.legacy_default_profile_id, None);
-        let serialized = serde_json::to_value(&preferences.mcp_agent)
-            .expect("normalized MCP preferences should serialize");
-        assert!(serialized.get("defaultProfileId").is_none());
-        assert_eq!(
-            normalize_mcp_operation_policy("approved-operations"),
-            "basic-safe-operations"
-        );
-    }
-
-    #[test]
-    fn legacy_default_connection_scope_migrates_to_selected_allowlist() {
-        let preferences = normalize_ui_preferences(UiPreferences {
-            close_behavior: "ask".into(),
-            keyboard_shortcuts: BTreeMap::new(),
-            theme: "default-dark".to_string(),
-            locale: "zhCN".to_string(),
-            terminal_renderer: "dom".to_string(),
-            terminal_font_weight: default_terminal_font_weight(),
-            diagnostic_log_categories: crate::services::logging::default_categories(),
-            basic_logging_enabled: default_basic_logging_enabled(),
-            diagnostic_log_defaults_version: 2,
-            theme_config: default_theme_config(),
-            custom_themes: Vec::new(),
-            auto_check_updates: true,
-            show_macos_menu_bar_icon: true,
-            app_icon: default_app_icon(),
-            update_channel: default_update_channel(),
-            terminal_zoom_locked: false,
-            ui_zoom_locked: false,
-            local_terminal_shells: default_local_terminal_shells(),
-            ui_zoom_percent: 100,
-            legacy_file_list_font_size: None,
-            file_panel_remember_ratio: true,
-            remember_window_size: true,
-            tab_bar_layout: default_tab_bar_layout(),
-            compact_tab_bar: default_compact_tab_bar(),
-            resource_monitoring_metrics: default_resource_monitoring_metrics(),
-            resource_monitoring_metric_order: default_resource_monitoring_metric_order(),
-            connection_defaults: SshConnectionDefaults::default(),
-            mcp_agent: McpAgentPreferences {
-                connection_scope: "default-connection".to_string(),
-                operation_policy: "read-only".to_string(),
-                allowed_profile_ids: Vec::new(),
-                legacy_default_profile_id: Some("profile-1".to_string()),
-            },
-            overview_show_stats: true,
-            overview_show_recent: true,
-            overview_show_all_connections: true,
-            overview_show_quick_actions: true,
-            overview_section_order: default_overview_section_order(),
-        });
-
-        assert_eq!(
-            preferences.mcp_agent.connection_scope,
-            "selected-connections"
-        );
-        assert_eq!(preferences.mcp_agent.operation_policy, "read-only");
-        assert_eq!(
-            preferences.mcp_agent.allowed_profile_ids,
-            vec!["profile-1".to_string()]
-        );
-        assert_eq!(preferences.mcp_agent.legacy_default_profile_id, None);
-    }
-
-    #[test]
-    fn legacy_active_session_scope_fails_closed_to_empty_allowlist() {
-        let preferences = normalize_ui_preferences(UiPreferences {
-            close_behavior: "ask".into(),
-            keyboard_shortcuts: BTreeMap::new(),
-            theme: "default-dark".to_string(),
-            locale: "zhCN".to_string(),
-            terminal_renderer: "dom".to_string(),
-            terminal_font_weight: default_terminal_font_weight(),
-            diagnostic_log_categories: crate::services::logging::default_categories(),
-            basic_logging_enabled: default_basic_logging_enabled(),
-            diagnostic_log_defaults_version: 2,
-            theme_config: default_theme_config(),
-            custom_themes: Vec::new(),
-            auto_check_updates: true,
-            show_macos_menu_bar_icon: true,
-            app_icon: default_app_icon(),
-            update_channel: default_update_channel(),
-            terminal_zoom_locked: false,
-            ui_zoom_locked: false,
-            local_terminal_shells: default_local_terminal_shells(),
-            ui_zoom_percent: 100,
-            legacy_file_list_font_size: None,
-            file_panel_remember_ratio: true,
-            remember_window_size: true,
-            tab_bar_layout: default_tab_bar_layout(),
-            compact_tab_bar: default_compact_tab_bar(),
-            resource_monitoring_metrics: default_resource_monitoring_metrics(),
-            resource_monitoring_metric_order: default_resource_monitoring_metric_order(),
-            connection_defaults: SshConnectionDefaults::default(),
-            mcp_agent: McpAgentPreferences {
-                connection_scope: "active-session".to_string(),
-                operation_policy: "read-only".to_string(),
-                allowed_profile_ids: vec!["stale-profile".to_string()],
-                legacy_default_profile_id: None,
-            },
-            overview_show_stats: true,
-            overview_show_recent: true,
-            overview_show_all_connections: true,
-            overview_show_quick_actions: true,
-            overview_section_order: default_overview_section_order(),
-        });
-
-        assert_eq!(
-            preferences.mcp_agent.connection_scope,
-            "selected-connections"
-        );
-        assert!(preferences.mcp_agent.allowed_profile_ids.is_empty());
     }
 
     #[test]
@@ -1455,7 +1073,6 @@ mod ui_preferences_tests {
             resource_monitoring_metrics: default_resource_monitoring_metrics(),
             resource_monitoring_metric_order: default_resource_monitoring_metric_order(),
             connection_defaults: SshConnectionDefaults::default(),
-            mcp_agent: McpAgentPreferences::default(),
             overview_show_stats: false,
             overview_show_recent: false,
             overview_show_all_connections: true,

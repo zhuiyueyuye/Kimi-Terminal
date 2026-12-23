@@ -96,7 +96,7 @@ pub(crate) async fn send_exact_active_terminal_input(
     // increments this revision before installing the replacement worker; if
     // it is allowed to pass between validation and send, an approved command
     // can land in the replacement PTY with the same tab ID.
-    let session_revisions = state.ai_session_revisions.read().await;
+    let session_revisions = state.terminal_session_revisions.read().await;
     if let Some(expected_session_revision) = expected_session_revision {
         let current_session_revision = session_revisions
             .get(tab_id)
@@ -104,7 +104,7 @@ pub(crate) async fn send_exact_active_terminal_input(
             .unwrap_or_default()
             .to_string();
         if current_session_revision != expected_session_revision {
-            return Err(AppError::Command("AI_AUTO_MODE_TARGET_CHANGED".to_string()));
+            return Err(AppError::Command("TERMINAL_TARGET_CHANGED".to_string()));
         }
     }
 

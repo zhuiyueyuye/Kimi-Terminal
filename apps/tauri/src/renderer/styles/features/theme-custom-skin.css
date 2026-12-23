@@ -61,10 +61,6 @@
   background: var(--surface-canvas) !important;
 }
 
-:root:is([data-theme-base='codex'], [data-theme-preset^='iterm2-']) .terminal-dock-bar {
-  background: var(--surface-elevated) !important;
-}
-
 /*
  * The renderer keeps data-theme="kimiterminal-dark|kimiterminal-light" for the mode,
  * even when the values come from a custom theme. The legacy component skin is
@@ -192,15 +188,6 @@
 :root:is([data-theme-base='codex'], [data-theme-preset^='iterm2-']) .system-sidebar-layout .process-row,
 :root:is([data-theme-base='codex'], [data-theme-preset^='iterm2-']) .system-sidebar-layout .disk-row {
   color: var(--text-primary) !important;
-}
-
-:root:is([data-theme-base='codex'], [data-theme-preset^='iterm2-']) .terminal-dock-placeholder {
-  color: var(--text-secondary) !important;
-  opacity: 0.78;
-}
-
-:root:is([data-theme-base='codex'], [data-theme-preset^='iterm2-']) .terminal-dock-bar {
-  color: var(--text-primary);
 }
 
 :root:is([data-theme-base='codex'], [data-theme-preset^='iterm2-']) .settings-modal,

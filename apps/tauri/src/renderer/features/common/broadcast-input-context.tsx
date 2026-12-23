@@ -1,6 +1,6 @@
-import { createContext, use, useCallback, useMemo, useRef, useState, type PropsWithChildren } from 'react'
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react'
 import type { KimiTerminalDesktopApi } from '@kimiterminal/core'
-import type { SessionSendTarget } from './session-send-targets'
+import { broadcastShortcutHandler } from '../../app/keyboard-shortcuts'
 
 type BroadcastInputContextValue = {
   enabled: boolean
@@ -22,11 +22,28 @@ export function BroadcastInputProvider({
   desktopApi,
   targets,
   children
-}: PropsWithChildren<{ desktopApi?: KimiTerminalDesktopApi; targets: SessionSendTarget[] }>) {
+}: PropsWithChildren<{ desktopApi?: KimiTerminalDesktopApi; targets: string[] }>) {
   const [enabled, setEnabled] = useState(false)
   const [sessionOverrides, setSessionOverrides] = useState<Record<string, boolean>>({})
   const writeQueuesRef = useRef(new Map<string, Promise<void>>())
-  const toggleEnabled = useCallback(() => setEnabled((current) => !current), [])
+  const toggleEnabled = useCallback(() => {
+    setSessionOverrides({})
+    setEnabled((current) => !current)
+  }, [])
+  useEffect(() => {
+    const { keydown: handler, reset } = broadcastShortcutHandler(toggleEnabled)
+    const release = (event: KeyboardEvent) => {
+      if (event.key === 'Alt') reset()
+    }
+    window.addEventListener('keydown', handler, true)
+    window.addEventListener('keyup', release, true)
+    window.addEventListener('blur', reset)
+    return () => {
+      window.removeEventListener('keydown', handler, true)
+      window.removeEventListener('keyup', release, true)
+      window.removeEventListener('blur', reset)
+    }
+  }, [toggleEnabled])
   const isSessionEnabled = useCallback((tabId: string) => sessionOverrides[tabId] !== false, [sessionOverrides])
   const toggleSession = useCallback(
     (tabId: string) => setSessionOverrides((current) => ({ ...current, [tabId]: current[tabId] === false })),
@@ -36,20 +53,20 @@ export function BroadcastInputProvider({
     (sourceTabId: string, data: string) => {
       if (!enabled || !data || !desktopApi || !isSessionEnabled(sourceTabId)) return
       targets
-        .filter((target) => target.tabId !== sourceTabId && isSessionEnabled(target.tabId))
+        .filter((target) => target !== sourceTabId && isSessionEnabled(target))
         .forEach((target) => {
-          const previous = writeQueuesRef.current.get(target.tabId) ?? Promise.resolve()
+          const previous = writeQueuesRef.current.get(target) ?? Promise.resolve()
           const next = previous
             .catch(() => undefined)
-            .then(() => desktopApi.writeTerminal(target.tabId, data))
+            .then(() => desktopApi.writeTerminal(target, data))
             .then(() => undefined)
             .catch(() => undefined)
             .finally(() => {
-              if (writeQueuesRef.current.get(target.tabId) === next) {
-                writeQueuesRef.current.delete(target.tabId)
+              if (writeQueuesRef.current.get(target) === next) {
+                writeQueuesRef.current.delete(target)
               }
             })
-          writeQueuesRef.current.set(target.tabId, next)
+          writeQueuesRef.current.set(target, next)
         })
     },
     [desktopApi, enabled, isSessionEnabled, targets]

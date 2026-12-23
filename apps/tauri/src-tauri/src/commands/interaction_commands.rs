@@ -1,4 +1,3 @@
-// SSH interaction, password, approval, and AI handoff commands.
 fn summarize_ssh_interaction_response(response: &serde_json::Value) -> String {
     let kind = response
         .get("kind")
@@ -207,7 +206,7 @@ pub async fn app_resolve_sudo_password_prompt(
         .await
         .remove(request_id);
     if let Some(pending) = pending {
-        let current_revision = state.ai_session_revision(&pending.tab_id).await.to_string();
+        let current_revision = state.terminal_session_revision(&pending.tab_id).await.to_string();
         let session_is_still_connected = state
             .sessions
             .read()
@@ -273,38 +272,4 @@ pub async fn app_set_backup_password_renderer_ready(
         .set_backup_password_renderer_ready(registration_id, ready)
         .await;
     Ok(())
-}
-
-#[tauri::command]
-pub async fn app_resolve_mcp_approval(
-    app: AppHandle,
-    request_id: String,
-    approved: bool,
-) -> Result<(), AppError> {
-    crate::services::action_review::resolve_action_approval(&app, &request_id, approved).await
-}
-
-#[tauri::command]
-pub async fn app_resolve_action_approval(
-    app: AppHandle,
-    request_id: String,
-    approved: bool,
-) -> Result<(), AppError> {
-    crate::services::action_review::resolve_action_approval(&app, &request_id, approved).await
-}
-
-#[tauri::command]
-pub async fn app_execute_ai_terminal_handoff(
-    app: AppHandle,
-    request_id: String,
-    tab_id: String,
-    command: String,
-) -> Result<(), AppError> {
-    crate::services::action_review::execute_ai_terminal_handoff(
-        &app,
-        &request_id,
-        &tab_id,
-        &command,
-    )
-    .await
 }

@@ -13,14 +13,10 @@ export function WorkspaceTools({
   onSettings(): void
   onToggleFocus(): void
 }) {
-  const broadcast = useBroadcastInput()
   const focusLabel = focused ? t.exitWorkspaceFocusMode : t.enterWorkspaceFocusMode
   return (
     <div className="workspace-global-tools">
-      <label className="broadcast-input-toggle">
-        <input type="checkbox" checked={broadcast.enabled} onChange={broadcast.toggleEnabled} aria-label="广播输入" />
-        <span>广播输入</span>
-      </label>
+      <BroadcastButton />
       <button type="button" aria-label={t.settings} title={t.settings} onClick={onSettings}>
         <MaterialIcon name="settings" />
       </button>
@@ -37,5 +33,31 @@ export function WorkspaceTools({
         />
       </button>
     </div>
+  )
+}
+
+export function BroadcastButton() {
+  const broadcast = useBroadcastInput()
+  return (
+    <button
+      type="button"
+      className="broadcast-input-toggle"
+      aria-pressed={broadcast.enabled}
+      title={`广播输入 (${shortcutBinding('broadcast')})`}
+      onMouseDown={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+      }}
+      onDoubleClick={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+      }}
+      onClick={(event) => {
+        event.stopPropagation()
+        broadcast.toggleEnabled()
+      }}
+    >
+      广播输入
+    </button>
   )
 }

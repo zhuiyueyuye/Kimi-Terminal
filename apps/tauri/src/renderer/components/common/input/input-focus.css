@@ -3,7 +3,7 @@
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not(
       [type='hidden']
     ):not([type='button']):not([type='submit']):not([type='reset']),
-  textarea:not(.xterm-helper-textarea):not(.monaco-editor textarea):not(.terminal-dock-input-shell textarea),
+  textarea:not(.xterm-helper-textarea):not(.monaco-editor textarea),
   select
 ):focus {
   outline: none;
@@ -22,7 +22,6 @@
 .ft-input-wrapper .ft-input:focus,
 .pane-filter-input-wrapper .pane-filter-input:focus,
 .connection-manager-search input:focus,
-.ai-copilot-conversation-search input:focus,
 .command-code-area textarea:focus,
 .command-param-chip input:focus,
 .ft-select-shell select:focus {
@@ -34,7 +33,7 @@
 @media (forced-colors: active) {
   :is(
     input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
-    textarea:not(.terminal-dock-input-shell textarea):not(.xterm-helper-textarea):not(.monaco-editor textarea),
+    textarea:not(.xterm-helper-textarea):not(.monaco-editor textarea),
     select,
     .dropdown-select-trigger
   ):focus-visible {

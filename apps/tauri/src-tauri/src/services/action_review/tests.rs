@@ -4,41 +4,13 @@ mod tests {
         check_cancellation, detect_privileged_auth_failure, parse_remote_exec_result,
         privileged_command_kind, resolve_privileged_password, validate_network_device_command,
         validate_privileged_password, validate_remote_exec_command, validate_remote_exec_cwd,
-        validate_remote_exec_tab_id, validate_visible_terminal_command, wrap_sudo_command,
-        ActionApprovalDecision, ActionApprovalSource, PrivilegedCommandKind, AI_REQUEST_CANCELLED,
-        SUDO_AUTH_FAILURE, VISIBLE_TERMINAL_COMMAND_INVALID,
+        validate_remote_exec_tab_id, wrap_sudo_command,
+        PrivilegedCommandKind, REMOTE_REQUEST_CANCELLED,
+        SUDO_AUTH_FAILURE,
     };
     use crate::AppError;
     use serde_json::json;
     use tokio_util::sync::CancellationToken;
-
-    #[test]
-    fn approval_rejections_remain_specific_to_the_initiating_surface() {
-        assert_eq!(
-            ActionApprovalDecision::Rejected.rejection_message(ActionApprovalSource::Mcp),
-            "Kimi Terminal external operation was rejected by the user"
-        );
-        assert_eq!(
-            ActionApprovalDecision::Rejected.rejection_message(ActionApprovalSource::Cli),
-            "Kimi Terminal external operation was rejected by the user"
-        );
-        assert_eq!(
-            ActionApprovalDecision::TimedOut.rejection_message(ActionApprovalSource::AiCopilot),
-            "Copilot approval timed out; the command was not started"
-        );
-    }
-
-    #[test]
-    fn approval_sources_keep_cli_and_mcp_wire_labels() {
-        assert_eq!(
-            serde_json::to_value(ActionApprovalSource::Cli).unwrap(),
-            "cli"
-        );
-        assert_eq!(
-            serde_json::to_value(ActionApprovalSource::Mcp).unwrap(),
-            "mcp"
-        );
-    }
 
     #[test]
     fn remote_exec_cancellation_is_checked_before_any_side_effect() {
@@ -48,7 +20,7 @@ mod tests {
         cancellation.cancel();
         assert!(matches!(
             check_cancellation(Some(&cancellation)),
-            Err(AppError::Command(message)) if message == AI_REQUEST_CANCELLED
+            Err(AppError::Command(message)) if message == REMOTE_REQUEST_CANCELLED
         ));
         assert!(check_cancellation(None).is_ok());
     }
@@ -108,19 +80,6 @@ mod tests {
         );
         assert!(validate_network_device_command("display version\r").is_err());
         assert!(validate_network_device_command("display\nversion").is_err());
-    }
-
-    #[test]
-    fn visible_terminal_commands_are_single_line() {
-        assert_eq!(
-            validate_visible_terminal_command("uname -a").unwrap(),
-            "uname -a"
-        );
-        let error = validate_visible_terminal_command("printf 'first\nsecond'").unwrap_err();
-        assert!(matches!(
-            error,
-            AppError::Command(message) if message == VISIBLE_TERMINAL_COMMAND_INVALID
-        ));
     }
 
     #[test]

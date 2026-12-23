@@ -23,7 +23,6 @@ import type {
 } from '@kimiterminal/core'
 import { copyText, mergeUnique, nextSelection, rangePaths } from '../../app/app-utils'
 import { t } from '../../i18n'
-import { WorkspaceLoadingState } from '../common/workspace-loading-state'
 import type { SendScope, SessionSendTarget } from '../common/session-send-targets'
 import { CommandCenter } from '../commands/command-center'
 import { SshTunnelPanel } from '../workspace/ssh-tunnel-panel'
@@ -56,7 +55,6 @@ export function FileManager({
   isLocalNetworkShare,
   isLocalDirectoryLoading,
   isWorkspaceRefreshing,
-  isWorkspaceSwitching,
   canPasteToLocal,
   canPasteToRemote,
   clipboardStatusText,
@@ -114,7 +112,6 @@ export function FileManager({
   isLocalNetworkShare: boolean
   isLocalDirectoryLoading: boolean
   isWorkspaceRefreshing: boolean
-  isWorkspaceSwitching: boolean
   canPasteToLocal: boolean
   canPasteToRemote: boolean
   clipboardStatusText: string | null
@@ -171,9 +168,6 @@ export function FileManager({
   const isSshSession = activeTab?.sessionType === 'ssh'
   const canManageTunnels = activeSession.capabilities?.tunnels === true
   const showRemoteDirectoryLoading = isRemoteDirectoryLoading || activeSession.remoteFilesLoading === true
-  const showLocalDirectoryLoading = isLocalDirectoryLoading && !isWorkspaceRefreshing
-  const showPaneRemoteDirectoryLoading = showRemoteDirectoryLoading && !isWorkspaceRefreshing
-  const [isViewLoading, setIsViewLoading] = useState(false)
   const [localPathInput, setLocalPathInput] = useState(localPath)
   const [remotePathInput, setRemotePathInput] = useState(activeSession.remotePath)
   const [remoteSort, setRemoteSort] = useState<RemoteFileSortState>(defaultRemoteSort)
@@ -216,7 +210,6 @@ export function FileManager({
       return
     }
 
-    setIsViewLoading(true)
     onActiveViewChange(nextView)
   }
 
@@ -232,8 +225,6 @@ export function FileManager({
     activeTabId: activeTab?.id ?? null,
     activeView,
     canManageTunnels,
-    isViewLoading,
-    setIsViewLoading,
     setLocalPathInput,
     setSelectedLocalPaths,
     setRemotePathInput,
@@ -673,9 +664,6 @@ export function FileManager({
         {activeView === 'tunnel' && canManageTunnels && activeTab ? (
           <div className="workspace-view-content">
             <SshTunnelPanel tabId={activeTab.id} />
-            {isViewLoading || isWorkspaceSwitching ? (
-              <WorkspaceLoadingState className="workspace-loading-state--overlay" />
-            ) : null}
           </div>
         ) : activeView === 'command' && isSshSession ? (
           <div className="workspace-view-content">
@@ -692,9 +680,6 @@ export function FileManager({
               paneWidth={commandPaneWidth}
               onPaneWidthChange={onCommandPaneWidthChange}
             />
-            {isViewLoading || isWorkspaceSwitching ? (
-              <WorkspaceLoadingState className="workspace-loading-state--overlay" />
-            ) : null}
           </div>
         ) : (
           <FileManagerPanes
@@ -721,9 +706,7 @@ export function FileManager({
             isSelectingLocal={isSelectingLocal}
             isSelectingRemote={isSelectingRemote}
             isSshSession={isSshSession}
-            isViewLoading={isViewLoading}
             isWorkspaceRefreshing={isWorkspaceRefreshing}
-            isWorkspaceSwitching={isWorkspaceSwitching}
             localAnchorPath={localAnchorPath}
             localDragSelection={localDragSelection}
             localFilter={localFilter}
@@ -761,8 +744,6 @@ export function FileManager({
             setRemoteSort={setRemoteSort}
             setSelectedLocalPaths={setSelectedLocalPaths}
             setSelectedRemotePaths={setSelectedRemotePaths}
-            showLocalDirectoryLoading={showLocalDirectoryLoading}
-            showPaneRemoteDirectoryLoading={showPaneRemoteDirectoryLoading}
             showRemoteDirectoryLoading={showRemoteDirectoryLoading}
             sortedRemoteRows={sortedRemoteRows}
             submitLocalPath={submitLocalPath}

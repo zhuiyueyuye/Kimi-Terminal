@@ -428,8 +428,6 @@ function resolveCompactUiVariables(
     '--control-shadow': isLight ? '0 1px 2px rgba(0, 0, 0, 0.05)' : '0 1px 2px rgba(0, 0, 0, 0.15)',
     '--control-focus-shadow': 'var(--input-focus-shadow)',
     '--control-inset-shadow': isLight ? 'inset 0 1px 2px rgba(0, 0, 0, 0.04)' : 'inset 0 1px 2px rgba(0, 0, 0, 0.15)',
-    '--terminal-dock-shadow': isLight ? '0 12px 32px rgba(0, 0, 0, 0.1)' : '0 16px 36px rgba(0, 0, 0, 0.35)',
-    '--terminal-dock-header-shadow': isLight ? '0 8px 20px rgba(0, 0, 0, 0.08)' : '0 10px 24px rgba(0, 0, 0, 0.25)',
     '--system-sidebar-toggle-shadow': isLight ? '0 4px 12px rgba(0, 0, 0, 0.06)' : '0 8px 18px rgba(15, 23, 42, 0.12)',
     '--system-sidebar-toggle-hover-shadow': isLight
       ? '0 6px 16px rgba(0, 0, 0, 0.08)'
@@ -493,11 +491,7 @@ function resolveCompactUiVariables(
     '--terminal-cmd-text': ink,
     '--terminal-right-frame-outer': sidebar,
     '--terminal-right-frame-accent': border,
-    '--theme-terminal-dock-surface': surfaceElevated,
-    '--terminal-dock-surface': elevated,
-    '--terminal-dock-text-muted': secondaryText,
     '--terminal-find-action-divider': 'transparent',
-    '--terminal-dock-border': border,
     '--type-total': total,
     '--type-total-surface': totalSurface,
     '--type-ssh': success,

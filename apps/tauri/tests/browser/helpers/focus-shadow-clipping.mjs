@@ -2,7 +2,7 @@
 // Serializable browser probe: measure the actual painted focus surface against every clipping ancestor.
 export function inspectFocusShadow(control) {
   const wrapper = control.closest(
-    '.ft-input-wrapper, .ft-select-shell, .connection-manager-search, .pane-filter-input-wrapper, .ai-copilot-conversation-search, .command-param-chip'
+    '.ft-input-wrapper, .ft-select-shell, .connection-manager-search, .pane-filter-input-wrapper, .command-param-chip'
   )
   const surfaces = wrapper && wrapper !== control ? [control, wrapper] : [control]
   const result = []

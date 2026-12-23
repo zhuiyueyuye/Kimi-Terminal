@@ -146,10 +146,8 @@ export function useAppWorkspace({
   requestQuitApp
 }: AppWorkspaceOptions) {
   const [isWorkspaceTransitionActive, setIsWorkspaceTransitionActive] = useState(true)
-  const [isWorkspaceSwitching, setIsWorkspaceSwitching] = useState(false)
   const initialWorkspaceTransitionRef = useRef(true)
   const allowedHomeTransitionKeyRef = useRef<string | null>(null)
-  const hasRenderedWorkspaceRef = useRef(false)
 
   const {
     localTabs,
@@ -173,9 +171,6 @@ export function useAppWorkspace({
     workspaceNavDirection,
     orderedTabs,
     sessionSendTargets,
-    activeTerminalDockSendState,
-    updateTerminalDockSendScope,
-    updateTerminalDockSelectedTabIds,
     sendTerminalCommand,
     openProfile,
     openLocalTerminal,
@@ -647,15 +642,6 @@ export function useAppWorkspace({
     const frame = window.requestAnimationFrame(() => setIsWorkspaceTransitionActive(true))
     return () => window.cancelAnimationFrame(frame)
   }, [activeWorkspaceOrderKey])
-  useEffect(() => {
-    if (!hasRenderedWorkspaceRef.current) {
-      hasRenderedWorkspaceRef.current = true
-      return
-    }
-    setIsWorkspaceSwitching(true)
-    const timeout = window.setTimeout(() => setIsWorkspaceSwitching(false), 240)
-    return () => window.clearTimeout(timeout)
-  }, [activeWorkspaceOrderKey])
 
   return {
     ...fileOperations,
@@ -680,9 +666,6 @@ export function useAppWorkspace({
     workspaceNavDirection,
     orderedTabs,
     sessionSendTargets,
-    activeTerminalDockSendState,
-    updateTerminalDockSendScope,
-    updateTerminalDockSelectedTabIds,
     sendTerminalCommand,
     openProfile,
     openLocalTerminal,
@@ -783,7 +766,6 @@ export function useAppWorkspace({
     cancelSudoPassword,
     submitSudoPassword,
     waitForSshInteractionListener,
-    isWorkspaceTransitionActive,
-    isWorkspaceSwitching
+    isWorkspaceTransitionActive
   }
 }

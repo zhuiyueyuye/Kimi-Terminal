@@ -230,8 +230,8 @@ pub async fn app_split_tab(
         let mut active_panes = state.active_pane_tab_id_by_root.write().await;
         active_panes.insert(root_tab_id.clone(), new_tab_id.clone());
     }
-    state.touch_ai_session_revision(&source_tab_id).await;
-    state.touch_ai_session_revision(&new_tab_id).await;
+    state.touch_terminal_session_revision(&source_tab_id).await;
+    state.touch_terminal_session_revision(&new_tab_id).await;
 
     get_workspace_snapshot_and_emit(&app).await
 }
@@ -404,7 +404,7 @@ pub async fn app_close_pane(
     };
 
     state.sessions.write().await.remove(&pane_tab_id);
-    state.remove_ai_session_revision(&pane_tab_id).await;
+    state.remove_terminal_session_revision(&pane_tab_id).await;
     state.forget_terminal_output_tab(&pane_tab_id);
 
     {
@@ -425,7 +425,7 @@ pub async fn app_close_pane(
         }
     }
     for remaining_tab_id in &outcome.remaining_pane_tab_ids {
-        state.touch_ai_session_revision(remaining_tab_id).await;
+        state.touch_terminal_session_revision(remaining_tab_id).await;
     }
 
     get_workspace_snapshot_and_emit(&app).await
@@ -449,9 +449,9 @@ pub async fn app_set_active_pane(
     }
     if previous_pane_tab_id.as_deref() != Some(pane_tab_id.as_str()) {
         if let Some(previous_pane_tab_id) = previous_pane_tab_id {
-            state.touch_ai_session_revision(&previous_pane_tab_id).await;
+            state.touch_terminal_session_revision(&previous_pane_tab_id).await;
         }
-        state.touch_ai_session_revision(&pane_tab_id).await;
+        state.touch_terminal_session_revision(&pane_tab_id).await;
     }
     get_workspace_snapshot(app).await
 }
@@ -550,7 +550,7 @@ fn detach_session_to_background_in_tabs(
         .ok_or_else(|| AppError::Storage(format!("Root session not found: {top_level_tab_id}")))?;
     if tab.source.is_none() {
         return Err(AppError::Storage(
-            "Only CLI or MCP sessions can be hidden in background".to_string(),
+            "Only CLI sessions can be hidden in background".to_string(),
         ));
     }
     tab.is_background = true;

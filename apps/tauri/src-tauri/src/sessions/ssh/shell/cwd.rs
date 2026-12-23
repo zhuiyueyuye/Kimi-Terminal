@@ -64,7 +64,7 @@ async fn update_tab_status_and_emit_with_snapshot(
         }
     }
     if target_changed {
-        state.touch_ai_session_revision(tab_id).await;
+        state.touch_terminal_session_revision(tab_id).await;
     }
     let operation_state = if matches!(
         status,

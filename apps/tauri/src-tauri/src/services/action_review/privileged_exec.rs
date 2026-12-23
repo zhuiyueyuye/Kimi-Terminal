@@ -29,7 +29,7 @@ async fn request_sudo_password_prompt(
         return Err(AppError::Command(needed_code.to_string()));
     }
     crate::show_main_window(app);
-    let current_session_revision = state.ai_session_revision(tab_id).await.to_string();
+    let current_session_revision = state.terminal_session_revision(tab_id).await.to_string();
     let expected_session_revision = expected_session_revision
         .map(str::trim)
         .filter(|value| !value.is_empty())
@@ -142,7 +142,7 @@ async fn request_sudo_password_prompt(
 }
 
 fn remote_exec_cancelled_error() -> AppError {
-    AppError::Command(AI_REQUEST_CANCELLED.to_string())
+    AppError::Command(REMOTE_REQUEST_CANCELLED.to_string())
 }
 
 fn check_cancellation(cancellation: Option<&CancellationToken>) -> Result<(), AppError> {

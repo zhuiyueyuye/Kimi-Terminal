@@ -377,44 +377,6 @@ export const DEFAULT_LOCAL_TERMINAL_SHELLS: LocalTerminalShellPreferences = {
   linux: '/bin/bash'
 }
 
-/** Saved connections exposed to external Agent, MCP and CLI callers such as Codex and Claude. */
-export type McpConnectionScope = 'all-saved-connections' | 'selected-connections'
-
-/** Whether an external Agent, MCP client or Kimi Terminal CLI may request state-changing operations. */
-export type McpOperationPolicy = 'read-only' | 'basic-safe-operations' | 'full-access'
-
-/** Non-secret local policy shared by external Agent, MCP and Kimi Terminal CLI callers. */
-export interface McpAgentPreferences {
-  connectionScope: McpConnectionScope
-  operationPolicy: McpOperationPolicy
-  /** Saved connection profiles that an Agent may access in selected mode. */
-  allowedProfileIds: string[]
-}
-
-export const DEFAULT_MCP_AGENT_PREFERENCES: McpAgentPreferences = {
-  connectionScope: 'selected-connections',
-  allowedProfileIds: [],
-  operationPolicy: 'basic-safe-operations'
-}
-
-export type McpAgentClientId = 'claude-code' | 'codex-cli' | 'opencode'
-
-/** Local client discovery result. Detection reads PATH and known install locations, never runs the client. */
-export interface McpAgentClientStatus {
-  id: McpAgentClientId
-  label: string
-  command: string
-  available: boolean
-  path?: string
-  registrationCommand: string
-}
-
-/** Backend-generated configuration help for local stdio MCP clients. */
-export interface McpAgentSetup {
-  kimiterminalCommand: string
-  clients: McpAgentClientStatus[]
-}
-
 export interface SshProfile extends NetworkProfile {
   type: 'ssh'
   /** Explicit session target. Missing keeps legacy server behavior; auto resolves after handshake. */
@@ -632,7 +594,7 @@ export const getConnectionCapabilities = (profile: {
   }
 }
 
-export type WorkspaceSessionSource = 'cli' | 'mcp'
+export type WorkspaceSessionSource = 'cli'
 
 export interface WorkspaceTab {
   id: string
@@ -641,7 +603,7 @@ export interface WorkspaceTab {
   title: string
   layout: TabLayout
   status: TabStatus
-  /** CLI/MCP sessions may stay attached to the App without appearing in the tab bar. */
+  /** CLI sessions may stay attached to the App without appearing in the tab bar. */
   isBackground?: boolean
   /** External caller that created the session; ordinary GUI sessions omit this field. */
   source?: WorkspaceSessionSource
@@ -1038,7 +1000,7 @@ export interface ResourceMonitoringState {
 export interface SessionSnapshot {
   profileId: string
   /** Monotonic terminal-target identity; unchanged by ordinary output chunks. */
-  aiSessionRevision?: string
+  terminalSessionRevision?: string
   /** Effective SSH mode after banner resolution; absent while auto is connecting. */
   deviceMode?: SshDeviceMode
   accessHost?: string
@@ -1503,24 +1465,6 @@ export interface SecuritySettingsInput {
   clearBackupPassword?: boolean
 }
 
-export type ActionApprovalSource = 'cli' | 'mcp' | 'ai-copilot'
-
-/** One-time in-app approval shared by CLI, MCP, and Copilot tool calls. */
-export interface ActionApprovalRequest {
-  requestId: string
-  source: ActionApprovalSource
-  operation: string
-  title: string
-  summary: string
-  target?: string
-  details?: string
-  destructive: boolean
-  /** Requires an explicit risk acknowledgement before the final approval. */
-  requiresRiskAcknowledgement?: boolean
-}
-
-/** @deprecated Use ActionApprovalRequest. */
-export type McpApprovalRequest = ActionApprovalRequest
 export type SshInteractionDraft =
   | Omit<
       SshHostVerificationRequest,
@@ -1973,7 +1917,9 @@ export function normalizeThemeConfig(value: unknown, fallbackVariant: ThemeVaria
   const rawCodeThemeId = typeof root.codeThemeId === 'string' ? root.codeThemeId.trim() : ''
   const isCodexCodeTheme = rawCodeThemeId === 'codex' || rawCodeThemeId.startsWith('codex-')
   const isKimiTerminalTheme =
-    rawCodeThemeId === 'kimiterminal' || rawCodeThemeId === 'kimiterminal-dark' || rawCodeThemeId === 'kimiterminal-light'
+    rawCodeThemeId === 'kimiterminal' ||
+    rawCodeThemeId === 'kimiterminal-dark' ||
+    rawCodeThemeId === 'kimiterminal-light'
   const rawBaseThemeId = root.baseThemeId === 'codex' || root.baseThemeId === 'kimiterminal' ? root.baseThemeId : null
   const baseThemeId: ThemeBaseId = isCodexCodeTheme
     ? 'codex'
@@ -2205,7 +2151,6 @@ export interface UiPreferences {
   resourceMonitoringMetrics: ResourceMonitoringMetric[]
   resourceMonitoringMetricOrder: ResourceMonitoringMetric[]
   connectionDefaults: SshConnectionDefaults
-  mcpAgent: McpAgentPreferences
   overviewShowStats: boolean
   overviewShowRecent: boolean
   overviewShowAllConnections: boolean
@@ -2240,7 +2185,6 @@ export interface UiPreferencesInput {
   resourceMonitoringMetrics?: ResourceMonitoringMetric[]
   resourceMonitoringMetricOrder?: ResourceMonitoringMetric[]
   connectionDefaults?: Partial<SshConnectionDefaults>
-  mcpAgent?: Partial<McpAgentPreferences>
   overviewShowStats?: boolean
   overviewShowRecent?: boolean
   overviewShowAllConnections?: boolean
@@ -2273,378 +2217,6 @@ export interface RemoteFileAccessOptions {
   sudoPassword?: string
   /** Ask the backend to select the matching saved sudo/su credential. */
   useSavedPassword?: boolean
-}
-
-export type AiProviderKind = 'openai-compatible-chat' | 'openai-responses' | 'anthropic-messages'
-
-/** Input modalities a configured model can accept from the Copilot composer. */
-export type AiModelInputModality = 'text' | 'image' | 'audio' | 'video' | 'pdf'
-
-/** The family of control exposed by a model's reasoning API. */
-export type AiModelReasoningMode = 'none' | 'effort' | 'budget' | 'toggle'
-
-/**
- * Request mapping for a model's reasoning control. `auto` delegates to the
- * provider/model adapter; the other values describe common upstream fields.
- */
-export type AiModelReasoningParameter =
-  | 'auto'
-  | 'reasoning-effort'
-  | 'reasoning-object'
-  | 'output-config-effort'
-  | 'thinking-toggle'
-  | 'thinking-budget'
-  | 'chat-template-reasoning-effort'
-
-export interface AiModelReasoningConfig {
-  mode: AiModelReasoningMode
-  parameter: AiModelReasoningParameter
-  /** Supported values for this model; `auto` is implicit and is not persisted. */
-  efforts: Array<Exclude<AiReasoningEffort, 'auto'>>
-  /** Optional token-budget overrides keyed by the selected effort. */
-  budgets?: Partial<Record<Exclude<AiReasoningEffort, 'auto' | 'none'>, number>>
-}
-
-/** Explicit per-model capability metadata, modeled after OpenCode capabilities/variants. */
-export interface AiModelCapabilities {
-  inputModalities: AiModelInputModality[]
-  reasoning: AiModelReasoningConfig
-}
-
-export interface AiProviderSummary {
-  id: string
-  name: string
-  kind: AiProviderKind
-  baseUrl: string
-  model: string
-  models?: string[]
-  /** Keyed by the exact upstream model ID. Missing entries remain fail-closed. */
-  modelCapabilities?: Record<string, AiModelCapabilities>
-  enabled: boolean
-  hasApiKey: boolean
-  usable: boolean
-  isDefault: boolean
-  allowNoAuth: boolean
-  allowInsecureHttp: boolean
-}
-
-export interface AiProviderDraft {
-  id?: string
-  name: string
-  kind: AiProviderKind
-  baseUrl: string
-  model: string
-  models?: string[]
-  /** Keyed by the exact upstream model ID. */
-  modelCapabilities?: Record<string, AiModelCapabilities>
-  enabled: boolean
-  isDefault: boolean
-  allowNoAuth: boolean
-  allowInsecureHttp: boolean
-}
-
-export interface AiProviderSecretPatch {
-  /**
-   * An omitted value preserves the saved key; a non-empty string replaces it;
-   * null removes it. The API never returns the plaintext key.
-   */
-  apiKey?: string | null
-}
-
-export interface SaveAiProviderInput {
-  provider: AiProviderDraft
-  secrets?: AiProviderSecretPatch
-}
-
-export interface TestAiProviderInput {
-  provider: AiProviderDraft
-  secrets?: AiProviderSecretPatch
-}
-
-/** A model returned by a Provider's live model directory. */
-export interface AiModelInfo {
-  id: string
-}
-
-/** Request used by the settings model picker to refresh a Provider catalog. */
-export interface ListAiModelsInput {
-  provider: AiProviderDraft
-  secrets?: AiProviderSecretPatch
-}
-
-export interface AiProviderTestResult {
-  ok: true
-  message: string
-}
-
-/** The user-visible Copilot execution mode. */
-export type AiCopilotMode = 'pure-conversation' | 'semi-automatic' | 'fully-automatic'
-
-/** Provider-neutral reasoning preference; `auto` leaves the provider default untouched. */
-export type AiReasoningEffort = 'auto' | 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'
-
-/** The only context levels exposed by the new Copilot contract. */
-export type AiContextLevel = 'L0' | 'L2'
-
-/**
- * Context values accepted while old conversations and renderers migrate.
- * Rust normalizes `metadata` to L2 instead of preserving the old L1 meaning.
- */
-export type AiContextMode = AiContextLevel | 'metadata' | 'recent-terminal'
-
-export interface AiAutoModeGuardrailState {
-  dangerousCommandRestrictionsEnabled: boolean
-}
-
-export interface AiCopilotModeState {
-  mode: AiCopilotMode
-  /** Only pure-conversation mode can change this flag. */
-  attachTerminalContext: boolean
-  autoModeGuardrails: AiAutoModeGuardrailState
-}
-
-export interface SetAiCopilotModeInput {
-  mode: AiCopilotMode
-  /** Required only when entering fully-automatic mode. */
-  confirmed?: boolean
-}
-
-export interface SetAiContextAttachInput {
-  attachTerminalContext: boolean
-}
-
-export interface SetAiDangerousCommandRestrictionsInput {
-  enabled: boolean
-}
-
-/** A target identity that a one-time context snapshot is bound to. */
-export interface AiContextTarget {
-  tabId: string
-  rootTabId: string
-  sessionType: 'ssh' | 'local'
-  /** Changes when the interactive target changes, reconnects, or its shell identity/CWD changes. */
-  sessionRevision: string
-  displayHost: string
-  user?: string
-  cwd?: string
-  connected: boolean
-  /** Effective SSH network-device mode bound to this one-time context target. */
-  networkDevice?: boolean
-}
-
-/** A best-effort sanitization applied before terminal text can leave the device. */
-export interface AiContextRedaction {
-  kind: 'authorization' | 'credential-assignment' | 'private-key' | 'control-sequence' | 'long-line'
-  count: number
-}
-
-/** Exact, immutable context that the user reviews before one request can consume it. */
-export interface AiContextPreview {
-  snapshotId: string
-  expiresAt: string
-  mode: AiContextMode
-  target: AiContextTarget
-  preview: string
-  redactions: AiContextRedaction[]
-  truncated: boolean
-}
-
-/** Non-sensitive audit metadata retained with a local user message; raw terminal text is never stored. */
-export interface AiContextAttachment {
-  mode: AiContextMode
-  target: AiContextTarget
-  redactions: AiContextRedaction[]
-  truncated: boolean
-}
-
-export type AiCommandRisk = 'read-only' | 'mutating' | 'destructive' | 'privileged' | 'unknown'
-
-export type AiToolCallStatus =
-  | 'approved'
-  | 'rejected'
-  | 'auto-blocked'
-  | 'executed'
-  | 'executed-in-terminal'
-  | 'failed'
-  | 'cancelled'
-  | 'timeout'
-  | 'target-changed'
-  | 'input-required'
-  | 'invalid'
-
-/** A persisted Copilot tool result, including migrated command/review history. */
-export interface AiToolCallResult {
-  proposalId: string
-  status: AiToolCallStatus
-  exitCode?: number
-  stdout?: string
-  stderr?: string
-  durationMs?: number
-  reason?: string
-  recordId?: string
-  requestedAt?: string
-  approvedAt?: string
-  completedAt?: string
-  timeoutMs?: number
-  outputTruncated?: boolean
-}
-
-export interface AiToolCallProposal {
-  id: string
-  toolName: 'kimiterminal_execute_remote_command'
-  command: string
-  risk: AiCommandRisk
-  target: AiContextTarget
-  explanation?: string
-  /** Links a semi-automatic tool call to its inline approval card. */
-  approvalRequestId?: string
-}
-
-export interface AiToolActivity {
-  proposal: AiToolCallProposal
-  result?: AiToolCallResult
-}
-
-/** A message stored locally for an AI Copilot conversation. */
-export interface AiMessage {
-  id: string
-  role: 'user' | 'assistant'
-  content: string
-  createdAt: string
-  /** Present only for an explicitly approved L2 user turn; never contains raw transcript text. */
-  context?: AiContextAttachment
-  /** Persisted tool proposals/results rendered inline with the assistant turn. */
-  toolActivities?: AiToolActivity[]
-}
-
-/** Lightweight metadata used by the Copilot conversation switcher. */
-export interface AiConversationSummary {
-  id: string
-  title: string
-  providerId: string
-  createdAt: string
-  updatedAt: string
-  messageCount: number
-}
-
-/** A complete local AI Copilot conversation. */
-export interface AiConversation extends AiConversationSummary {
-  messages: AiMessage[]
-}
-
-export interface CreateAiConversationInput {
-  providerId: string
-}
-
-export interface RenameAiConversationInput {
-  conversationId: string
-  title: string
-}
-
-export interface DeleteAiMessageInput {
-  conversationId: string
-  messageId: string
-}
-
-/** Requests automatic title generation from the configured Provider. */
-export interface SummarizeAiConversationTitleInput {
-  conversationId: string
-  providerId: string
-  modelOverride?: string
-}
-
-export interface CreateAiContextPreviewInput {
-  tabId: string
-  /** Optional renderer hint. Rust resolves and validates the actual root relation. */
-  rootTabId?: string
-  providerId: string
-  mode: AiContextLevel
-}
-
-/**
- * A context ID can only refer to a Rust-owned, reviewed one-time snapshot.
- * The renderer cannot supply terminal text, host data, or command text here.
- */
-export interface StartAiChatInput {
-  conversationId: string
-  providerId: string
-  modelOverride?: string
-  userMessage: string
-  contextSnapshotId?: string
-  /** Optional for callers that need to pin the active mode. */
-  mode?: AiCopilotMode
-  /** Optional per-request reasoning preference; `auto` is omitted on the wire. */
-  reasoningEffort?: AiReasoningEffort
-}
-
-/** Retries the latest user turn without duplicating it in local history. */
-export interface RetryAiChatInput {
-  conversationId: string
-  providerId: string
-  modelOverride?: string
-  contextSnapshotId?: string
-  mode?: AiCopilotMode
-  reasoningEffort?: AiReasoningEffort
-}
-
-export interface AiChatRequest {
-  requestId: string
-  conversationId: string
-  userMessageId: string
-  assistantMessageId: string
-}
-
-/** Per-request stream events; never emitted through a global application event. */
-export type AiStreamEvent =
-  | { type: 'started'; requestId: string; messageId: string }
-  | { type: 'assistant-message-started'; messageId: string }
-  | { type: 'text-delta'; text: string }
-  | { type: 'tool-call'; proposal: AiToolCallProposal }
-  | { type: 'tool-result'; result: AiToolCallResult }
-  | { type: 'usage'; inputTokens?: number; outputTokens?: number }
-  | { type: 'completed'; conversation: AiConversation; finishReason?: string }
-  | { type: 'error'; code: AiErrorCode; message: string; retryable: boolean }
-
-export type AiErrorCode =
-  | 'AI_PROVIDER_NOT_FOUND'
-  | 'AI_PROVIDER_INVALID_CONFIG'
-  | 'AI_PROVIDER_INVALID_URL'
-  | 'AI_PROVIDER_INSECURE_HTTP'
-  | 'AI_PROVIDER_AUTH_REQUIRED'
-  | 'AI_PROVIDER_CONNECTION_FAILED'
-  | 'AI_PROVIDER_HTTP_ERROR'
-  | 'AI_PROVIDER_RESPONSE_INVALID'
-  | 'AI_PROVIDER_TIMEOUT'
-  | 'AI_REQUEST_CANCELLED'
-  | 'AI_CONTEXT_NOT_FOUND'
-  | 'AI_CONTEXT_EXPIRED'
-  | 'AI_CONTEXT_ALREADY_USED'
-  | 'AI_CONTEXT_TARGET_CHANGED'
-  | 'AI_CONTEXT_FORBIDDEN'
-  | 'AI_COMMAND_NOT_FOUND'
-  | 'AI_COMMAND_UNSAFE_INPUT'
-  | 'AI_REVIEW_IN_PROGRESS'
-  | 'AI_REVIEW_UNAVAILABLE'
-  | 'AI_MODE_CONFIRMATION_REQUIRED'
-  | 'AI_MODE_CHANGED'
-  | 'AI_CONTEXT_LOCKED'
-  | 'AI_AUTO_MODE_BLOCKED_COMMAND'
-  | 'AI_AUTO_MODE_IRREVERSIBLE_NOT_WHITELISTED'
-  | 'AI_AUTO_MODE_TARGET_CHANGED'
-  | 'AI_TOOL_CALL_REJECTED'
-  | 'AI_TOOL_CALL_INVALID'
-  | 'AI_TOOL_LOOP_LIMIT'
-  | 'AI_CONVERSATION_LIMIT'
-  | 'AI_CONVERSATION_ACTIVE'
-  | 'AI_CONVERSATION_NOT_FOUND'
-  | 'AI_MESSAGE_NOT_FOUND'
-  | 'AI_CONVERSATION_INVALID_INPUT'
-
-export interface AiCommandError {
-  code: AiErrorCode
-  message: string
-  retryable: boolean
-  httpStatus?: number
 }
 
 export type SerialPortType = 'usb' | 'pci' | 'bluetooth' | 'unknown'
@@ -2952,9 +2524,6 @@ export interface KimiTerminalDesktopApi {
   setSudoPasswordPromptRendererReady(registrationId: string, ready: boolean): Promise<void>
   resolveBackupPassword(requestId: string, cancelled: boolean, value?: string): Promise<void>
   setBackupPasswordRendererReady(registrationId: string, ready: boolean): Promise<void>
-  resolveActionApproval(requestId: string, approved: boolean): Promise<void>
-  /** Atomically hand a pending Copilot command to the already-visible terminal. */
-  /** @deprecated Use resolveActionApproval. */
   changeRemotePermissions(
     tabId: string,
     targetPath: string,
@@ -2974,8 +2543,6 @@ export interface KimiTerminalDesktopApi {
   onSudoPasswordPromptCancelled(listener: (payload: SudoPasswordPromptCancelled) => void): () => void
   /** Resolves only after the main renderer has registered the password prompt listener. */
   onBackupPasswordRequest(listener: (request: BackupPasswordRequest) => void): Promise<() => void>
-  onActionApprovalRequest(listener: (request: ActionApprovalRequest) => void): () => void
-  /** @deprecated Use onActionApprovalRequest. */
   onWindowCloseRequest(listener: (event: { isQuit: boolean }) => void): () => void
   onRequestCloseActiveWorkspaceItem(listener: () => void): () => void
   onNewTabRequest(listener: () => void): () => void

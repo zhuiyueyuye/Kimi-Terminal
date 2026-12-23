@@ -37,7 +37,6 @@ pub fn app_get_ui_preferences(app: AppHandle) -> Result<UiPreferences, AppError>
             resource_monitoring_metrics: default_resource_monitoring_metrics(),
             resource_monitoring_metric_order: default_resource_monitoring_metric_order(),
             connection_defaults: SshConnectionDefaults::default(),
-            mcp_agent: McpAgentPreferences::default(),
             overview_show_stats: default_overview_show_stats(),
             overview_show_recent: default_overview_show_recent(),
             overview_show_all_connections: default_overview_show_all_connections(),
@@ -191,17 +190,6 @@ pub fn app_set_ui_preferences(
         }
         if let Some(value) = connection_defaults.ssh_agent_socket_path {
             preferences.connection_defaults.ssh_agent_socket_path = value.trim().to_string();
-        }
-    }
-    if let Some(mcp_agent) = input.mcp_agent {
-        if let Some(connection_scope) = mcp_agent.connection_scope {
-            preferences.mcp_agent.connection_scope = connection_scope;
-        }
-        if let Some(operation_policy) = mcp_agent.operation_policy {
-            preferences.mcp_agent.operation_policy = operation_policy;
-        }
-        if let Some(allowed_profile_ids) = mcp_agent.allowed_profile_ids {
-            preferences.mcp_agent.allowed_profile_ids = allowed_profile_ids;
         }
     }
     if let Some(overview_show_stats) = input.overview_show_stats {
@@ -381,7 +369,6 @@ pub fn app_toggle_terminal_zoom_lock(app: AppHandle) -> Result<UiPreferences, Ap
             resource_monitoring_metrics: None,
             resource_monitoring_metric_order: None,
             connection_defaults: None,
-            mcp_agent: None,
             overview_show_stats: None,
             overview_show_recent: None,
             overview_show_all_connections: None,
@@ -423,7 +410,6 @@ pub fn app_toggle_ui_zoom_lock(app: AppHandle) -> Result<UiPreferences, AppError
             resource_monitoring_metrics: None,
             resource_monitoring_metric_order: None,
             connection_defaults: None,
-            mcp_agent: None,
             overview_show_stats: None,
             overview_show_recent: None,
             overview_show_all_connections: None,
@@ -472,7 +458,6 @@ pub fn app_adjust_ui_zoom(app: AppHandle, operation: &str) -> Result<UiPreferenc
             resource_monitoring_metrics: None,
             resource_monitoring_metric_order: None,
             connection_defaults: None,
-            mcp_agent: None,
             overview_show_stats: None,
             overview_show_recent: None,
             overview_show_all_connections: None,

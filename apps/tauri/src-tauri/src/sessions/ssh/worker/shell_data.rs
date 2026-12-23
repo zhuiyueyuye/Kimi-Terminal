@@ -84,7 +84,7 @@
     let mut silent_refresh = false;
     let mut file_mode_switch: Option<(String, Option<String>, RootFileAccessMethod)> = None;
     let mut session_state_changed = false;
-    let mut ai_target_changed = false;
+    let mut terminal_target_changed = false;
     if new_cwd.is_some() || new_user.is_some() {
         let mut sessions = state.sessions.write().await;
         if let Some(s) = sessions.get_mut(tab_id) {
@@ -118,7 +118,7 @@
                     );
                     s.shell_cwd = Some(cwd.clone());
                     session_state_changed = true;
-                    ai_target_changed = true;
+                    terminal_target_changed = true;
                 }
             }
             if let Some(user) = &new_user {
@@ -126,7 +126,7 @@
                     observe_shell_user(&mut s.login_user, &mut s.shell_user, user);
                 if shell_user_changed {
                     session_state_changed = true;
-                    ai_target_changed = true;
+                    terminal_target_changed = true;
                 }
                 // 对照 Electron resolveShellFileAccess：
                 // shell user != login user ⇒ 自动切 root 视角
@@ -238,8 +238,8 @@
             }
         }
         drop(sessions);
-        if ai_target_changed {
-            state.touch_ai_session_revision(tab_id).await;
+        if terminal_target_changed {
+            state.touch_terminal_session_revision(tab_id).await;
         }
         // Keep worker-local auth/access state in lockstep
         // before dispatching the follow task below.

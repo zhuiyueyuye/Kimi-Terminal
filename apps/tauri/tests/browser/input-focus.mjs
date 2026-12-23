@@ -73,12 +73,11 @@ else if(kind==='command')content=<div className="command-editor-dialog-textarea"
 else if(kind==='proxy-manager')content=<div className="home-content-body suppress-home-entrance"><div className="page-transition"><ProxyManagerPage/></div></div>;
 else if(kind==='runtime')content=<SshTunnelPanel tabId="test"/>;
 else if(kind==='commandpreview')content=<div className="command-template-preview"><div className="command-editor-dialog-textarea"><CommandCodeEditor value="docker ps" onChange={noop} ariaLabel="Field"/></div></div>;
-else if(kind==='terminal')content=<div className="terminal-dock-input-shell"><textarea id="field" aria-label="Field" defaultValue="pwd"/></div>;
 else if(kind==='theme')content=<input id="field" className="theme-config-name-input" aria-label="Field" defaultValue="value"/>;
 else if(kind==='checkbox')content=<input id="field" type="checkbox" className="selection-control" aria-label="Field"/>;
 else if(kind==='filebutton')content=<div className="file-transfer-workspace"><button id="field" className="ft-btn" aria-label="Field">Action</button></div>;
 else if(kind==='button')content=<button id="field" className="ft-btn" aria-label="Field">Action</button>;
-else {const classes={connection:'ssh-grid',tunnel:'ssh-tunnel-field-grid',proxy:'proxy-custom-grid',security:'security-form-grid',ai:'ai-settings-form',transfer:'file-transfer-workspace'};content=<div className={classes[kind]}>{input}</div>}
+else {const classes={connection:'ssh-grid',tunnel:'ssh-tunnel-field-grid',proxy:'proxy-custom-grid',security:'security-form-grid',transfer:'file-transfer-workspace'};content=<div className={classes[kind]}>{input}</div>}
 flushSync(()=>root.render(<main style={{width:kind==='proxy-manager'?'100%':420,height:kind==='proxy-manager'?600:undefined,padding:30}}>{content}</main>));
 };window.renderFocus('path','kimiterminal-light');
 `
@@ -186,7 +185,14 @@ try {
         height: r.height
       }
     })
-  for (const theme of ['kimiterminal-dark', 'kimiterminal-light', 'codex-dark', 'codex-light', 'custom-dark', 'custom-light'])
+  for (const theme of [
+    'kimiterminal-dark',
+    'kimiterminal-light',
+    'codex-dark',
+    'codex-light',
+    'custom-dark',
+    'custom-light'
+  ])
     for (const kind of [
       'input',
       'textarea',
@@ -195,14 +201,12 @@ try {
       'tunnel',
       'proxy',
       'security',
-      'ai',
       'theme',
       'path',
       'filter',
       'command',
       'dropdown',
       'toolbar',
-      'terminal',
       'error',
       'checkbox',
       'filebutton',
@@ -220,7 +224,7 @@ try {
       await Promise.all([target.focus(), old.focus()])
       await Promise.all([page.waitForTimeout(300), before.waitForTimeout(300)])
       const focused = await style(page, selector)
-      if (['terminal', 'error', 'checkbox', 'filebutton', 'button'].includes(kind)) {
+      if (['error', 'checkbox', 'filebutton', 'button'].includes(kind)) {
         assert.deepEqual(focused, await style(before, selector), `${theme} ${kind} focus unchanged`)
         continue
       }
@@ -284,7 +288,7 @@ try {
         )
       if (
         process.env.KIMITERMINAL_UI_ARTIFACT_DIR &&
-        ['path', 'connection', 'dropdown', 'command', 'terminal'].includes(kind) &&
+        ['path', 'connection', 'dropdown', 'command'].includes(kind) &&
         !theme.startsWith('custom')
       )
         await page.locator('main').screenshot({

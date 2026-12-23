@@ -2,7 +2,7 @@
 // Keep the scope aligned with the persisted file-panel ratio preferences.
 const TERMINAL_FONT_SIZE_UI_STATE_KEY = 'ui.terminal-font-sizes.v1'
 
-export const TERMINAL_DEFAULT_FONT_SIZE = 12
+export const TERMINAL_DEFAULT_FONT_SIZE = 13
 export const TERMINAL_MIN_FONT_SIZE = 8
 export const TERMINAL_MAX_FONT_SIZE = 28
 

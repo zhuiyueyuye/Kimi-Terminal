@@ -173,7 +173,7 @@ pub async fn update_local_terminal_cwd(
         }
     };
     if changed {
-        state.touch_ai_session_revision(tab_id).await;
+        state.touch_terminal_session_revision(tab_id).await;
         if let Ok(snapshot) = crate::commands::get_workspace_snapshot(app.clone()).await {
             let _ = app.emit("workspace:snapshot", snapshot);
         }
@@ -243,7 +243,7 @@ async fn set_terminal_state_with_snapshot(
     };
     if target_changed {
         app.state::<crate::services::workspace::WorkspaceState>()
-            .touch_ai_session_revision(tab_id)
+            .touch_terminal_session_revision(tab_id)
             .await;
     }
     let operation_state = if connected {

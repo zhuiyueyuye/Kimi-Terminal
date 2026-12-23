@@ -21,11 +21,11 @@ export const TerminalView = memo(function TerminalView(props: TerminalViewProps)
     canClosePane = false
   } = props
   const broadcast = useBroadcastInput()
-  const isBroadcastSession = sessionType === 'ssh' && broadcast.enabled
+  const isBroadcastSession = sessionType !== 'ftp' && broadcast.enabled
   const sessionSyncEnabled = broadcast.isSessionEnabled(tabId)
   const terminalProps = {
     ...props,
-    onBroadcastInput: sessionType === 'ssh' ? (data: string) => broadcast.broadcast(tabId, data) : undefined
+    onBroadcastInput: sessionType !== 'ftp' ? (data: string) => broadcast.broadcast(tabId, data) : undefined
   }
   const {
     hostRef,

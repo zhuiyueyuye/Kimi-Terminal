@@ -51,9 +51,7 @@ export function FileManagerPanes({
   isSelectingLocal,
   isSelectingRemote,
   isSshSession,
-  isViewLoading,
   isWorkspaceRefreshing,
-  isWorkspaceSwitching,
   localAnchorPath,
   localDragSelection,
   localFilter,
@@ -91,8 +89,6 @@ export function FileManagerPanes({
   setRemoteSort,
   setSelectedLocalPaths,
   setSelectedRemotePaths,
-  showLocalDirectoryLoading,
-  showPaneRemoteDirectoryLoading,
   showRemoteDirectoryLoading,
   sortedRemoteRows,
   submitLocalPath,
@@ -124,9 +120,7 @@ export function FileManagerPanes({
   isSelectingLocal: MutableRefObject<boolean>
   isSelectingRemote: MutableRefObject<boolean>
   isSshSession: boolean
-  isViewLoading: boolean
   isWorkspaceRefreshing: boolean
-  isWorkspaceSwitching: boolean
   localAnchorPath: string | null
   localDragSelection: MutableRefObject<DragSelection | null>
   localFilter: FileFilterConfig
@@ -164,8 +158,6 @@ export function FileManagerPanes({
   setRemoteSort: Dispatch<SetStateAction<RemoteFileSortState>>
   setSelectedLocalPaths: StringListSetter
   setSelectedRemotePaths: StringListSetter
-  showLocalDirectoryLoading: boolean
-  showPaneRemoteDirectoryLoading: boolean
   showRemoteDirectoryLoading: boolean
   sortedRemoteRows: RemoteFileItem[]
   submitLocalPath(event: FormEvent<HTMLFormElement>): void
@@ -227,13 +219,7 @@ export function FileManagerPanes({
   )
   return (
     <div
-      aria-busy={
-        isViewLoading ||
-        isWorkspaceRefreshing ||
-        isWorkspaceSwitching ||
-        isLocalDirectoryLoading ||
-        showRemoteDirectoryLoading
-      }
+      aria-busy={isWorkspaceRefreshing || isLocalDirectoryLoading || showRemoteDirectoryLoading}
       className={`file-split ${singlePane ? `is-single-pane show-${singlePane}` : ''} ${stacked && !singlePane ? 'is-stacked' : ''} ${leftPaneMode === 'remote-tree' ? 'file-split--remote-tree' : ''}`}
       ref={splitRef}
     >
@@ -402,9 +388,6 @@ export function FileManagerPanes({
             </div>
             <VerticalScrollbar ariaLabel={t.scrollLocalFiles} scrollRef={localScrollRef} topInset={24} />
           </div>
-          {showLocalDirectoryLoading ? (
-            <WorkspaceLoadingState className="workspace-loading-state--overlay" label={t.loadingLocalDirectory} />
-          ) : null}
         </div>
       )}
       <div
@@ -555,12 +538,9 @@ export function FileManagerPanes({
             </div>
             <VerticalScrollbar ariaLabel={t.scrollRemoteFiles} scrollRef={remoteScrollRef} topInset={24} />
           </div>
-          {showPaneRemoteDirectoryLoading ? (
-            <WorkspaceLoadingState className="workspace-loading-state--overlay" label={t.loadingRemoteDirectory} />
-          ) : null}
         </div>
       </div>
-      {isViewLoading || isWorkspaceRefreshing || isWorkspaceSwitching ? (
+      {isWorkspaceRefreshing ? (
         <WorkspaceLoadingState className="workspace-loading-state--overlay" label={t.loadingWorkspace} />
       ) : null}
     </div>

@@ -1,7 +1,6 @@
 import {
   createDefaultThemeConfig,
   DEFAULT_LOCAL_TERMINAL_SHELLS,
-  DEFAULT_MCP_AGENT_PREFERENCES,
   DEFAULT_SSH_CONNECTION_DEFAULTS,
   DIAGNOSTIC_LOG_CATEGORIES,
   type ConnectionProfile,
@@ -69,7 +68,6 @@ export const preferences = {
   resourceMonitoringMetrics: [],
   resourceMonitoringMetricOrder: [],
   overviewSectionOrder: ['stats', 'recent', 'allConnections', 'quickActions'],
-  mcpAgent: DEFAULT_MCP_AGENT_PREFERENCES,
   autoCheckUpdates: false,
   updateChannel: 'beta',
   terminalRenderer: 'dom',

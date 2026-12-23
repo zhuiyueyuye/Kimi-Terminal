@@ -1,4 +1,4 @@
-// Connection defaults, MCP preferences, and theme types.
+// Connection defaults, and theme types.
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct SshConnectionDefaults {
@@ -36,63 +36,6 @@ pub struct SshConnectionDefaultsInput {
     pub reconnect_mode: Option<String>,
     pub legacy_algorithms: Option<bool>,
     pub ssh_agent_socket_path: Option<String>,
-}
-
-/// Non-secret boundary shared by MCP clients, the Kimi Terminal CLI and external
-/// MCP and CLI bridges. It deliberately does not contain connection credentials or
-/// any executable configuration path.
-#[derive(Clone, Serialize, Deserialize, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct McpAgentPreferences {
-    #[serde(default = "default_mcp_connection_scope")]
-    pub connection_scope: String,
-    #[serde(default = "default_mcp_operation_policy")]
-    pub operation_policy: String,
-    #[serde(default)]
-    pub allowed_profile_ids: Vec<String>,
-    /// Read old persisted `defaultProfileId` values only long enough to
-    /// migrate legacy MCP scope settings. It is never returned to clients or
-    /// written back to disk.
-    #[serde(rename = "defaultProfileId", default, skip_serializing)]
-    pub legacy_default_profile_id: Option<String>,
-}
-
-#[derive(Deserialize, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct McpAgentPreferencesInput {
-    pub connection_scope: Option<String>,
-    pub operation_policy: Option<String>,
-    pub allowed_profile_ids: Option<Vec<String>>,
-}
-
-impl Default for McpAgentPreferences {
-    fn default() -> Self {
-        Self {
-            connection_scope: default_mcp_connection_scope(),
-            operation_policy: default_mcp_operation_policy(),
-            allowed_profile_ids: Vec::new(),
-            legacy_default_profile_id: None,
-        }
-    }
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct McpAgentClientStatus {
-    pub id: String,
-    pub label: String,
-    pub command: String,
-    pub available: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub path: Option<String>,
-    pub registration_command: String,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct McpAgentSetup {
-    pub kimiterminal_command: String,
-    pub clients: Vec<McpAgentClientStatus>,
 }
 
 impl Default for SshConnectionDefaults {

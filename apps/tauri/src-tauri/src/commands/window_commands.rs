@@ -240,9 +240,9 @@ pub(crate) async fn get_workspace_snapshot_unlocked(
     let tabs = state.tabs.read().await.clone();
     let active_tab_id = state.active_tab_id.read().await.clone();
     let mut sessions = state.sessions.read().await.clone();
-    let ai_session_revisions = state.ai_session_revisions.read().await.clone();
+    let terminal_session_revisions = state.terminal_session_revisions.read().await.clone();
     for (tab_id, session) in &mut sessions {
-        session.ai_session_revision = ai_session_revisions
+        session.terminal_session_revision = terminal_session_revisions
             .get(tab_id)
             .copied()
             .unwrap_or_default()

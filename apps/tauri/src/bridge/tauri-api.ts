@@ -52,7 +52,6 @@ import type {
   SshTunnelSnapshot,
   CommandExecutionResult,
   TerminalZoomOperation,
-  ActionApprovalRequest,
   LocalTerminalLaunchOptions,
   LocalTerminalShellOption,
   ProxyProfile,
@@ -639,8 +638,6 @@ export async function createTauriApi(): Promise<KimiTerminalDesktopApi> {
       }),
     setBackupPasswordRendererReady: (registrationId: string, ready: boolean) =>
       invoke<void>('app_set_backup_password_renderer_ready', { registrationId, ready }),
-    resolveActionApproval: (requestId: string, approved: boolean) =>
-      invoke<void>('app_resolve_action_approval', { requestId, approved }),
     setRemoteFileAccessMode: (tabId: string, mode: 'user' | 'root', options?: RemoteFileAccessOptions) =>
       invoke<WorkspaceSnapshot>('app_set_remote_file_access_mode', { tabId, mode, options }),
     listSshTunnels: (tabId: string) => invoke<SshTunnelSnapshot[]>('app_list_ssh_tunnels', { tabId }),
@@ -679,8 +676,6 @@ export async function createTauriApi(): Promise<KimiTerminalDesktopApi> {
       subscribe('sudo:password-request-cancelled', listener),
     onBackupPasswordRequest: (listener: (request: BackupPasswordRequest) => void) =>
       subscribeReady('backup:password-request', listener),
-    onActionApprovalRequest: (listener: (request: ActionApprovalRequest) => void) =>
-      subscribe('action:approval-request', listener),
     onSshKeysChanged: (listener: (keys: SshKeyMetadata[]) => void) => subscribe('sshKeys:changed', listener),
     onWindowCloseRequest: (listener: (event: { isQuit: boolean }) => void) =>
       subscribe('app:window-close-request', listener),

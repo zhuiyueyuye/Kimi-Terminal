@@ -1,6 +1,6 @@
 // 类型化的应用层 UI 事件总线。
 //
-// 这里收敛了原本散落在 useFileOperations / TerminalView / TerminalDock /
+// 这里收敛了原本散落在 useFileOperations / TerminalView /
 // useWorkspaceTabs / FileManager 等组件里的 `kimiterminal:*` 字符串事件。
 // 收益有两点：
 //   1. 事件名拼写错误在编译期暴露，不会静默丢失监听。
