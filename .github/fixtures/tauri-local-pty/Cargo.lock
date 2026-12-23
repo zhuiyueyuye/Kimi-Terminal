@@ -50,7 +50,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "fileterm-tauri-local-pty"
+name = "kimiterminal-tauri-local-pty"
 version = "0.0.0"
 dependencies = [
  "portable-pty",

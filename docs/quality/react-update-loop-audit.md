@@ -27,7 +27,7 @@ xterm 捕获监听器错误后通过定时器重抛，也解释了为什么全�
 生产代码没有引入 `flushSync`。它覆盖空历史、内容相同的新数组、持续新采样各 120 次
 监控/输入提交；检查动画期间 NetworkPanel 渲染计数不增加、恢复断点仍在、网卡选择
 保留/失效回退、终端菜单能关闭、200 批输出全部解析/ACK，以及动画中卸载。
-设置 `FILETERM_PERF_BASELINE=1 FILETERM_PERF_BASELINE_REF=v2.3.1-beta.10` 后相同夹具
+设置 `KIMITERMINAL_PERF_BASELINE=1 KIMITERMINAL_PERF_BASELINE_REF=v2.3.1-beta.10` 后相同夹具
 在旧代码中触发 #185；修复后通过。夹具只替换桌面 IPC，没有注入状态自增 effect 或
 修改 React 调度逻辑。既有监控持续更新和终端菜单/侧栏交互回归也通过。
 

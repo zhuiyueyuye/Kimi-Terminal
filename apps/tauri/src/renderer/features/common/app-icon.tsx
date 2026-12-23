@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* eslint-disable @eslint-react/dom-no-dangerously-set-innerhtml -- Only checked-in SVG assets are injected; asset tests reject executable content. */
 import { APP_ICON_ASSETS, type AppIconName } from './app-icon-assets'
 import { iconSvgMarkup } from './icon-svg-markup'

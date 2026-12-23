@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { lazy, Suspense, type ComponentProps, type ElementType, type ReactNode } from 'react'
 import { CommandManagerModal } from '../commands/command-manager-modal'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'

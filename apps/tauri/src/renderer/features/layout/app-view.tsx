@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来。
 import type { AppViewModel } from './app-view-model'
 import { AppMainWorkspace } from './app-main-workspace'
 import { AppModalPortals } from './app-modal-portals'

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Provider HTTP clients, streaming entry points, and provider checks.
 const MAX_MODEL_LIST_ITEMS: usize = 1_000;
 
@@ -320,7 +319,7 @@ pub async fn list_models(
                 .iter()
                 .find(|model| !model.trim().is_empty())
                 .cloned()
-                .unwrap_or_else(|| "__fileterm_model_list__".to_string());
+                .unwrap_or_else(|| "__kimiterminal_model_list__".to_string());
         }
         let provider = normalize_provider(draft, provider_id)?;
         let api_key = resolve_test_api_key(

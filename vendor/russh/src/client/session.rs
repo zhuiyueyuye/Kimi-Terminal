@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use log::error;
 use ssh_encoding::Encode;
 use tokio::sync::oneshot;

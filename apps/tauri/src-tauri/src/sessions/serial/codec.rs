@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::fmt::Write as _;
 
 use crate::sessions::terminal::{decode_terminal, encode_terminal};

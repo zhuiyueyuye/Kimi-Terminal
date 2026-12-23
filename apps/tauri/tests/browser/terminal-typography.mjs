@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Run with Node and Playwright installed, or set PLAYWRIGHT_MODULE_PATH to its package directory.
 /* global document, window, requestAnimationFrame, NodeFilter, getComputedStyle */
 import assert from 'node:assert/strict'

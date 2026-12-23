@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来。
 import { useRef, useState } from 'react'
 import {
   DEFAULT_UI_ZOOM_PERCENT,
@@ -15,7 +14,7 @@ import {
   type SshConnectionDefaults,
   type TerminalRenderer,
   type GistSyncConfig
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import type { ManagerDropPosition } from '../../../common/manager-drag'
 import { getTerminalRendererPreference } from '../../../../app/terminal-renderer-preference'
 import { type SettingsTab, type SyncFeedback as SettingsSyncFeedback } from '../constants'
@@ -25,7 +24,7 @@ export function useSettingsModalState(initialTab: SettingsTab) {
   const [settingsSearchQuery, setSettingsSearchQuery] = useState('')
   const [updateStatus, setUpdateStatus] = useState<AppUpdateStatus | null>(null)
   const [autoCheckUpdates, setAutoCheckUpdates] = useState(false)
-  const [updateChannel, setUpdateChannel] = useState<'stable' | 'beta'>('beta')
+  const [updateChannel, setUpdateChannel] = useState<'stable' | 'beta'>('stable')
   const [isSavingUpdatePreference, setIsSavingUpdatePreference] = useState(false)
   const [updatePreferenceError, setUpdatePreferenceError] = useState<string | null>(null)
   const [terminalZoomLocked, setTerminalZoomLocked] = useState(false)
@@ -244,7 +243,7 @@ export function useSettingsModalState(initialTab: SettingsTab) {
     syncOperationRef,
     overviewDragStateRef,
     suppressOverviewCardClickRef,
-    desktopApi: window.fileterm,
+    desktopApi: window.kimiterminal,
     updatePreviewState: import.meta.env.DEV ? import.meta.env.VITE_UPDATE_PREVIEW : undefined
   }
 }

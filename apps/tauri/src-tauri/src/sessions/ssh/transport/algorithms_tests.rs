@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::build_ssh_algorithm_config;
 use russh::{
     client,

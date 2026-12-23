@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { UiPreferences } from '@fileterm/core'
+import type { UiPreferences } from '@kimiterminal/core'
 
 export const SHORTCUTS = [
   ...Array.from({ length: 9 }, (_, index) => ({
@@ -71,7 +70,7 @@ export function applyKeyboardPreferences(preferences?: Pick<UiPreferences, 'keyb
   savedBindings = next
 }
 
-export function shortcutBinding(id: string, isMac = window.fileterm?.platform === 'darwin', overrides = savedBindings) {
+export function shortcutBinding(id: string, isMac = window.kimiterminal?.platform === 'darwin', overrides = savedBindings) {
   const entry = SHORTCUTS.find((item) => item.id === id)
   return entry ? (isMac ? entry.mac : (overrides[id] ?? entry.windows)) : ''
 }
@@ -91,7 +90,7 @@ export function eventShortcut(
     .join('+')
 }
 
-export function matchesShortcut(event: KeyboardEvent, id: string, isMac = window.fileterm?.platform === 'darwin') {
+export function matchesShortcut(event: KeyboardEvent, id: string, isMac = window.kimiterminal?.platform === 'darwin') {
   if (event.isComposing || event.getModifierState?.('AltGraph')) return false
   if (event.altKey && event.code?.startsWith('Numpad') && id.startsWith('tab')) return false
   return eventShortcut(event) === shortcutBinding(id, isMac)

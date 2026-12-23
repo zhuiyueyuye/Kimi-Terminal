@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, requestAnimationFrame, FontFace, NodeFilter */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -11,10 +10,10 @@ import { registerComparisonGridCalibration, readComparisonGridMetrics } from './
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const archiveRoot = resolve(
-  process.env.FILETERM_VALIDATION_ARCHIVE || join(root, '..', 'renderer-validation-archive', 'windows-2026-10-20')
+  process.env.KIMITERMINAL_VALIDATION_ARCHIVE || join(root, '..', 'renderer-validation-archive', 'windows-2026-10-20')
 )
-const gridMode = process.env.FILETERM_GRID_MODE || 'comparison'
-assert.ok(['comparison', 'production'].includes(gridMode), 'FILETERM_GRID_MODE must be comparison or production')
+const gridMode = process.env.KIMITERMINAL_GRID_MODE || 'comparison'
+assert.ok(['comparison', 'production'].includes(gridMode), 'KIMITERMINAL_GRID_MODE must be comparison or production')
 const webglBundle = resolve(root + 'node_modules/@xterm/addon-webgl/lib/addon-webgl.js')
 const addonVersion = JSON.parse(readFileSync(resolve(dirname(webglBundle), '../package.json'))).version
 assert.equal(addonVersion, '0.19.0')
@@ -26,11 +25,11 @@ const browser = await chromium.launch({
   args: ['--enable-gpu']
 })
 const output = resolve(
-  process.env.FILETERM_GRID_OUTPUT || join(archiveRoot, 'results', 'terminal-renderer-font-grid.json')
+  process.env.KIMITERMINAL_GRID_OUTPUT || join(archiveRoot, 'results', 'terminal-renderer-font-grid.json')
 )
-const screenshotDirectory = resolve(process.env.FILETERM_RENDERER_SCREENSHOT_DIR || join(archiveRoot, 'screenshots'))
+const screenshotDirectory = resolve(process.env.KIMITERMINAL_RENDERER_SCREENSHOT_DIR || join(archiveRoot, 'screenshots'))
 const screenshot = resolve(
-  process.env.FILETERM_GRID_SCREENSHOT || join(screenshotDirectory, 'terminal-renderer-font-grid.png')
+  process.env.KIMITERMINAL_GRID_SCREENSHOT || join(screenshotDirectory, 'terminal-renderer-font-grid.png')
 )
 mkdirSync(dirname(output), { recursive: true })
 mkdirSync(dirname(screenshot), { recursive: true })
@@ -147,7 +146,7 @@ try {
   )
   const check = async (label) => {
     const result = await page.evaluate(async (label) => {
-      const lines = ['|123456789|', '|中文，。|', '|e\u0301🧪✻|', '|▢────────────|', '|FileTerm search marker|']
+      const lines = ['|123456789|', '|中文，。|', '|e\u0301🧪✻|', '|▢────────────|', '|KimiTerminal search marker|']
       for (const { terminal, fit } of window.runtimes) {
         fit.fit()
         terminal.reset()
@@ -332,7 +331,7 @@ try {
     const before = window.runtimes.map(({ terminal }) => terminal.cols)
     const face = new FontFace('Late, Grid', `url(data:font/ttf;base64,${font})`)
     document.fonts.add(face)
-    window.dispatchEvent(new Event('fileterm:imported-fonts-changed'))
+    window.dispatchEvent(new Event('kimiterminal:imported-fonts-changed'))
     await document.fonts.load('24px "Late, Grid"')
     await document.fonts.ready
     await window.settle()
@@ -384,7 +383,7 @@ try {
     searchResults.map(({ found }) => found),
     [true, true]
   )
-  const replay = 'FileTerm replay 中文 🧪'
+  const replay = 'KimiTerminal replay 中文 🧪'
   const replayResults = await page.evaluate(async (replay) => {
     const write = (terminal, value) => new Promise((resolve) => terminal.write(value, resolve))
     for (const { terminal } of window.runtimes) {

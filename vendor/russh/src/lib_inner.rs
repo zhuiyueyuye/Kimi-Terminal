@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::convert::TryFrom;
 use std::fmt::{Debug, Display, Formatter};
 use std::future::{Future, Pending};

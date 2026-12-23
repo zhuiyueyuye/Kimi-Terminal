@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -23,7 +22,7 @@ function load(path, dependencies = {}) {
 }
 const core = load('../../../packages/core/src/index.ts')
 const { applyMonitoringUpdate, mergeMonitoringSnapshot } = load('../src/renderer/hooks/workspace-monitoring.ts', {
-  '@fileterm/core': core
+  '@kimiterminal/core': core
 })
 const { buildLinePath, buildScrollingWindow } = load('../src/renderer/features/system/network-history.ts')
 const health = (generation = 2, revision = 3, phase = 'paused') => ({

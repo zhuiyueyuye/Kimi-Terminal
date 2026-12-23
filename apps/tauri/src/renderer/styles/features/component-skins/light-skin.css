@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 :root[data-theme*='light'] .fs-shell,
 :root[data-theme*='light'] .home-workspace,
 :root[data-theme*='light'] .session-workspace,
@@ -171,7 +170,7 @@
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-inverse) 90%, transparent);
 }
 
-:root:is([data-theme='fileterm-light'], [data-theme='default-light']) .system-title {
+:root:is([data-theme='kimiterminal-light'], [data-theme='default-light']) .system-title {
   box-shadow: none;
 }
 
@@ -676,7 +675,7 @@
 }
 
 /* Keep one divider that moves with the sticky header while scrolling. */
-:root:is([data-theme='fileterm-light'], [data-theme='default-light']) .fs-file-table th {
+:root:is([data-theme='kimiterminal-light'], [data-theme='default-light']) .fs-file-table th {
   box-shadow: 0 1px 0 var(--border-subtle);
 }
 

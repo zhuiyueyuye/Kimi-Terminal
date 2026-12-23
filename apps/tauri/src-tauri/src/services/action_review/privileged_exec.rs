@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // The prompt payload is kept explicit at this boundary so the password source,
 // target identity, and local-only display fields cannot be accidentally mixed
 // with the visible terminal input route.

@@ -1,5 +1,5 @@
 {
-  "name": "@fileterm/storage",
+  "name": "@kimiterminal/storage",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -13,6 +13,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fileterm/core": "1.0.0"
+    "@kimiterminal/core": "1.0.0"
   }
 }

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -10,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-form-sync-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-form-sync-'))
 await build({
   stdin: {
     resolveDir: fileURLToPath(new URL('../../../../', import.meta.url)),
@@ -28,7 +27,7 @@ class Boundary extends Component {
 }
 function Fixture({kind}) {
   window.renderCounts[kind] = (window.renderCounts[kind] ?? 0) + 1
-  const modals = useWorkspaceModals({desktopApi:window.fileterm,folders:[],profiles:[],
+  const modals = useWorkspaceModals({desktopApi:window.kimiterminal,folders:[],profiles:[],
     connectionDefaults:{},formWindowMode:'create',formWindowProfileId:null,
     hasLoadedInitialSnapshot:false,isConnectionFormWindow:false})
   useEffect(() => modals.setForm((form) => ({...form,
@@ -66,7 +65,7 @@ try {
     window.proxyPort = 1080
     window.bindPort = 8080
     window.refreshLibrary = () => {}
-    window.fileterm = {
+    window.kimiterminal = {
       platform: 'darwin',
       listProxyProfiles: async () => [
         { id: 'proxy', name: 'fixture proxy', type: 'socks5', host: '127.0.0.1', port: window.proxyPort }

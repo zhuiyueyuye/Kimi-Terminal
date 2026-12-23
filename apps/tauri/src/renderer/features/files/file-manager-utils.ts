@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { LocalFileItem, RemoteFileItem } from '@fileterm/core'
+import type { LocalFileItem, RemoteFileItem } from '@kimiterminal/core'
 import type { AppIconName } from '../common/app-icon'
 import { getDisplayFileIconName, getDisplayFileTypeSortKey } from './file-kind'
 import { parseFileModified } from './file-time'

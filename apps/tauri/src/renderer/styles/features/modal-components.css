@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 /* Unified Modal Styles - Additional Components */
 
 /* File Action Modal */
@@ -789,16 +788,16 @@
 
 /* Pointer-sort previews replace Chromium's native drag image in Tauri. The
    target row's hover rail must not show through the semi-transparent preview. */
-:root.fileterm-pointer-sorting .manager-row:hover::before,
-.fileterm-pointer-sort-ghost::before {
+:root.kimiterminal-pointer-sorting .manager-row:hover::before,
+.kimiterminal-pointer-sort-ghost::before {
   background-color: transparent !important;
 }
 
-:root.fileterm-pointer-sorting {
+:root.kimiterminal-pointer-sorting {
   user-select: none;
 }
 
-:root.fileterm-pointer-sorting .overview-preference-row {
+:root.kimiterminal-pointer-sorting .overview-preference-row {
   transition: none;
 }
 

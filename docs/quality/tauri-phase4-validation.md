@@ -14,7 +14,7 @@
 | 迁移前实现 真实协议测试        | 通过，7/7                     | 本机 `/usr/sbin/sshd` SFTP，FTP、显式 FTPS、隐式 FTPS；这是迁移前 controller 的证据，不能替代 Tauri 验收。                                                                                                                                                                                                             |
 | 真实 Synology SSH/SFTP 定位    | 服务端拒绝 SFTP               | 真实 DSM/OpenSSH 8.2 主机可完成密码 SSH shell；同一账户用系统 OpenSSH 的 `ssh -s sftp` 收到 `subsystem request failed on channel 0`，迁移前实现 `ssh2` 收到 `Unable to start subsystem: sftp`。故不是 Tauri 的网络、认证或 SFTP 请求顺序问题；Tauri 已改为保留 shell/隧道、在文件面板和 SSH 日志给出 SFTP 不可用原因。 |
 | Renderer 右键 UI smoke         | 通过                          | 本机 Vite + 注入的 Tauri bridge + headless Chrome 验证标签、远程文件、本地文件和终端右键菜单均实际打开；标签复制走 bridge clipboard，远程复制→本地粘贴触发下载，文件“刷新”调用 `openRemotePath`，终端粘贴写入 PTY。该验证覆盖共享 renderer 的菜单定位与派发，不代替打包 Tauri 原生菜单手测。                           |
-| Tauri production build         | 通过                          | 产出 `FileTerm.app` 与 `FileTerm_1.1.1_aarch64.dmg`；CSP 与本地 `.icns/.ico/.png` 图标参与实际打包。                                                                                                                                                                                                                   |
+| Tauri production build         | 通过                          | 产出 `KimiTerminal.app` 与 `KimiTerminal_1.1.1_aarch64.dmg`；CSP 与本地 `.icns/.ico/.png` 图标参与实际打包。                                                                                                                                                                                                                   |
 | macOS socket lifecycle         | 通过                          | Telnet 直接 transport drop 后服务端在 2 秒内收到 EOF。                                                                                                                                                                                                                                                                 |
 | Windows/Linux socket lifecycle | 已配置，未执行                | `.github/workflows/ci.yml` 的 `tauri-socket-lifecycle` 在 macOS、Windows、Ubuntu 各运行同一测试；需要推送后由 GitHub Actions 给出外部结果。                                                                                                                                                                            |
 
@@ -22,7 +22,7 @@
 
 同一台 macOS arm64 机器、隔离临时 HOME、冷启动后 2 秒采样一次主进程 RSS：
 
-| 指标            | 迁移前版本 42.4.0 / FileTerm 1.2.1（`/Applications/FileTerm.app`） | Tauri v2 / FileTerm 1.1.1 candidate | 结论                                 |
+| 指标            | 迁移前版本 42.4.0 / KimiTerminal 1.2.1（`/Applications/KimiTerminal.app`） | Tauri v2 / KimiTerminal 1.1.1 candidate | 结论                                 |
 | --------------- | -----------------------------------------------------------------: | ----------------------------------: | ------------------------------------ |
 | 进程可见时间    |                                                            约 5 ms |                             约 6 ms | 仅衡量 OS 创建进程，差异无统计意义。 |
 | 主进程 RSS      |                                                         约 228 MiB |                          约 116 MiB | Tauri 低约 49%。                     |

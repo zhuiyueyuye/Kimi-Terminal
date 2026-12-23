@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { LocalFileItem, RemoteFileItem } from '@fileterm/core'
+import type { LocalFileItem, RemoteFileItem } from '@kimiterminal/core'
 import { WINDOWS_DRIVES_PATH, withParentRow } from '../app/app-utils'
 import { formatMessage, t } from '../i18n'
 import type {

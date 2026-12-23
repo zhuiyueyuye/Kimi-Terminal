@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 export function readHydrationControlSequence(data: string, start: number, escape: string) {
   const csiPrefix = `${escape}[`
   if (data.startsWith(csiPrefix, start)) {

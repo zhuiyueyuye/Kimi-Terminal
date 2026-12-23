@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { Button } from '../../components/common/button/button'
 import '../../components/common/dialog/form-dialog.css'

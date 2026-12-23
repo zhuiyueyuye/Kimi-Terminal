@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /** Bound UI waiting without cancelling a command already accepted by Rust. */
 export async function waitForMonitoringRequest<T>(request: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined

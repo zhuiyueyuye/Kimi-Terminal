@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { SshProfile, WorkspaceSessionSource } from '@fileterm/core'
+import type { SshProfile, WorkspaceSessionSource } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
 import { StatusIndicator, type StatusIndicatorStatus } from '../common/status-indicator'

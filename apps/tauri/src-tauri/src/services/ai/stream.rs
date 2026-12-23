@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // SSE decoding, provider payload parsing, and stream consumption.
 fn text_from_content(value: &Value) -> Option<String> {
     if let Some(text) = value.as_str() {

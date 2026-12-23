@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -19,7 +18,7 @@ const packageJsonPaths = [
   'packages/storage/package.json'
 ]
 
-const internalPackages = new Set(['@fileterm/core', '@fileterm/shared', '@fileterm/storage'])
+const internalPackages = new Set(['@kimiterminal/core', '@kimiterminal/shared', '@kimiterminal/storage'])
 
 function updateInternalDependencyVersions(record) {
   if (!record || typeof record !== 'object') {
@@ -75,9 +74,9 @@ function updateCargoPackageVersion(raw) {
 }
 
 function updateCargoLockVersion(raw) {
-  const packagePattern = /(\[\[package\]\]\r?\nname = "fileterm"\r?\nversion = ")[^"]+("\r?\n)/
+  const packagePattern = /(\[\[package\]\]\r?\nname = "kimiterminal"\r?\nversion = ")[^"]+("\r?\n)/
   if (!packagePattern.test(raw)) {
-    throw new Error('apps/tauri/src-tauri/Cargo.lock is missing the fileterm package entry.')
+    throw new Error('apps/tauri/src-tauri/Cargo.lock is missing the kimiterminal package entry.')
   }
   return raw.replace(packagePattern, `$1${nextVersion}$2`)
 }
@@ -88,30 +87,6 @@ function updateTauriConfigVersion(raw) {
     throw new Error('apps/tauri/src-tauri/tauri.conf.json is missing version.')
   }
   return raw.replace(/("version"\s*:\s*")[^"]+("\s*,)/, `$1${nextVersion}$2`)
-}
-
-function updateLinuxMetainfoVersion(raw) {
-  // 只在版本号真正变化时才更新 date，避免每次 sync:version 都把 date 改成当天。
-  // AppStream 规范要求 date 反映该版本的发布日期，不是同步日期。
-  const releaseWithDatePattern = /<release\s+version="([^"]*)"\s+date="([^"]*)">/
-  const match = releaseWithDatePattern.exec(raw)
-  if (match) {
-    const [, currentVersion] = match
-    if (currentVersion === nextVersion) {
-      // 版本号未变，保留原 date
-      return raw
-    }
-    // 版本号变化，更新 version 和 date
-    const today = new Date().toISOString().slice(0, 10)
-    return raw.replace(releaseWithDatePattern, `<release version="${nextVersion}" date="${today}">`)
-  }
-  // 没有 date 属性的旧格式，补上 version 和 date
-  const today = new Date().toISOString().slice(0, 10)
-  if (/<release\s+version="[^"]*"/.test(raw)) {
-    return raw.replace(/<release\s+version="[^"]*"/, `<release version="${nextVersion}" date="${today}"`)
-  }
-  // 完全没有 release 标签，原样返回（不应发生）
-  return raw
 }
 
 await Promise.all(
@@ -159,6 +134,5 @@ await updateJsonFile('package-lock.json', (lockfile) => {
 await updateTextFile('apps/tauri/src-tauri/tauri.conf.json', updateTauriConfigVersion)
 await updateTextFile('apps/tauri/src-tauri/Cargo.toml', updateCargoPackageVersion)
 await updateTextFile('apps/tauri/src-tauri/Cargo.lock', updateCargoLockVersion)
-await updateTextFile('apps/tauri/src-tauri/linux/com.fileterm.desktop.metainfo.xml', updateLinuxMetainfoVersion)
 
 console.log(`Synced workspace and Tauri bundle versions from root: ${nextVersion}`)

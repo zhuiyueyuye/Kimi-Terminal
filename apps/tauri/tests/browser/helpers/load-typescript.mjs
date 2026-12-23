@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import ts from 'typescript'

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[allow(non_camel_case_types, missing_docs)]
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 /// Standard pseudo-terminal codes.

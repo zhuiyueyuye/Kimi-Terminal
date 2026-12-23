@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// List a directory using GNU `find -printf` when available, with a shell-glob
 /// fallback for NAS images whose BusyBox `find` does not implement `-printf`.
 async fn exec_list_dir_via_shell(
@@ -15,7 +14,7 @@ async fn exec_list_dir_via_shell(
 }
 
 const PORTABLE_ROOT_LIST_SCRIPT: &str = r#"
-dir=__FILETERM_DIR__
+dir=__KIMITERMINAL_DIR__
 if [ ! -d "$dir" ]; then
   printf '无法访问目录: %s\n' "$dir" >&2
   exit 1
@@ -69,7 +68,7 @@ fn root_list_shell_command(path: &str) -> String {
     // used that path, a permission error could be mistaken for an unsupported
     // `-printf` option and the fallback might silently show an empty folder.
     let quoted_path = shell_quote(path);
-    let portable_script = PORTABLE_ROOT_LIST_SCRIPT.replace("__FILETERM_DIR__", &quoted_path);
+    let portable_script = PORTABLE_ROOT_LIST_SCRIPT.replace("__KIMITERMINAL_DIR__", &quoted_path);
     format!(
         "if find / -maxdepth 0 -printf '' >/dev/null 2>&1; then\n  find -H {quoted_path} -maxdepth 1 -mindepth 1 -printf '%y|%Y|%s|%T@|%u:%g|%m|%f\\n'\nelse{portable_script}\nfi",
     )

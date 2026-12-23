@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! A private, short-lived real-time system session. Never joins or stops WPR sessions.
 use super::scheduler_model::{decode, SchedulerModel, Transition};
 use super::scheduler_policy::{exceeds_cpu_budget, CONSUMER_CPU_LIMIT_100NS};

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Device-bound encryption for small local credential fields.
 //!
 //! This deliberately does not use Keychain, DPAPI, or any other OS credential
@@ -23,14 +22,14 @@ use crate::AppError;
 
 type HmacSha256 = Hmac<Sha256>;
 
-pub(crate) const ENCRYPTED_STORAGE: &str = "fileterm-aes-gcm-v1";
+pub(crate) const ENCRYPTED_STORAGE: &str = "kimiterminal-aes-gcm-v1";
 const CIPHERTEXT_PREFIX: &str = "ftsec:v1:";
 const SEED_FILE: &str = "secret-store-v1.key";
 const SEED_HEADER: &[u8] = b"FTSKv1\0";
 const SEED_BYTES: usize = 32;
 const NONCE_BYTES: usize = 12;
 const TAG_BYTES: usize = 16;
-const KEY_CONTEXT: &[u8] = b"fileterm-local-secret-store-v1\0";
+const KEY_CONTEXT: &[u8] = b"kimiterminal-local-secret-store-v1\0";
 
 fn encryption_error() -> AppError {
     AppError::Storage("无法加密本机凭据。".to_string())
@@ -156,7 +155,7 @@ fn machine_identifier() -> Vec<u8> {
 
 #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
 fn machine_identifier() -> Vec<u8> {
-    b"fileterm-machine-identifier-unavailable".to_vec()
+    b"kimiterminal-machine-identifier-unavailable".to_vec()
 }
 
 fn derive_key(storage_root: &Path) -> Result<[u8; SEED_BYTES], AppError> {
@@ -253,7 +252,7 @@ mod tests {
 
     fn fixture_directory() -> PathBuf {
         let directory =
-            std::env::temp_dir().join(format!("fileterm-secret-crypto-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-secret-crypto-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&directory).expect("fixture directory should be created");
         directory
     }

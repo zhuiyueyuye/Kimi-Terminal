@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn build_posix_monitor_fallback_script() -> &'static str {
     r#"monitor_fallback=""
 if [ "$total1" -le 0 ] || [ "$total2" -le 0 ] || [ -z "$mem_bytes" ]; then

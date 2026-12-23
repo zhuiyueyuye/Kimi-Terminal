@@ -1,9 +1,6 @@
-// 本项目由 fileterm 二开而来
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 mod app_icon;
 pub mod commands;
-#[cfg(target_os = "macos")]
-mod macos_icon;
 pub mod services;
 pub mod sessions;
 pub mod storage;
@@ -40,8 +37,6 @@ include!("lib/error.rs");
 include!("lib/state.rs");
 include!("lib/menu.rs");
 include!("lib/platform.rs");
-#[cfg(target_os = "macos")]
-include!("lib/macos_titlebar/mod.rs");
 include!("lib/window_geometry.rs");
 include!("lib/windows.rs");
 include!("lib/runtime.rs");

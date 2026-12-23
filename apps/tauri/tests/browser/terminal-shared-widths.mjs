@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, requestAnimationFrame */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -19,7 +18,7 @@ try {
   for (const shared of [false, true]) {
     const page = await browser.newPage({ viewport: { width: 1600, height: 1200 } })
     const profiler =
-      process.env.FILETERM_CPU_PROFILE && process.env.PLAYWRIGHT_ENGINE !== 'webkit'
+      process.env.KIMITERMINAL_CPU_PROFILE && process.env.PLAYWRIGHT_ENGINE !== 'webkit'
         ? await page.context().newCDPSession(page)
         : null
     await page.setContent('<div id="panes" style="display:grid;grid-template-columns:repeat(2,1fr)"></div>')

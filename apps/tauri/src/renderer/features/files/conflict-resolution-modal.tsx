@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { CloseButton } from '../common/close-button'
 import { t } from '../../i18n'
 

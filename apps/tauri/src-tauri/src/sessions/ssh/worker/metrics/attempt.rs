@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 impl MetricsRuntime {
     async fn run_enabled(&mut self, retry_rx: &mut mpsc::Receiver<()>) {
         while retry_rx.try_recv().is_ok() {}

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 

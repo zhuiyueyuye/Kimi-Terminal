@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import type {
@@ -8,7 +7,7 @@ import type {
   SerialPortInfo,
   SshConnectionDefaults,
   SshProfile
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { getSshRoutingMode, hasIncompleteSshJumpRoute, resolveSshJumpRoute } from '../../app/ssh-jump-route'
 import './connection-modal.css'
@@ -66,7 +65,7 @@ export function ConnectionModal({
   onSubmit(event: FormEvent<HTMLFormElement>): void
   onClose(): void
   standalone?: boolean
-  profiles?: import('@fileterm/core').ConnectionProfile[]
+  profiles?: import('@kimiterminal/core').ConnectionProfile[]
   editingProfileId?: string | null
 }) {
   const [section, setSection] = useState<
@@ -89,7 +88,7 @@ export function ConnectionModal({
   const supportsReliability = form.type === 'ssh' || form.type === 'telnet' || form.type === 'ftp'
   const isNetworkDevice = form.type === 'ssh' && form.deviceMode === 'network-device'
   const showsNetworkDeviceVendor = form.type === 'ssh' && (isNetworkDevice || form.deviceMode === 'auto')
-  const platform = window.fileterm?.platform
+  const platform = window.kimiterminal?.platform
   const isMacOs = platform === 'darwin'
   const supportsBuiltInRs485 = ['linux', 'darwin'].includes(platform ?? '') && form.flowControl !== 'hardware'
   const supportsExtendedParity = ['linux', 'win32'].includes(platform ?? '') || (isMacOs && form.dataBits === 7)
@@ -204,7 +203,7 @@ export function ConnectionModal({
   ]
 
   const refreshSerialPorts = useCallback(async () => {
-    const desktopApi = window.fileterm
+    const desktopApi = window.kimiterminal
     if (!desktopApi || form.type !== 'serial' || serialPortRefreshInFlightRef.current) {
       return
     }
@@ -233,7 +232,7 @@ export function ConnectionModal({
       setSerialPortLoadError(null)
       return
     }
-    const stopWatching = window.fileterm?.onSerialPortsChanged((ports) => {
+    const stopWatching = window.kimiterminal?.onSerialPortsChanged((ports) => {
       setSerialPorts(
         [...ports].sort((left, right) => left.portName.localeCompare(right.portName, undefined, { numeric: true }))
       )
@@ -306,7 +305,7 @@ export function ConnectionModal({
   }
 
   const chooseSessionLogDirectory = async () => {
-    const desktopApi = window.fileterm
+    const desktopApi = window.kimiterminal
     if (!desktopApi || isSelectingSessionLogDirectory) {
       return
     }

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { trackRendererWork } from '../lib/renderer-work-log'
 import type { IBufferCell, IBufferLine, Terminal } from '@xterm/xterm'
 import { drawTerminalGraphicGlyph, isGraphicGlyph } from './terminal-graphic-glyphs'

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // UI preferences, security, and terminal zoom commands.
 #[tauri::command]
 pub fn app_get_ui_preferences(app: AppHandle) -> Result<UiPreferences, AppError> {

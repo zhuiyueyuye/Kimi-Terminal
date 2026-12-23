@@ -1,11 +1,10 @@
-// 本项目由 fileterm 二开而来
 use super::*;
 
 struct Fixture(std::path::PathBuf);
 impl Fixture {
     fn new() -> Self {
         let root =
-            std::env::temp_dir().join(format!("fileterm-update-test-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-update-test-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(root.join("config")).unwrap();
         fs::write(root.join("config/profiles.json"), b"user-data").unwrap();
         fs::write(root.join("portable"), b"").unwrap();

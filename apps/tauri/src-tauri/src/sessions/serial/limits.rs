@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use serde_json::Value;
 
 const DEFAULT_MAX_FILE_BYTES: u64 = 4 * 1024 * 1024 * 1024;

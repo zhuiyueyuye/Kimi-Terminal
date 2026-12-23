@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import {
   createTerminalOutputDelivery,
   type TerminalOutputDelivery,
@@ -15,7 +14,7 @@ import type {
   BackupDownloadMode,
   BackupUploadMode,
   FilePaneMode,
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   S3BackupConfig,
   S3BackupConfigInput,
   S3BackupResult,
@@ -76,7 +75,7 @@ import type {
   SerialPortInfo,
   UiPreferences,
   UiPreferencesInput
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { APP_EVENT, dispatchAppEvent } from '../renderer/lib/app-events'
 
 let latestNativeDropPaths: string[] = []
@@ -238,7 +237,7 @@ function subscribeSecuritySettings(listener: (settings: SecuritySettings) => voi
   }
 }
 
-export async function createTauriApi(): Promise<FileTermDesktopApi> {
+export async function createTauriApi(): Promise<KimiTerminalDesktopApi> {
   const metadata = await getRuntimeMetadata()
   const api = {
     ...metadata,
@@ -706,7 +705,7 @@ export async function createTauriApi(): Promise<FileTermDesktopApi> {
       }
       return invoke<void>('app_window_action', { action: 'hide' })
     }
-  } satisfies FileTermDesktopApi
+  } satisfies KimiTerminalDesktopApi
 
   return api
 }

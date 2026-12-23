@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Low-frequency native evidence that continues while the WebView is stalled.
 #[cfg(target_os = "windows")]
 mod host;

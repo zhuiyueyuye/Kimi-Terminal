@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Per-session terminal transcript logging.
 //!
 //! Session logs are deliberately separate from the diagnostic logger. They

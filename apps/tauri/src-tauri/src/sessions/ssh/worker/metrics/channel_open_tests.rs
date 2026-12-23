@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod monitoring_channel_open_tests {
     use super::*;

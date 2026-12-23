@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, getComputedStyle */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -23,14 +22,14 @@ import {HomeWorkspace} from '${root}apps/tauri/src/renderer/features/workspace/h
 import {TabBar} from '${root}apps/tauri/src/renderer/features/layout/tab-bar';
 import {WindowMenubar} from '${root}apps/tauri/src/renderer/features/layout/window-menubar';
 import {ConnectionManagerModal} from '${root}apps/tauri/src/renderer/features/connections/connection-manager-modal';
-import {createDefaultThemeConfig} from '@fileterm/core';
+import {createDefaultThemeConfig} from '@kimiterminal/core';
 import {applyThemeVariables} from '${root}apps/tauri/src/renderer/app/theme-config';
 import {setLocale} from '${root}apps/tauri/src/renderer/i18n';
 import '${root}apps/tauri/src/renderer/styles/index.css';
 setLocale('zhCN');
 const noop=()=>{};
 window.calls=[];
-window.fileterm=new Proxy({platform:'win32',appVersion:'2.3.5-beta.5',appName:'FileTerm',getUpdateStatus:async()=>({state:'idle'}),getUiStateItem:async()=>null}, {get(target,key){if(key in target)return target[key];if(String(key).startsWith('on'))return ()=>noop;return async()=>null}});
+window.kimiterminal=new Proxy({platform:'win32',appVersion:'2.3.5-beta.5',appName:'KimiTerminal',getUpdateStatus:async()=>({state:'idle'}),getUiStateItem:async()=>null}, {get(target,key){if(key in target)return target[key];if(String(key).startsWith('on'))return ()=>noop;return async()=>null}});
 const profiles=['开发服务器','测试服务器'].map((name,index)=>({id:'server-'+index,type:'ssh',name,host:'192.0.2.'+(index+1),port:22,username:'user',authType:'password',group:'',order:index,createdAt:0,updatedAt:0}));
 function Fixture(){
   const [isHome,setHome]=useState(true);
@@ -42,18 +41,18 @@ function Fixture(){
   const open=(id)=>{window.calls.push(['open',id]);setTabs(current=>current.some(p=>p.id===id)?current:[...current,profiles.find(p=>p.id===id)]);setActive(id);setHome(false);setManager(false)};
   const tabBarProps={activeHomeTabId:isHome?'home':null,activeSessionTabId:active,isWorkspaceFocusMode:focus,onAddHomeTab:()=>setHome(true),onActivateHome:()=>setHome(true),onActivateSession:(id)=>{setHome(false);setActive(id)},onCloseHomeTab:noop,onCloseSessionTab:noop,onDragEnd:noop,onDragEnter:noop,onDragStart:noop,onOpenTabContext:noop,onOpenSettings:noop,onToggleWindowMaximize:noop,onToggleWorkspaceFocus:()=>setFocus(!focus),onOpenConnectionManager:()=>setManager(true),orderedTabs:[{key:'home:home',kind:'local',id:'home',title:'新建标签',tabKind:'home'},...tabs.map(p=>({key:p.id,kind:'session',tab:{id:p.id,profileId:p.id,title:p.name,sessionType:'ssh',status:'connected'}}))]};
   const managerProps={profiles,folders:[],onOpenProfile:open,onClose:()=>setManager(false),onCreate:noop,onDeleteProfile:noop,onEditProfile:noop,onCreateFolder:noop,onDeleteFolder:noop,onUpdateFolder:noop,onUpdateOrder:noop};
-  const homeProps={profiles,backgroundTabs:[],sessions:{},folders:[],commandFolders:[],commandTemplates:[],theme:'fileterm-dark',themeConfig:createDefaultThemeConfig('dark'),customThemes:[],locale:'zhCN',overviewShowStats:true,overviewShowRecent:true,overviewShowAllConnections:true,overviewShowQuickActions:true,overviewSectionOrder:['stats','recent','allConnections','quickActions'],onOpen:open,isSidebarCollapsed:false,tabBarProps,isResizingSidebar:false};
+  const homeProps={profiles,backgroundTabs:[],sessions:{},folders:[],commandFolders:[],commandTemplates:[],theme:'kimiterminal-dark',themeConfig:createDefaultThemeConfig('dark'),customThemes:[],locale:'zhCN',overviewShowStats:true,overviewShowRecent:true,overviewShowAllConnections:true,overviewShowQuickActions:true,overviewSectionOrder:['stats','recent','allConnections','quickActions'],onOpen:open,isSidebarCollapsed:false,tabBarProps,isResizingSidebar:false};
   for(const key of ['onOpenFileTransfers','onOpenLocalTerminal','onCreateConnection','onEditConnection','onDeleteConnection','onCreateConnectionFolder','onDeleteConnectionFolder','onUpdateConnectionFolder','onUpdateConnectionOrder','onImportConnections','onExportConnections','onCreateCommand','onUpdateCommand','onDeleteCommand','onCreateCommandFolder','onDeleteCommandFolder','onUpdateCommandFolder','onUpdateCommandOrder','onSetTheme','onSetThemeConfig','onSetCustomThemes','onSetLocale','onOpenLogsDirectory','onResizeStart','onAttachBackgroundSession','onCloseBackgroundSession']) homeProps[key]=noop;
   return <>
     <div className={'fs-shell has-window-menubar '+(isHome?'is-home-active':'')} style={{'--sidebar-width':'214px','--brand-width':'214px'}}>
-      <WindowMenubar desktopApi={window.fileterm} isMaximized={false} terminalZoomLocked={false} uiZoomLocked={false} onUiZoomPercentChange={noop} onToggleUiZoomLock={noop} onToggleTerminalZoomLock={noop}/>
+      <WindowMenubar desktopApi={window.kimiterminal} isMaximized={false} terminalZoomLocked={false} uiZoomLocked={false} onUiZoomPercentChange={noop} onToggleUiZoomLock={noop} onToggleTerminalZoomLock={noop}/>
       {isHome ? <main className="fs-main full-width no-status"><HomeWorkspace {...homeProps}/></main> : <><TabBar {...tabBarProps}/><main className="fs-main full-width no-status"><pre style={{padding:24}}>user@server:~$ （终端导航布局夹具）</pre></main></>}
     </div>
     {manager ? <ConnectionManagerModal {...managerProps}/> : null}
   </>;
 }
 window.setTheme=theme=>applyThemeVariables(theme);
-applyThemeVariables('fileterm-dark');document.documentElement.dataset.platform='win32';
+applyThemeVariables('kimiterminal-dark');document.documentElement.dataset.platform='win32';
 createRoot(document.getElementById('root')).render(<Fixture/>);
 `
 )
@@ -65,7 +64,7 @@ const server = await createServer({
   logLevel: 'error'
 })
 await server.listen()
-const browser = await chromium.launch({ channel: process.env.FILETERM_TEST_BROWSER || 'msedge', headless: true })
+const browser = await chromium.launch({ channel: process.env.KIMITERMINAL_TEST_BROWSER || 'msedge', headless: true })
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 820 } })
   const errors = []
@@ -97,7 +96,7 @@ try {
     ['open', 'server-0'],
     ['open', 'server-1']
   ])
-  for (const theme of ['fileterm-dark', 'fileterm-light', 'codex-dark', 'codex-light']) {
+  for (const theme of ['kimiterminal-dark', 'kimiterminal-light', 'codex-dark', 'codex-light']) {
     await page.evaluate((value) => window.setTheme(value), theme)
     for (const width of [1280, 1150, 920]) {
       await page.setViewportSize({ width, height: 790 })

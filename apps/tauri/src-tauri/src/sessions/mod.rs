@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub(crate) mod file_integrity;
 pub mod ftp;
 pub mod local_files;

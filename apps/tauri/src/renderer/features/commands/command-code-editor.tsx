@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 
 const COMMAND_EDITOR_MIN_LINE_COUNT = 14

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::super::{BridgeProgress, BridgeRequest, BridgeResponse};
 use serde::{Deserialize, Serialize};
 

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -694,7 +693,7 @@ mod tests {
     #[test]
     fn repairs_missing_or_corrupted_duplicate_font_files() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-font-repair-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-font-repair-{}", uuid::Uuid::new_v4()));
         let paths = FontPaths {
             index_path: root.join("fonts.json"),
             fonts_dir: root.join("fonts"),

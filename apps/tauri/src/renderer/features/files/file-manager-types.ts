@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
-import type { LocalFileItem, RemoteFileItem } from '@fileterm/core'
+import type { LocalFileItem, RemoteFileItem } from '@kimiterminal/core'
 import type { AppIconName } from '../common/app-icon'
 
 export type FilePane = 'local' | 'remote'

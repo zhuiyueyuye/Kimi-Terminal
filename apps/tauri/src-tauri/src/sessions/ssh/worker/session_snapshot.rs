@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Rehydrate the public session snapshot after the SSH shell is ready.
 ///
 /// Keeping snapshot construction outside the worker loop makes the startup

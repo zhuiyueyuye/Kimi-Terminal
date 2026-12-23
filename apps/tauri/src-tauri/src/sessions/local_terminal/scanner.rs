@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[derive(Default)]
 struct Utf8StreamDecoder {
     pending: Vec<u8>,

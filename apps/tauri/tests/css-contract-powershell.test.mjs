@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
@@ -7,8 +6,8 @@ import test from 'node:test'
 
 test('PowerShell CSS check uses the same rules and propagates failures', { skip: process.platform !== 'win32' }, () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
-  const script = join(root, '.agents/skills/fileterm-common-components/scripts/check-css-contract.ps1')
-  const shellScript = join(root, '.agents/skills/fileterm-common-components/scripts/check-css-contract.sh')
+  const script = join(root, '.agents/skills/kimiterminal-common-components/scripts/check-css-contract.ps1')
+  const shellScript = join(root, '.agents/skills/kimiterminal-common-components/scripts/check-css-contract.sh')
   const gitExec = execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim()
   const bash = resolve(gitExec, '../../../bin/bash.exe')
   const pwsh = execFileSync('where.exe', ['pwsh.exe'], { encoding: 'utf8' }).trim().split(/\r?\n/)[0]
@@ -22,7 +21,7 @@ test('PowerShell CSS check uses the same rules and propagates failures', { skip:
 
   const missingBase = run(pwsh, ['-NoProfile', '-File', script], {
     ...process.env,
-    CSS_CONTRACT_BASE: 'refs/fileterm-test-missing-base'
+    CSS_CONTRACT_BASE: 'refs/kimiterminal-test-missing-base'
   })
   assert.equal(missingBase.status, 1)
   assert.match(missingBase.stdout, /Could not find merge-base/)

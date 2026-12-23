@@ -1,4 +1,3 @@
-//! 本项目由 fileterm 二开而来。
 //! Explicit, encrypted configuration synchronization with GitHub Gist.
 use crate::{
     services::{backup_crypto, profile_ops, ssh_keys, webdav},
@@ -17,7 +16,7 @@ use transport::GistClient;
 #[cfg(test)]
 mod tests;
 
-const FILE_NAME: &str = "fileterm-config.encrypted.json";
+const FILE_NAME: &str = "kimiterminal-config.encrypted.json";
 const MAX_BYTES: usize = 8 * 1024 * 1024;
 
 #[derive(Clone, Default, Serialize, Deserialize)]

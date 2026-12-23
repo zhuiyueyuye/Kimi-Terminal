@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import starIcon from '../../assets/icons/system/app-star.svg?raw'
 import terminalIcon from '../../assets/icons/network/app-terminal.svg?raw'
 import telnetIcon from '../../assets/icons/network/app-telnet.svg?raw'

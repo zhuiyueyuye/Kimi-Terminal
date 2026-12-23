@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { Profiler, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { AppIcon } from '../common/app-icon'
 import { SidebarAlignedLabel } from '../../components/common/icon-label/icon-label'
 import { SidebarToggle } from '../../components/common/sidebar-toggle/sidebar-toggle'

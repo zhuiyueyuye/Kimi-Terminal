@@ -1,8 +1,7 @@
-// 本项目由 fileterm 二开而来。
 import { Button } from '../../../../components/common/button/button'
 import { useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
-import type { BackupDownloadMode, FileTermDesktopApi, GistSyncConfig } from '@fileterm/core'
+import type { BackupDownloadMode, KimiTerminalDesktopApi, GistSyncConfig } from '@kimiterminal/core'
 import { DropdownSelect } from '../../../common/dropdown-select'
 import { FeedbackText } from '../../../common/feedback-text'
 import { ConfirmActionDialog } from '../../../common/confirm-action-dialog'
@@ -15,7 +14,7 @@ import './sync-settings-panel.css'
 type Operation = 'save' | 'test' | 'upload' | 'download'
 type Context = {
   t: LocaleMessages
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   syncConfig: GistSyncConfig | null
   setSyncConfig: Dispatch<SetStateAction<GistSyncConfig | null>>
   gistToken: string

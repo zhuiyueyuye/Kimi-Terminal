@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { CreateProfileInput } from '@fileterm/core'
+import type { CreateProfileInput } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { DropdownSelect } from '../common/dropdown-select'
 import { SelectionControl } from '../common/selection-control'

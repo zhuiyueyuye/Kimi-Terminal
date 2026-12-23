@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { CreateProfileInput } from '@fileterm/core'
+import type { CreateProfileInput } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { DropdownSelect } from '../common/dropdown-select'
 import { AppIcon } from '../common/app-icon'
@@ -114,8 +113,8 @@ export function ConnectionProxySection({ form, setForm }: { form: CreateProfileI
 
   const handleCreateProxy = () => {
     isWaitingForNewProxyRef.current = true
-    if (window.fileterm?.openProxyFormWindow) {
-      void window.fileterm.openProxyFormWindow('create')
+    if (window.kimiterminal?.openProxyFormWindow) {
+      void window.kimiterminal.openProxyFormWindow('create')
     } else {
       setIsCreatingProxy(true)
     }
@@ -123,8 +122,8 @@ export function ConnectionProxySection({ form, setForm }: { form: CreateProfileI
 
   const handleEditProxy = () => {
     if (!selectedProxy) return
-    if (window.fileterm?.openProxyFormWindow) {
-      void window.fileterm.openProxyFormWindow('edit', selectedProxy.id)
+    if (window.kimiterminal?.openProxyFormWindow) {
+      void window.kimiterminal.openProxyFormWindow('edit', selectedProxy.id)
     } else {
       setIsEditingProxy(true)
     }

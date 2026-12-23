@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use aes::*;
 use ssh_key::PrivateKey;
 

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Profiles whose open request is still in flight in this window. Entry points
 // already drop repeat clicks; this guards whatever slips through (another
 // control, a keyboard repeat) until the IPC request settles. Once it does,

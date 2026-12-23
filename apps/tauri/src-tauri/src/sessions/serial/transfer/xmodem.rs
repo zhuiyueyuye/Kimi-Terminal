@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn send_xmodem<S>(
     stream: &mut S,
     path: &Path,

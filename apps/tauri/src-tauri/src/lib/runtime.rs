@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来。
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "windows")]
@@ -20,9 +19,7 @@ pub fn run() {
         window.data_directory = Some(installation.webview.clone());
     }
     let builder = tauri::Builder::default();
-    // Supported desktop packages share Tauri's signed updater.
-    #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+
 
     builder
         .setup(|app| {
@@ -142,15 +139,6 @@ pub fn run() {
                     .map_err(|error| error.to_string())?;
             }
 
-            #[cfg(target_os = "macos")]
-            if let Err(error) = apply_macos_main_window_vibrancy(&main_window) {
-                crate::services::logging::warn(
-                    app.handle(),
-                    "window",
-                    format!("failed to apply macOS main-window vibrancy: {error}"),
-                );
-            }
-
             let remember_window_size = crate::commands::app_get_ui_preferences(app.handle().clone())
                 .map(|preferences| preferences.remember_window_size)
                 .unwrap_or(true);
@@ -188,11 +176,6 @@ pub fn run() {
             let is_english = ui_preferences
                 .as_ref()
                 .is_some_and(|preferences| preferences.locale == "enUS");
-            #[cfg(target_os = "macos")]
-            let show_macos_menu_bar_icon = ui_preferences
-                .as_ref()
-                .map(|preferences| preferences.show_macos_menu_bar_icon)
-                .unwrap_or(true);
             install_localized_application_menu(app.handle(), is_english)
                 .map_err(|error| error.to_string())?;
 
@@ -201,12 +184,6 @@ pub fn run() {
             let tray_menu =
                 build_tray_menu(app.handle(), is_english).map_err(|error| error.to_string())?;
 
-            #[cfg(target_os = "macos")]
-            // tray-icon renders the source at 18 logical points on macOS.
-            // Feed it the 36px Retina representation so the status item has
-            // one physical source pixel per output pixel on @2x displays.
-            let tray_icon = Image::from_bytes(include_bytes!("../../icons/tray/macos/template@2x.png"))
-                .map_err(|error| error.to_string())?;
             #[cfg(target_os = "windows")]
             let tray_icon = windows_icon_image().map_err(|error| error.to_string())?;
             #[cfg(target_os = "linux")]
@@ -292,26 +269,6 @@ pub fn run() {
                 })
                 .build(app)
                 .map_err(|error| error.to_string())?;
-
-            #[cfg(target_os = "macos")]
-            if !show_macos_menu_bar_icon {
-                _tray.set_visible(false).map_err(|error| error.to_string())?;
-            }
-
-            #[cfg(target_os = "macos")]
-            {
-                // The config creates this window hidden. Read persisted zoom
-                // and restore native geometry before the first visible frame.
-                refresh_macos_titlebar_zoom(app.handle());
-                install_macos_titlebar_observers(&main_window);
-                if !calibrate_macos_traffic_lights(&main_window) {
-                    crate::services::logging::warn(
-                        app.handle(),
-                        "window",
-                        "native titlebar unavailable before show",
-                    );
-                }
-            }
 
             Ok(())
         })
@@ -686,21 +643,10 @@ pub fn run() {
                 }
             }
 
-            #[cfg(target_os = "macos")]
-            // Clicking the Dock icon when the main window is hidden should reopen it.
-            if let tauri::RunEvent::Reopen { .. } = _event {
-                show_main_window(_app_handle);
-            }
-
             if matches!(_event, tauri::RunEvent::Exit) {
                 flush_main_window_geometry(_app_handle);
             }
 
-            #[cfg(target_os = "macos")]
-            if matches!(_event, tauri::RunEvent::Exit) {
-                remove_macos_titlebar_observers();
-                crate::sessions::local_files::cleanup_network_mounts();
-            }
             if matches!(_event, tauri::RunEvent::Exit) {
                 crate::services::logging::info(_app_handle, "app", "application exiting");
                 crate::services::logging::flush();

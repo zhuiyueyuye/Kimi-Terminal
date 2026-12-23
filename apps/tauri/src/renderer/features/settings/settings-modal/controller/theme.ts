@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef } from 'react'
 import {
   createDefaultThemeConfig,
@@ -6,7 +5,7 @@ import {
   type ImportedFont,
   type TerminalAnsiColorName,
   type ThemeConfig
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import {
   deriveThemeVariant,
   getSavedThemeConfig,
@@ -37,7 +36,7 @@ function resolveThemeModeForConfig(config: ThemeConfig): ThemeMode {
   const isLight = config.variant === 'light'
   const isCodex =
     config.baseThemeId === 'codex' || config.codeThemeId === 'codex' || config.codeThemeId.startsWith('codex-')
-  return isCodex ? (isLight ? 'codex-light' : 'codex-dark') : isLight ? 'fileterm-light' : 'fileterm-dark'
+  return isCodex ? (isLight ? 'codex-light' : 'codex-dark') : isLight ? 'kimiterminal-light' : 'kimiterminal-dark'
 }
 
 export function useThemeSettingsController({
@@ -213,7 +212,7 @@ export function useThemeSettingsController({
         {
           ...createDefaultThemeConfig(variant),
           codeThemeId: 'custom',
-          baseThemeId: 'fileterm'
+          baseThemeId: 'kimiterminal'
         },
         variant
       )
@@ -296,7 +295,7 @@ export function useThemeSettingsController({
     onSetCustomThemes(nextCustomThemes)
     setEditingCustomThemeId(null)
     setCustomThemeName('')
-    applyThemePreset('fileterm')
+    applyThemePreset('kimiterminal')
     setThemeConfigMessage({ text: t.themeDeleted, kind: 'success' })
     setShowDeleteThemeConfirm(false)
   }
@@ -311,16 +310,16 @@ export function useThemeSettingsController({
     }
 
     const isCodexTheme = themeConfig.codeThemeId === 'codex' || themeConfig.codeThemeId.startsWith('codex-')
-    const isFileTermTheme =
-      themeConfig.codeThemeId === 'fileterm' ||
-      themeConfig.codeThemeId === 'fileterm-dark' ||
-      themeConfig.codeThemeId === 'fileterm-light'
+    const isKimiTerminalTheme =
+      themeConfig.codeThemeId === 'kimiterminal' ||
+      themeConfig.codeThemeId === 'kimiterminal-dark' ||
+      themeConfig.codeThemeId === 'kimiterminal-light'
     if (isCodexTheme) {
       applyThemePreset('codex', nextVariant)
       return
     }
-    if (isFileTermTheme) {
-      applyThemePreset('fileterm', nextVariant)
+    if (isKimiTerminalTheme) {
+      applyThemePreset('kimiterminal', nextVariant)
       return
     }
 

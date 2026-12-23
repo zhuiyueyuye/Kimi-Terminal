@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { ConnectionProfile } from '@fileterm/core'
+import type { ConnectionProfile } from '@kimiterminal/core'
 import type { ContextMenuEntry } from '../common/context-menu'
 import { t } from '../../i18n'
 

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(any(target_os = "linux", target_os = "windows"))]
 use tauri::image::Image;
 use tauri::AppHandle;
@@ -35,15 +34,6 @@ pub(crate) fn platform_icon_bytes(variant: &str, size: u16) -> &'static [u8] {
             include_bytes!("../icons/app/shared/classic-256.png")
         }
         _ => include_bytes!("../icons/app/shared/classic-512.png"),
-    }
-}
-
-#[cfg(target_os = "macos")]
-pub(crate) fn macos_icon_bytes(variant: &str) -> &'static [u8] {
-    match variant {
-        "material" => include_bytes!("../../src/renderer/assets/app-icons/dock-material.png"),
-        "clean" => include_bytes!("../../src/renderer/assets/app-icons/dock-clean.png"),
-        _ => include_bytes!("../../src/renderer/assets/app-icons/dock-classic.png"),
     }
 }
 
@@ -87,8 +77,6 @@ pub(crate) fn tray_icon_image(variant: &str) -> Result<Image<'static>, String> {
 }
 
 pub fn set_app_icon(app: &AppHandle, variant: &str) -> Result<(), String> {
-    #[cfg(target_os = "macos")]
-    crate::macos_icon::set_app_icon(app, variant)?;
 
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     {

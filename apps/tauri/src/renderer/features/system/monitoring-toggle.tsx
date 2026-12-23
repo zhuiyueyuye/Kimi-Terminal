@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState } from 'react'
-import type { SessionSnapshot, WorkspaceSnapshot } from '@fileterm/core'
+import type { SessionSnapshot, WorkspaceSnapshot } from '@kimiterminal/core'
 import { Button } from '../../components/common/button/button'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'
 import { t } from '../../i18n'
@@ -44,12 +43,12 @@ export function MonitoringToggle({
     return null
 
   async function change(enabled: boolean) {
-    if (!window.fileterm || !tabId || !state || pending.current) return
+    if (!window.kimiterminal || !tabId || !state || pending.current) return
     pending.current = true
     const id = ++requestId.current
     setRequested(enabled)
     setError('')
-    const api = window.fileterm
+    const api = window.kimiterminal
     const targets = (peers.length ? peers : [{ tabId, session: session as SessionSnapshot }])
       .filter((target) => target.session.monitoring && (target.session.monitoring.phase === 'stopped') === enabled)
       // Stop the collector holding the lease last so no follower takes over in between.
@@ -95,7 +94,7 @@ export function MonitoringToggle({
         aria-label={label}
         loading={requested !== null}
         reserveLoadingSpace
-        disabled={!window.fileterm}
+        disabled={!window.kimiterminal}
         icon={<span className="monitoring-toggle-icon" aria-hidden="true" />}
         onClick={() => {
           setError('')

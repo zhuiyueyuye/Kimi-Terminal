@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Profile opening, pane layout, and background-session commands.
 #[tauri::command]
 pub async fn app_open_profile(

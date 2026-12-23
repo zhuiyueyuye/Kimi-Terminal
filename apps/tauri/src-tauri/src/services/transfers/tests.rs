@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod tests {
     use super::{
@@ -14,7 +13,7 @@ mod tests {
     #[tokio::test]
     async fn upload_scan_maps_every_entry_without_changing_names() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-complete-{}", rand::random::<u64>()));
+            std::env::temp_dir().join(format!("kimiterminal-complete-{}", rand::random::<u64>()));
         let names = [
             "files/preferences/中文 空格.json",
             "shared/runtime/empty.dll",
@@ -110,7 +109,7 @@ mod tests {
     #[tokio::test]
     async fn local_directory_scan_includes_nested_and_hidden_files() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-transfer-scan-{}", rand::random::<u64>()));
+            std::env::temp_dir().join(format!("kimiterminal-transfer-scan-{}", rand::random::<u64>()));
         let nested = root.join("backend").join("src").join("nested");
         tokio::fs::create_dir_all(&nested).await.unwrap();
         tokio::fs::write(root.join(".env"), b"root").await.unwrap();
@@ -139,7 +138,7 @@ mod tests {
         use std::os::unix::fs::symlink;
 
         let root = std::env::temp_dir().join(format!(
-            "fileterm-transfer-symlink-{}",
+            "kimiterminal-transfer-symlink-{}",
             rand::random::<u64>()
         ));
         tokio::fs::create_dir_all(root.join("real")).await.unwrap();
@@ -158,7 +157,7 @@ mod tests {
         use std::os::unix::fs::symlink;
 
         let root = std::env::temp_dir().join(format!(
-            "fileterm-transfer-symlink-root-{}",
+            "kimiterminal-transfer-symlink-root-{}",
             rand::random::<u64>()
         ));
         let real = root.join("real");
@@ -175,7 +174,7 @@ mod tests {
 
     #[tokio::test]
     async fn local_directory_scan_preserves_empty_folders() {
-        let root = std::env::temp_dir().join(format!("fileterm-empty-{}", rand::random::<u64>()));
+        let root = std::env::temp_dir().join(format!("kimiterminal-empty-{}", rand::random::<u64>()));
         tokio::fs::create_dir_all(root.join("files")).await.unwrap();
         tokio::fs::create_dir_all(root.join("shared"))
             .await
@@ -191,7 +190,7 @@ mod tests {
 
     #[tokio::test]
     async fn local_directory_scan_reports_missing_root_path() {
-        let root = std::env::temp_dir().join(format!("fileterm-missing-{}", rand::random::<u64>()));
+        let root = std::env::temp_dir().join(format!("kimiterminal-missing-{}", rand::random::<u64>()));
         let error = collect_local_tree(&root).await.unwrap_err();
         assert!(error.to_string().contains(root.to_str().unwrap()));
     }
@@ -205,7 +204,7 @@ mod tests {
         );
         assert_eq!(
             partial_path("/var/tmp/file.txt"),
-            "/var/tmp/file.txt.fileterm-part"
+            "/var/tmp/file.txt.kimiterminal-part"
         );
     }
 
@@ -256,10 +255,10 @@ mod tests {
     fn new_root_upload_staging_uses_disk_backed_temp_path() {
         let path = root_staging_path("debian.iso");
 
-        assert!(path.starts_with("/var/tmp/fileterm-root-upload-"));
+        assert!(path.starts_with("/var/tmp/kimiterminal-root-upload-"));
         assert!(is_root_upload_staging_path(&path));
         assert!(is_root_upload_staging_path(
-            "/tmp/fileterm-root-upload-legacy.part"
+            "/tmp/kimiterminal-root-upload-legacy.part"
         ));
         assert!(!is_root_upload_staging_path("/home/user/debian.iso"));
     }
@@ -274,8 +273,8 @@ mod tests {
             "status": "paused",
             "fileAccessMode": "root",
             "targetType": "file",
-            "destinationPath": "/etc/fileterm/config.toml",
-            "partialPath": "/tmp/fileterm-root-upload-legacy.part",
+            "destinationPath": "/etc/kimiterminal/config.toml",
+            "partialPath": "/tmp/kimiterminal-root-upload-legacy.part",
             "resumable": true
         }))
         .unwrap();
@@ -284,11 +283,11 @@ mod tests {
 
         assert_eq!(
             task.staging_path.as_deref(),
-            Some("/tmp/fileterm-root-upload-legacy.part")
+            Some("/tmp/kimiterminal-root-upload-legacy.part")
         );
         assert_eq!(
             task.partial_path.as_deref(),
-            Some("/etc/fileterm/config.toml.fileterm-part")
+            Some("/etc/kimiterminal/config.toml.kimiterminal-part")
         );
     }
 
@@ -304,12 +303,12 @@ mod tests {
             "targetType": "folder",
             "manifest": {
                 "version": 1,
-                "directories": ["/etc/fileterm"],
+                "directories": ["/etc/kimiterminal"],
                 "files": [{
                     "relativePath": "app.toml",
                     "sourcePath": "/local/app.toml",
-                    "destinationPath": "/etc/fileterm/app.toml",
-                    "partialPath": "/tmp/fileterm-root-upload-entry.part",
+                    "destinationPath": "/etc/kimiterminal/app.toml",
+                    "partialPath": "/tmp/kimiterminal-root-upload-entry.part",
                     "sourceIdentity": { "size": 12 },
                     "status": "pending",
                     "transferredBytes": 4
@@ -324,9 +323,9 @@ mod tests {
 
         assert_eq!(
             entry.staging_path.as_deref(),
-            Some("/tmp/fileterm-root-upload-entry.part")
+            Some("/tmp/kimiterminal-root-upload-entry.part")
         );
-        assert_eq!(entry.partial_path, "/etc/fileterm/app.toml.fileterm-part");
+        assert_eq!(entry.partial_path, "/etc/kimiterminal/app.toml.kimiterminal-part");
     }
 
     #[test]
@@ -339,7 +338,7 @@ mod tests {
                     relative_path: "done.txt".to_string(),
                     source_path: "/remote/done.txt".to_string(),
                     destination_path: "/tmp/export/done.txt".to_string(),
-                    partial_path: "/tmp/export/done.txt.fileterm-part".to_string(),
+                    partial_path: "/tmp/export/done.txt.kimiterminal-part".to_string(),
                     staging_path: None,
                     source_identity: TransferFileIdentity {
                         size: 10,
@@ -352,7 +351,7 @@ mod tests {
                     relative_path: "partial.txt".to_string(),
                     source_path: "/remote/partial.txt".to_string(),
                     destination_path: "/tmp/export/partial.txt".to_string(),
-                    partial_path: "/tmp/export/partial.txt.fileterm-part".to_string(),
+                    partial_path: "/tmp/export/partial.txt.kimiterminal-part".to_string(),
                     staging_path: None,
                     source_identity: TransferFileIdentity {
                         size: 20,
@@ -401,7 +400,7 @@ mod tests {
                         relative_path: "a/1.js".to_string(),
                         source_path: "/local/node_modules/a/1.js".to_string(),
                         destination_path: "/remote/node_modules/a/1.js".to_string(),
-                        partial_path: "/remote/node_modules/a/1.js.fileterm-part".to_string(),
+                        partial_path: "/remote/node_modules/a/1.js.kimiterminal-part".to_string(),
                         staging_path: None,
                         source_identity: TransferFileIdentity {
                             size: 100,
@@ -414,7 +413,7 @@ mod tests {
                         relative_path: "b/2.js".to_string(),
                         source_path: "/local/node_modules/b/2.js".to_string(),
                         destination_path: "/remote/node_modules/b/2.js".to_string(),
-                        partial_path: "/remote/node_modules/b/2.js.fileterm-part".to_string(),
+                        partial_path: "/remote/node_modules/b/2.js.kimiterminal-part".to_string(),
                         staging_path: None,
                         source_identity: TransferFileIdentity {
                             size: 200,
@@ -816,7 +815,7 @@ mod large_directory_regressions {
             relative_path: format!("node_modules/package-{index}/index.js"),
             source_path: format!("/local/node_modules/package-{index}/index.js"),
             destination_path: format!("/remote/node_modules/package-{index}/index.js"),
-            partial_path: format!("/remote/node_modules/package-{index}/index.js.fileterm-part"),
+            partial_path: format!("/remote/node_modules/package-{index}/index.js.kimiterminal-part"),
             staging_path: None,
             source_identity: TransferFileIdentity {
                 size: 32,

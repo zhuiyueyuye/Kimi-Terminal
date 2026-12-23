@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 export const CLINK_AUTOSUGGEST_HELP_URL = 'https://chrisant996.github.io/clink/clink.html#gettingstarted_autosuggest'
 
 const CLINK_AUTOSUGGEST_PROMPT_PATTERN = new RegExp(

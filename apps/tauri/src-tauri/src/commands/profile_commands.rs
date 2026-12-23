@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Profile, folder, and command-template commands.
 // ==========================================
 // Phase 2 commands: profile / folder / command CRUD

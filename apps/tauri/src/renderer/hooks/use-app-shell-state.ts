@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   createCodexThemeConfig,
@@ -11,14 +10,14 @@ import {
   normalizeThemeConfig,
   type ActionApprovalRequest,
   type ConnectionImportPlan,
-  type FileTermDesktopApi,
+  type KimiTerminalDesktopApi,
   type OverviewSectionId,
   type ResourceMonitoringMetric,
   type SavedTheme,
   type SshConnectionDefaults,
   type ThemeConfig,
   type UiPreferences
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { deriveThemeVariant, normalizeSavedTheme, themeVariantForMode } from '../app/theme-config'
 import { registerImportedFonts } from '../app/imported-fonts'
 import { applyUiZoomPercent } from '../app/ui-zoom'
@@ -62,7 +61,7 @@ export type InitialUiPreferences = Pick<
 export type AppShellOptions = {
   searchParams: URLSearchParams
   initialUiPreferences?: InitialUiPreferences
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   isConnectionFormWindow: boolean
   isMainWorkspaceWindow: boolean
   isConnectionManagerWindow: boolean
@@ -71,8 +70,8 @@ export type AppShellOptions = {
 
 function isThemeMode(val: unknown): val is ThemeMode {
   return (
-    val === 'fileterm-dark' ||
-    val === 'fileterm-light' ||
+    val === 'kimiterminal-dark' ||
+    val === 'kimiterminal-light' ||
     val === 'codex-dark' ||
     val === 'codex-light' ||
     val === 'default-dark' ||
@@ -88,7 +87,7 @@ function readInitialTheme(searchParams: URLSearchParams, persistedPreferences?: 
   if (isThemeMode(persistedPreferences?.theme)) {
     return persistedPreferences.theme
   }
-  return 'fileterm-dark'
+  return 'kimiterminal-dark'
 }
 
 function readInitialLocale(searchParams: URLSearchParams, persistedPreferences?: InitialUiPreferences): AppLocale {
@@ -261,9 +260,9 @@ export function useAppShellState({
         return next
       }
       if (
-        current.codeThemeId === 'fileterm' ||
-        current.codeThemeId === 'fileterm-dark' ||
-        current.codeThemeId === 'fileterm-light'
+        current.codeThemeId === 'kimiterminal' ||
+        current.codeThemeId === 'kimiterminal-dark' ||
+        current.codeThemeId === 'kimiterminal-light'
       ) {
         const next = createDefaultThemeConfig(nextVariant)
         next.theme.fonts = current.theme.fonts

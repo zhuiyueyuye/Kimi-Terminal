@@ -11,11 +11,11 @@ PR #351，基线 `5485a4dd`，分支 `fix/logging-controls-terminal-font`。本�
 ## 开发版身份与日志
 
 - 时间：2026-10-21 23:26–23:38 SGT。进程采样覆盖 23:26:49–23:38:31，共 123 个时点；主进程存活时有 122 组完整样本。
-- 启动：从 `D:\CodeFiles\fileterm` 执行 `npm run dev`，cargo 工作目录为 `apps/tauri/src-tauri`；启动日志确认加载 `tauri.dev.conf.json`。使用当前源码构建的 `D:\CodeFiles\fileterm\apps\tauri\src-tauri\target\debug\fileterm.exe`，PID 20464，创建时间 `2026-10-21T15:26:05.0458770Z`。
-- Vite：当前 checkout 的 `node_modules/vite/bin/vite.js`，PID 24776，监听 `::1:5188`；实际页面 `http://localhost:5188/`，`window.fileterm.platform=win32`。界面和原生日志版本均为 `2.3.1-beta.11`。WebView2 CDP 仅监听 `127.0.0.1:9223`。
+- 启动：从 `D:\CodeFiles\kimiterminal` 执行 `npm run dev`，cargo 工作目录为 `apps/tauri/src-tauri`；启动日志确认加载 `tauri.dev.conf.json`。使用当前源码构建的 `D:\CodeFiles\kimiterminal\apps\tauri\src-tauri\target\debug\kimiterminal.exe`，PID 20464，创建时间 `2026-10-21T15:26:05.0458770Z`。
+- Vite：当前 checkout 的 `node_modules/vite/bin/vite.js`，PID 24776，监听 `::1:5188`；实际页面 `http://localhost:5188/`，`window.kimiterminal.platform=win32`。界面和原生日志版本均为 `2.3.1-beta.11`。WebView2 CDP 仅监听 `127.0.0.1:9223`。
 - Windows 11，WebView2 `155.0.4283.62`；RTX 3070 Laptop，驱动 `32.0.16.1742`（2026-09-30），实际 ANGLE NVIDIA D3D11，硬件加速开启；DPR 1.25。另有 GameViewer virtual display driver `15.6.5.199`，不把它当作实际 GL renderer。
 - 开启 workspace、performance、terminal 详情，其他详情关闭；会话正文日志未开启。原生 sampler 独立于 renderer 心跳，记录同一 PID 和创建时间的 private bytes、working set；不以进程组 RSS 替代。
-- 使用 Computer Use 返回的精确 exe 窗口核对到 Vite 页面；窗口被游戏遮挡时截图捕获到了游戏，故不将该截图作为终端证据。随后使用已绑定的 WebView2 CDP 截图和缓冲读取，没有启动其他 FileTerm 安装版或抢占游戏前台。
+- 使用 Computer Use 返回的精确 exe 窗口核对到 Vite 页面；窗口被游戏遮挡时截图捕获到了游戏，故不将该截图作为终端证据。随后使用已绑定的 WebView2 CDP 截图和缓冲读取，没有启动其他 KimiTerminal 安装版或抢占游戏前台。
 
 本地归档：`D:\CodeFiles\renderer-validation-archive\windows-2026-10-21-pr351\`，原始日志与截图不上传仓库。包含复现前 `baseline-app.log*`、`before-fix-app.log*`、`after-fix-app.log*`、定期复制的 `captured-app.log*`，每组均保留 `app.log` 与 `app.log.1`。`process-identity.json`、`app-process.json`、`os.json`、`video-drivers.json` 保留环境；`native-processes.jsonl`、`gpu-process-memory.jsonl`、renderer JSON 及 `summary.json` 保留时间关联。`summarize.cjs` 保留汇总方法。
 
@@ -46,7 +46,7 @@ PR #351，基线 `5485a4dd`，分支 `fix/logging-controls-terminal-font`。本�
 
 | 进程角色 / PID | 创建时间（UTC，均为 15:26:05） | private MiB：首 / 峰 / 末 | working set MiB：首 / 峰 / 末 |
 | -------------- | ------------------------------ | ------------------------- | ----------------------------- |
-| FileTerm 20464 | .0458770                       | 10.70 / 15.04 / 12.61     | 62.93 / 68.63 / 66.11         |
+| KimiTerminal 20464 | .0458770                       | 10.70 / 15.04 / 12.61     | 62.93 / 68.63 / 66.11         |
 | browser 36692  | .3304950                       | 39.64 / 44.38 / 41.30     | 见原始逐进程样本              |
 | GPU 1344       | .6474660                       | 131.09 / 347.39 / 142.09  | 85.81 / 132.17 / 109.71       |
 | renderer 27488 | .7981380                       | 170.38 / 502.37 / 200.14  | 203.13 / 534.73 / 247.32      |
@@ -62,7 +62,7 @@ PR #351，基线 `5485a4dd`，分支 `fix/logging-controls-terminal-font`。本�
 ## 回归与门禁
 
 - 定向 8 项、全 renderer 189 项通过。新增合并/字体替换/非活动槽复用、稳定帧无分配、分配失败重试、原有 dispose 所有权回归。
-- `FILETERM_RUNTIME_GPU_PROBE=1` 的生产生命周期夹具新增逐槽断言：字节数和 mip 层数必须精确匹配当前页，非活动槽只有 1×1。Windows NVIDIA D3D11 3,000 批 RGB 后再持续 60 秒通过，图集稳定 33 MiB，GC 后 heap 9,477,488 字节，字号切换后纹理请求 1,398,160 字节，销毁归零。
+- `KIMITERMINAL_RUNTIME_GPU_PROBE=1` 的生产生命周期夹具新增逐槽断言：字节数和 mip 层数必须精确匹配当前页，非活动槽只有 1×1。Windows NVIDIA D3D11 3,000 批 RGB 后再持续 60 秒通过，图集稳定 33 MiB，GC 后 heap 9,477,488 字节，字号切换后纹理请求 1,398,160 字节，销毁归零。
 - 52 组生产字体网格、125% 生命周期（共享图集/块字/隐藏恢复/三类失败回退/释放）通过；真实 WebView2 的 1,500 行混排、字体/resize/context-loss 和三轮释放 smoke 通过。真实 IME、物理选区与输入延迟未验收。
 - 根 `npm run typecheck` 通过；本次 TS/JS 文件定向 ESLint/Prettier 通过，`git diff --check` 通过。
 - 根 lint 报 78,089 个现有 CRLF 格式错误，根 Prettier 报 486 个文件；`core.autocrlf=true`，未对全仓执行格式重写。

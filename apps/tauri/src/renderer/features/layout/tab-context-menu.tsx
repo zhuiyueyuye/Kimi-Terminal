@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { WorkspaceTab } from '@fileterm/core'
+import type { WorkspaceTab } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { ContextMenu } from '../common/context-menu'
 

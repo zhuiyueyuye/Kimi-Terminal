@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 /* Match connection-form text controls without stacking hover and focus rings. */
 .ssh-tunnel-field-grid {
   --input-focus-shadow: none;

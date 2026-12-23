@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来。
 import { createContext, use, useCallback, useMemo, useRef, useState, type PropsWithChildren } from 'react'
-import type { FileTermDesktopApi } from '@fileterm/core'
+import type { KimiTerminalDesktopApi } from '@kimiterminal/core'
 import type { SessionSendTarget } from './session-send-targets'
 
 type BroadcastInputContextValue = {
@@ -23,7 +22,7 @@ export function BroadcastInputProvider({
   desktopApi,
   targets,
   children
-}: PropsWithChildren<{ desktopApi?: FileTermDesktopApi; targets: SessionSendTarget[] }>) {
+}: PropsWithChildren<{ desktopApi?: KimiTerminalDesktopApi; targets: SessionSendTarget[] }>) {
   const [enabled, setEnabled] = useState(false)
   const [sessionOverrides, setSessionOverrides] = useState<Record<string, boolean>>({})
   const writeQueuesRef = useRef(new Map<string, Promise<void>>())

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Windows intranet builds keep runtime files next to the installed executable.
 use super::*;
 
@@ -21,7 +20,7 @@ impl InstallationPaths {
             .parent()
             .filter(|path| path.is_absolute())
             .ok_or_else(|| AppError::Storage("无法确定 Kimi Terminal 安装目录".to_string()))?;
-        let root = parent.join("FileTermData");
+        let root = parent.join("KimiTerminalData");
         let cache = root.join("cache");
         Ok(Self {
             config: root.join("config"),
@@ -102,8 +101,8 @@ mod tests {
     #[test]
     fn every_runtime_directory_follows_the_selected_install_directory() {
         let directory =
-            std::env::temp_dir().join(format!("fileterm-install-paths-{}", uuid::Uuid::new_v4()));
-        let executable = directory.join("自定义 安装目录").join("fileterm.exe");
+            std::env::temp_dir().join(format!("kimiterminal-install-paths-{}", uuid::Uuid::new_v4()));
+        let executable = directory.join("自定义 安装目录").join("kimiterminal.exe");
         let paths = InstallationPaths::for_executable(&executable).unwrap();
         paths.prepare().unwrap();
         for child in [
@@ -125,16 +124,16 @@ mod tests {
 
     #[test]
     fn invalid_install_directory_fails_without_falling_back() {
-        assert!(InstallationPaths::for_executable(Path::new("fileterm.exe")).is_err());
+        assert!(InstallationPaths::for_executable(Path::new("kimiterminal.exe")).is_err());
         let directory =
-            std::env::temp_dir().join(format!("fileterm-install-blocked-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-install-blocked-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&directory).unwrap();
         fs::write(
-            directory.join("FileTermData"),
+            directory.join("KimiTerminalData"),
             b"blocked by an existing file",
         )
         .unwrap();
-        let paths = InstallationPaths::for_executable(&directory.join("fileterm.exe")).unwrap();
+        let paths = InstallationPaths::for_executable(&directory.join("kimiterminal.exe")).unwrap();
         assert!(paths.prepare().is_err());
         assert_eq!(fs::read_dir(&directory).unwrap().count(), 1);
         fs::remove_dir_all(directory).unwrap();
@@ -143,11 +142,11 @@ mod tests {
     #[test]
     fn configuration_migration_preserves_secrets_and_never_overwrites_new_data() {
         let directory = std::env::temp_dir().join(format!(
-            "fileterm-install-migration-{}",
+            "kimiterminal-install-migration-{}",
             uuid::Uuid::new_v4()
         ));
         let paths =
-            InstallationPaths::for_executable(&directory.join("installed/fileterm.exe")).unwrap();
+            InstallationPaths::for_executable(&directory.join("installed/kimiterminal.exe")).unwrap();
         paths.prepare().unwrap();
         fs::write(paths.logs.join("startup.log"), b"startup").unwrap();
         let source = directory.join("old-appdata");

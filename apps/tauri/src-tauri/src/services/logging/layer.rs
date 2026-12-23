@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::path::PathBuf;
 use tracing::field::{Field, Visit};
 use tracing::{Event, Subscriber};
@@ -8,11 +7,11 @@ use tracing_subscriber::registry::LookupSpan;
 
 use super::{format::build_line, writer, LogCategory, LogLevel};
 
-pub(super) struct FileTermLogLayer {
+pub(super) struct KimiTerminalLogLayer {
     directory: PathBuf,
 }
 
-impl FileTermLogLayer {
+impl KimiTerminalLogLayer {
     pub(super) fn new(directory: PathBuf) -> Self {
         Self { directory }
     }
@@ -117,7 +116,7 @@ fn level_from_tracing(level: &tracing::Level) -> Option<LogLevel> {
     }
 }
 
-impl<S> Layer<S> for FileTermLogLayer
+impl<S> Layer<S> for KimiTerminalLogLayer
 where
     S: Subscriber + for<'lookup> LookupSpan<'lookup>,
 {
@@ -162,12 +161,12 @@ mod tests {
     #[test]
     fn bridged_russh_warning_uses_connection_category() {
         let directory = std::env::temp_dir().join(format!(
-            "fileterm-log-bridge-{}-{:?}",
+            "kimiterminal-log-bridge-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
         let subscriber =
-            tracing_subscriber::registry().with(FileTermLogLayer::new(directory.clone()));
+            tracing_subscriber::registry().with(KimiTerminalLogLayer::new(directory.clone()));
         tracing::subscriber::with_default(subscriber, || {
             tracing_log::LogTracer::new().log(
                 &Record::builder()

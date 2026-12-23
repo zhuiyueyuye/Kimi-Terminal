@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
@@ -124,7 +123,7 @@ mod tests {
         })
         .is_err());
         assert!(validate_launch(&LocalTerminalLaunch {
-            shell: "/definitely/missing/fileterm-shell".to_string(),
+            shell: "/definitely/missing/kimiterminal-shell".to_string(),
             title: None,
             cwd: "/tmp".to_string(),
             args: Vec::new(),
@@ -159,7 +158,7 @@ mod tests {
             "/bin/sh".to_string()
         };
         let mut environment = BTreeMap::new();
-        environment.insert("FILETERM_TEST".to_string(), "present".to_string());
+        environment.insert("KIMITERMINAL_TEST".to_string(), "present".to_string());
         let launch = resolve_launch(Some(LocalTerminalLaunchOptions {
             shell: Some(shell.clone()),
             title: Some("Agent terminal".to_string()),
@@ -507,7 +506,7 @@ mod tests {
         let mut command = CommandBuilder::new("/bin/sh");
         let mut environment = BTreeMap::new();
         environment.insert("TERM".to_string(), "dumb".to_string());
-        environment.insert("FILETERM_TEST".to_string(), "present".to_string());
+        environment.insert("KIMITERMINAL_TEST".to_string(), "present".to_string());
         let arguments = vec!["-c".to_string(), "printf test".to_string()];
 
         for (name, value) in &environment {
@@ -529,7 +528,7 @@ mod tests {
         );
         assert_eq!(
             command
-                .get_env("FILETERM_TEST")
+                .get_env("KIMITERMINAL_TEST")
                 .and_then(|value| value.to_str()),
             Some("present")
         );
@@ -979,7 +978,7 @@ mod tests {
         use std::time::{SystemTime, UNIX_EPOCH};
 
         let pid_file = std::env::temp_dir().join(format!(
-            "fileterm-grandchild-{}-{}.pid",
+            "kimiterminal-grandchild-{}-{}.pid",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)

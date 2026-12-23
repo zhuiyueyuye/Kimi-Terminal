@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { trackRendererWork } from '../lib/renderer-work-log'
 import { useWorkspaceState } from './use-workspace-state'
 import { DIAGNOSTIC_SCOPES, writeDiagnosticLog } from '../lib/diagnostic-log'
@@ -28,7 +27,7 @@ import {
   type SessionMetricsUpdate,
   type TransferTask,
   type WorkspaceSnapshot
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { emptyState, localPreviewFiles, previewLocalPath, previewState } from '../app/app-data'
 import { withParentRow } from '../app/app-utils'
 import { t } from '../i18n'
@@ -43,8 +42,8 @@ const mergeMonitoringSnapshot = trackRendererWork('workspace-snapshot', mergeMon
 
 function isThemeMode(val: unknown): val is ThemeMode {
   return (
-    val === 'fileterm-dark' ||
-    val === 'fileterm-light' ||
+    val === 'kimiterminal-dark' ||
+    val === 'kimiterminal-light' ||
     val === 'codex-dark' ||
     val === 'codex-light' ||
     val === 'default-dark' ||

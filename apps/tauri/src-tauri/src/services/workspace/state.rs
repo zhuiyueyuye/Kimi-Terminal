@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 impl Default for WorkspaceState {
     fn default() -> Self {
         Self {

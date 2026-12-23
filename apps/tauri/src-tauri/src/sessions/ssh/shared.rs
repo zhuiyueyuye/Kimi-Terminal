@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // SSH worker based on russh (pure-Rust async SSH implementation).
 //
 // Migration from ssh2 (libssh2 C bindings) to russh 0.62 was performed to:
@@ -427,9 +426,9 @@ async fn inspect_sftp_capabilities(sftp: &SftpSession, path: &str) -> RemoteFile
     let base = path.trim_end_matches('/');
     let base = if base.is_empty() { "/" } else { base };
     let symlink_probe = if base == "/" {
-        format!("/.fileterm-symlink-capability-{probe_id}")
+        format!("/.kimiterminal-symlink-capability-{probe_id}")
     } else {
-        format!("{base}/.fileterm-symlink-capability-{probe_id}")
+        format!("{base}/.kimiterminal-symlink-capability-{probe_id}")
     };
     // READLINK on a deliberately absent path is non-mutating. A normal
     // no-such-file response proves that the request is understood, while
@@ -440,14 +439,14 @@ async fn inspect_sftp_capabilities(sftp: &SftpSession, path: &str) -> RemoteFile
     };
 
     let hardlink_source = if base == "/" {
-        format!("/.fileterm-hardlink-source-{probe_id}")
+        format!("/.kimiterminal-hardlink-source-{probe_id}")
     } else {
-        format!("{base}/.fileterm-hardlink-source-{probe_id}")
+        format!("{base}/.kimiterminal-hardlink-source-{probe_id}")
     };
     let hardlink_destination = if base == "/" {
-        format!("/.fileterm-hardlink-destination-{probe_id}")
+        format!("/.kimiterminal-hardlink-destination-{probe_id}")
     } else {
-        format!("{base}/.fileterm-hardlink-destination-{probe_id}")
+        format!("{base}/.kimiterminal-hardlink-destination-{probe_id}")
     };
     // russh-sftp returns Ok(false) when hardlink@openssh.com was not
     // advertised. If the extension is present, an absent source normally
@@ -486,7 +485,7 @@ async fn inspect_ssh_exec_capabilities(
     handle: &Handle<ClientHandler>,
     operation_timeout: Duration,
 ) -> (bool, Vec<String>) {
-    let probe = "if command -v cp >/dev/null 2>&1; then printf '__FILETERM_CP__\\n'; fi; if command -v sha256sum >/dev/null 2>&1; then printf '__FILETERM_SHA256SUM__\\n'; fi; if command -v shasum >/dev/null 2>&1; then printf '__FILETERM_SHASUM__\\n'; fi";
+    let probe = "if command -v cp >/dev/null 2>&1; then printf '__KIMITERMINAL_CP__\\n'; fi; if command -v sha256sum >/dev/null 2>&1; then printf '__KIMITERMINAL_SHA256SUM__\\n'; fi; if command -v shasum >/dev/null 2>&1; then printf '__KIMITERMINAL_SHASUM__\\n'; fi";
     let Ok(Ok((output, _))) = timeout(
         operation_timeout,
         crate::sessions::system_metrics::exec_command_with_status(handle, probe),
@@ -496,10 +495,10 @@ async fn inspect_ssh_exec_capabilities(
         return (false, Vec::new());
     };
     let mut checksum_algorithms = Vec::new();
-    if output.contains("__FILETERM_SHA256SUM__") || output.contains("__FILETERM_SHASUM__") {
+    if output.contains("__KIMITERMINAL_SHA256SUM__") || output.contains("__KIMITERMINAL_SHASUM__") {
         checksum_algorithms.push("SHA-256 (SSH exec)".to_string());
     }
-    (output.contains("__FILETERM_CP__"), checksum_algorithms)
+    (output.contains("__KIMITERMINAL_CP__"), checksum_algorithms)
 }
 
 #[allow(clippy::too_many_arguments)] // Root-mode verification needs the same explicit credential context as the transfer.
@@ -514,7 +513,7 @@ async fn verify_sftp_transfer_sha256(
     operation_timeout: Duration,
 ) -> Result<bool, String> {
     let command = format!(
-        "if command -v sha256sum >/dev/null 2>&1; then sha256sum -- {}; elif command -v shasum >/dev/null 2>&1; then shasum -a 256 -- {}; else printf '__FILETERM_SHA256_UNAVAILABLE__\\n'; fi",
+        "if command -v sha256sum >/dev/null 2>&1; then sha256sum -- {}; elif command -v shasum >/dev/null 2>&1; then shasum -a 256 -- {}; else printf '__KIMITERMINAL_SHA256_UNAVAILABLE__\\n'; fi",
         shell_quote(remote_path),
         shell_quote(remote_path),
     );
@@ -540,7 +539,7 @@ async fn verify_sftp_transfer_sha256(
             Err(_) => return Err("远端 SHA-256 校验超时".to_string()),
         }
     };
-    if output.contains("__FILETERM_SHA256_UNAVAILABLE__") {
+    if output.contains("__KIMITERMINAL_SHA256_UNAVAILABLE__") {
         return Ok(false);
     }
     let Some(remote_hash) = crate::sessions::file_integrity::parse_sha256_output(&output) else {

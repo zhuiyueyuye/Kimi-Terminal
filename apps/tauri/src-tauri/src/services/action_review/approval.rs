@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 impl ActionApprovalDecision {
     pub fn rejection_message(self, source: ActionApprovalSource) -> &'static str {
         match (source, self) {

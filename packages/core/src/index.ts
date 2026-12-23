@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来。
 export type SessionType = 'ssh' | 'ftp' | 'telnet' | 'serial'
 
 /** Runtime workspace sessions may also be a local shell; connection profiles never are. */
@@ -412,7 +411,7 @@ export interface McpAgentClientStatus {
 
 /** Backend-generated configuration help for local stdio MCP clients. */
 export interface McpAgentSetup {
-  filetermCommand: string
+  kimiterminalCommand: string
   clients: McpAgentClientStatus[]
 }
 
@@ -1187,7 +1186,7 @@ export interface ConnectionImportOptions {
   conflictStrategy?: ConnectionImportConflictStrategy
 }
 
-export type ConnectionExportFormat = 'fileterm' | 'compatible'
+export type ConnectionExportFormat = 'kimiterminal' | 'compatible'
 
 export interface WebDavSyncConfig {
   enabled: boolean
@@ -1652,7 +1651,7 @@ export const DEFAULT_OVERVIEW_SECTION_ORDER = [
 
 export type ThemeVariant = 'dark' | 'light'
 
-export type ThemeBaseId = 'fileterm' | 'codex'
+export type ThemeBaseId = 'kimiterminal' | 'codex'
 
 export type TerminalAnsiColorName =
   | 'black'
@@ -1880,8 +1879,8 @@ export function createDefaultThemeConfig(variant: ThemeVariant = 'dark'): ThemeC
   const isLight = variant === 'light'
   return {
     schemaVersion: 'codex-theme-v1',
-    codeThemeId: 'fileterm',
-    baseThemeId: 'fileterm',
+    codeThemeId: 'kimiterminal',
+    baseThemeId: 'kimiterminal',
     variant,
     theme: {
       accent: isLight ? '#3b82f6' : '#1687e8',
@@ -1919,7 +1918,7 @@ export function createDefaultThemeConfig(variant: ThemeVariant = 'dark'): ThemeC
   }
 }
 
-export const createFileTermThemeConfig = createDefaultThemeConfig
+export const createKimiTerminalThemeConfig = createDefaultThemeConfig
 
 function asThemeRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
@@ -1973,14 +1972,14 @@ export function normalizeThemeConfig(value: unknown, fallbackVariant: ThemeVaria
   const root = asThemeRecord(value)
   const rawCodeThemeId = typeof root.codeThemeId === 'string' ? root.codeThemeId.trim() : ''
   const isCodexCodeTheme = rawCodeThemeId === 'codex' || rawCodeThemeId.startsWith('codex-')
-  const isFileTermTheme =
-    rawCodeThemeId === 'fileterm' || rawCodeThemeId === 'fileterm-dark' || rawCodeThemeId === 'fileterm-light'
-  const rawBaseThemeId = root.baseThemeId === 'codex' || root.baseThemeId === 'fileterm' ? root.baseThemeId : null
+  const isKimiTerminalTheme =
+    rawCodeThemeId === 'kimiterminal' || rawCodeThemeId === 'kimiterminal-dark' || rawCodeThemeId === 'kimiterminal-light'
+  const rawBaseThemeId = root.baseThemeId === 'codex' || root.baseThemeId === 'kimiterminal' ? root.baseThemeId : null
   const baseThemeId: ThemeBaseId = isCodexCodeTheme
     ? 'codex'
-    : isFileTermTheme
-      ? 'fileterm'
-      : (rawBaseThemeId ?? 'fileterm')
+    : isKimiTerminalTheme
+      ? 'kimiterminal'
+      : (rawBaseThemeId ?? 'kimiterminal')
   const isCodexTheme = baseThemeId === 'codex'
   const variant = root.variant === 'light' || root.variant === 'dark' ? root.variant : fallbackVariant
   const fallback = isCodexTheme ? createCodexThemeConfig(fallbackVariant) : createDefaultThemeConfig(fallbackVariant)
@@ -2020,7 +2019,7 @@ export function normalizeThemeConfig(value: unknown, fallbackVariant: ThemeVaria
     rawSemanticColors.networkTx,
     variantFallback.theme.semanticColors.networkTx
   )
-  const ftpFallback = isFileTermTheme ? variantFallback.theme.semanticColors.ftp : normalizedSkill
+  const ftpFallback = isKimiTerminalTheme ? variantFallback.theme.semanticColors.ftp : normalizedSkill
   const normalizedFtp = normalizeThemeColor(rawSemanticColors.ftp, ftpFallback)
   const normalizedSurface = normalizeThemeSurface(rawTheme.surface, variantFallback.theme.surface)
   const normalizedSurfaceSecondary = normalizeThemeSurface(
@@ -2033,7 +2032,7 @@ export function normalizeThemeConfig(value: unknown, fallbackVariant: ThemeVaria
   )
   const rawOverrides = Object.keys(asThemeRecord(rawTheme.overrides)).length
     ? rawTheme.overrides
-    : isFileTermTheme
+    : isKimiTerminalTheme
       ? undefined
       : rawTheme.ui
   const overrides = collectThemeColorOverrides(rawOverrides)
@@ -2047,8 +2046,8 @@ export function normalizeThemeConfig(value: unknown, fallbackVariant: ThemeVaria
 
   return {
     schemaVersion: 'codex-theme-v1',
-    codeThemeId: isFileTermTheme
-      ? 'fileterm'
+    codeThemeId: isKimiTerminalTheme
+      ? 'kimiterminal'
       : rawCodeThemeId === 'codex-dark' || rawCodeThemeId === 'codex-light'
         ? 'codex'
         : (normalizeThemeString(root.codeThemeId, variantFallback.codeThemeId) ?? variantFallback.codeThemeId),
@@ -2141,7 +2140,7 @@ export function normalizeThemeConfig(value: unknown, fallbackVariant: ThemeVaria
 }
 
 export type ThemeMode =
-  'fileterm-dark' | 'fileterm-light' | 'codex-dark' | 'codex-light' | 'default-dark' | 'default-light'
+  'kimiterminal-dark' | 'kimiterminal-light' | 'codex-dark' | 'codex-light' | 'default-dark' | 'default-light'
 
 export const DEFAULT_UI_ZOOM_PERCENT = 100
 export const MIN_UI_ZOOM_PERCENT = 80
@@ -2189,7 +2188,7 @@ export interface UiPreferences {
   diagnosticLogCategories: DiagnosticLogCategories
   diagnosticLogDefaultsVersion: number
   themeConfig: ThemeConfig
-  filetermThemeResetAppVersion: string | null
+  kimiterminalThemeResetAppVersion: string | null
   customThemes: SavedTheme[]
   autoCheckUpdates: boolean
   showMacosMenuBarIcon: boolean
@@ -2492,7 +2491,7 @@ export interface AiToolCallResult {
 
 export interface AiToolCallProposal {
   id: string
-  toolName: 'fileterm_execute_remote_command'
+  toolName: 'kimiterminal_execute_remote_command'
   command: string
   risk: AiCommandRisk
   target: AiContextTarget
@@ -2676,7 +2675,7 @@ export interface GistSyncResult {
   config: GistSyncConfig
 }
 
-export interface FileTermDesktopApi {
+export interface KimiTerminalDesktopApi {
   getGistSyncConfig(): Promise<GistSyncConfig>
   saveGistSyncConfig(input: GistSyncInput): Promise<GistSyncConfig>
   testGistSync(): Promise<GistSyncResult>

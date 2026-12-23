@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { Button } from '../button/button'
 import './sidebar-toggle.css'
 

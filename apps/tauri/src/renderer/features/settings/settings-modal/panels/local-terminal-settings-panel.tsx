@@ -1,11 +1,10 @@
-// 本项目由 fileterm 二开而来
 import type { Dispatch, SetStateAction } from 'react'
 import type {
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   LocalTerminalPlatform,
   LocalTerminalShellOption,
   LocalTerminalShellPreferences
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { AppIcon } from '../../../common/app-icon'
 import { DropdownSelect } from '../../../common/dropdown-select'
 import { StableButtonContent } from '../../../common/stable-button-content'
@@ -21,7 +20,7 @@ type LocalTerminalShellConfig = {
 
 type LocalTerminalSettingsPanelContext = {
   t: LocaleMessages
-  desktopApi: FileTermDesktopApi | undefined
+  desktopApi: KimiTerminalDesktopApi | undefined
   currentLocalTerminalPlatform: LocalTerminalPlatform | null
   isLoadingLocalTerminalShellOptions: boolean
   localTerminalShellOptions: LocalTerminalShellOption[]

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useState, type ReactNode } from 'react'
 import { t } from '../../i18n'
 import './standalone-window-frame.css'
@@ -26,7 +25,7 @@ export function StandaloneWindowFrame({
 }
 
 export function StandaloneWindowTitlebar({ isWindows, title }: { isWindows: boolean; title: string }) {
-  const desktopApi = window.fileterm
+  const desktopApi = window.kimiterminal
   const [isMaximized, setIsMaximized] = useState(false)
 
   useEffect(() => {

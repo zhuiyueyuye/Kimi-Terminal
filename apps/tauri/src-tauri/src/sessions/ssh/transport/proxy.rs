@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Creates the raw transport used by russh. Profiles with a SOCKS5 or HTTP
 /// CONNECT proxy must reach the target through that proxy before SSH begins
 /// its handshake; passing the profile directly to `russh::connect` bypasses

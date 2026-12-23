@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import './file-manager-panes.css'
 import { PathBookmarksButton } from './path-bookmarks-button'
 import { RemoteDirectoryTree } from './remote-directory-tree'
@@ -12,7 +11,7 @@ import type {
   RefObject,
   SetStateAction
 } from 'react'
-import type { FilePaneMode, LocalFileItem, RemoteFileItem, SessionSnapshot } from '@fileterm/core'
+import type { FilePaneMode, LocalFileItem, RemoteFileItem, SessionSnapshot } from '@kimiterminal/core'
 import { nextSelection, WINDOWS_DRIVES_PATH } from '../../app/app-utils'
 import { APP_EVENT, dispatchAppEvent } from '../../lib/app-events'
 import { t } from '../../i18n'

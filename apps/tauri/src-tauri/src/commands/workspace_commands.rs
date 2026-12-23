@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // UI state, command history, snapshot, and connection-library commands.
 #[tauri::command]
 pub fn app_get_ui_state_item(app: AppHandle, key: String) -> Result<Option<String>, AppError> {

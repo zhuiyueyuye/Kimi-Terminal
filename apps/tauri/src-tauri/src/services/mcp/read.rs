@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Read-only connection, session, file, transfer, and tunnel queries.
 async fn list_connections(app: &AppHandle, params: &Value) -> Result<Value, String> {
     let (limit, offset) = pagination(params)?;

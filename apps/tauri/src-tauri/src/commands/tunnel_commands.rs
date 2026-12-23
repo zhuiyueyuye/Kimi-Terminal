@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // SSH tunnel commands.
 #[tauri::command]
 pub async fn app_list_ssh_tunnels(

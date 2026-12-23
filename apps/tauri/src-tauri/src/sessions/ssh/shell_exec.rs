@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn root_stat_shell_command(path: &str) -> String {
     format!(
         "if [ -e {} ] && [ ! -d {} ]; then stat -c '%s|%Y' -- {}; fi",
@@ -32,7 +31,7 @@ async fn stat_root_remote_file(
     sudo_user: &Option<String>,
     sudo_password: &Option<String>,
 ) -> Result<Option<TransferFileStat>, String> {
-    // A missing .fileterm-part means a fresh upload, not a failed stat.
+    // A missing .kimiterminal-part means a fresh upload, not a failed stat.
     // Keep the shell command successful in that case so exec status handling
     // can distinguish it from an actual root/su failure.
     let command = root_stat_shell_command(path);
@@ -506,8 +505,8 @@ pub(crate) fn effective_remote_file_type(
 /// Read a file via the active root strategy + base64 (binary-safe over exec).
 /// Decodes the result using the given encoding (mirrors Electron's
 /// `readRemoteFileViaShell` + `decodeBuffer`).
-const ROOT_READ_BASE64_START: &str = "__FILETERM_READ_BASE64_START__";
-const ROOT_READ_BASE64_END: &str = "__FILETERM_READ_BASE64_END__";
+const ROOT_READ_BASE64_START: &str = "__KIMITERMINAL_READ_BASE64_START__";
+const ROOT_READ_BASE64_END: &str = "__KIMITERMINAL_READ_BASE64_END__";
 
 fn root_read_shell_command(path: &str) -> String {
     // sudo/PTY implementations may put diagnostics on the same collected

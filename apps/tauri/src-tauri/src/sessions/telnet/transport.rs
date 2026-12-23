@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn parse_login_script(script: &str) -> Vec<String> {
     script
         .lines()

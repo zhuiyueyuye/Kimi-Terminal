@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(windows)]
 use std::io::{Read, Write};
 
@@ -25,7 +24,7 @@ fn conpty_preserves_output_and_exit_status() {
     eprintln!("conpty stage: build command");
     let portable_pty::PtyPair { master, slave } = pair;
     let mut command = CommandBuilder::new("cmd.exe");
-    command.args(["/C", "echo FileTerm local && exit /B 7"]);
+    command.args(["/C", "echo KimiTerminal local && exit /B 7"]);
     let mut child = slave
         .spawn_command(command)
         .expect("cmd.exe should start in ConPTY");
@@ -122,7 +121,7 @@ fn conpty_preserves_output_and_exit_status() {
         .join()
         .expect("ConPTY reader thread should finish after master close");
 
-    assert!(String::from_utf8_lossy(&output).contains("FileTerm local"));
+    assert!(String::from_utf8_lossy(&output).contains("KimiTerminal local"));
     assert_eq!(status.exit_code(), 7);
 }
 

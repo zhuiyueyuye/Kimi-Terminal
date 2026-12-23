@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { DIAGNOSTIC_SCOPES, writeDiagnosticLog } from '../../lib/diagnostic-log'
 import { useEffect, useRef } from 'react'
-import type { SessionSnapshot, TabStatus } from '@fileterm/core'
+import type { SessionSnapshot, TabStatus } from '@kimiterminal/core'
 
 function writeMonitoringDiagnostic(message: string) {
   writeDiagnosticLog('INFO', DIAGNOSTIC_SCOPES.monitoring, message)

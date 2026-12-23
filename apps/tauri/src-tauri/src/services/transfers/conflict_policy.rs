@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn prepare_conflict_task(
     task: &mut TransferTask,
     policy: Option<TransferConflictPolicy>,
@@ -12,10 +11,10 @@ fn prepare_conflict_task(
     task.conflict_policy = Some(policy);
     if let Some(manifest) = &mut task.manifest {
         for entry in &mut manifest.files {
-            entry.partial_path = format!("{}.{}.fileterm-part", entry.destination_path, task.id);
+            entry.partial_path = format!("{}.{}.kimiterminal-part", entry.destination_path, task.id);
         }
     } else if let Some(destination) = &task.destination_path {
-        task.partial_path = Some(format!("{destination}.{}.fileterm-part", task.id));
+        task.partial_path = Some(format!("{destination}.{}.kimiterminal-part", task.id));
     }
     Ok(())
 }
@@ -106,7 +105,7 @@ mod conflict_policy_tests {
     use super::*;
     #[tokio::test]
     async fn late_local_conflicts_are_not_overwritten_and_legacy_replace_still_works() {
-        let root = std::env::temp_dir().join(format!("fileterm-conflict-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("kimiterminal-conflict-{}", uuid::Uuid::new_v4()));
         tokio::fs::create_dir_all(&root).await.unwrap();
         let partial = root.join("part");
         let destination = root.join("target");
@@ -159,7 +158,7 @@ mod conflict_policy_tests {
     #[test]
     fn explicit_policy_persists_and_owns_unique_directory_checkpoints_without_changing_legacy_tasks(
     ) {
-        let value = serde_json::json!({"id":"one", "direction":"upload", "name":"x", "progress":0, "status":"queued", "fileAccessMode":"user", "destinationPath":"/x", "partialPath":"/x.fileterm-part", "manifest":{"version":1,"directories":[],"files":[{"relativePath":"a","sourcePath":"/source/a","destinationPath":"/x/a","partialPath":"/x/a.fileterm-part","sourceIdentity":{"size":1},"status":"pending","transferredBytes":0}]}});
+        let value = serde_json::json!({"id":"one", "direction":"upload", "name":"x", "progress":0, "status":"queued", "fileAccessMode":"user", "destinationPath":"/x", "partialPath":"/x.kimiterminal-part", "manifest":{"version":1,"directories":[],"files":[{"relativePath":"a","sourcePath":"/source/a","destinationPath":"/x/a","partialPath":"/x/a.kimiterminal-part","sourceIdentity":{"size":1},"status":"pending","transferredBytes":0}]}});
         let mut task: TransferTask = serde_json::from_value(value).unwrap();
         let legacy = serde_json::to_value(&task).unwrap();
         prepare_conflict_task(&mut task, None).unwrap();
@@ -167,7 +166,7 @@ mod conflict_policy_tests {
         prepare_conflict_task(&mut task, Some(TransferConflictPolicy::Skip)).unwrap();
         assert_eq!(
             task.manifest.as_ref().unwrap().files[0].partial_path,
-            "/x/a.one.fileterm-part"
+            "/x/a.one.kimiterminal-part"
         );
         let restored: TransferTask =
             serde_json::from_slice(&serde_json::to_vec(&task).unwrap()).unwrap();

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // SSH worker based on russh (pure-Rust async SSH implementation).
 //
 // This module is intentionally assembled from focused source fragments. They

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { registerTerminalDiagnostics } from '../xterm-adapters/terminal-diagnostics'
 import { getTerminalCompatibilityOptions } from '../xterm-adapters/terminal-options'
 import { Terminal, type IDisposable } from '@xterm/xterm'
@@ -7,7 +6,7 @@ import { FitAddon } from '@xterm/addon-fit'
 import { SearchAddon } from '@xterm/addon-search'
 import { Unicode11Addon } from '@xterm/addon-unicode11'
 import { WebLinksAddon } from '@xterm/addon-web-links'
-import type { TerminalZoomOperation } from '@fileterm/core'
+import type { TerminalZoomOperation } from '@kimiterminal/core'
 import { isClinkAutosuggestHelpUrl } from '../app/terminal-transcript'
 import { registerTerminalEmojiWidths } from '../xterm-adapters/terminal-emoji-widths'
 import { t } from '../i18n'
@@ -97,7 +96,7 @@ export function createTerminalLifecycleRuntime(options: TerminalLifecycleOptions
     linkHandler: {
       activate: (_event, uri) => {
         if (!isClinkAutosuggestHelpUrl(uri)) {
-          void window.fileterm?.openExternalUrl(uri)
+          void window.kimiterminal?.openExternalUrl(uri)
         }
       }
     },
@@ -109,7 +108,7 @@ export function createTerminalLifecycleRuntime(options: TerminalLifecycleOptions
   const unicode11Addon = new Unicode11Addon()
   const webLinksAddon = new WebLinksAddon((_event, uri) => {
     if (!isClinkAutosuggestHelpUrl(uri)) {
-      void window.fileterm?.openExternalUrl(uri)
+      void window.kimiterminal?.openExternalUrl(uri)
     }
   })
   terminal.loadAddon(fitAddon)
@@ -174,10 +173,10 @@ export function createTerminalLifecycleRuntime(options: TerminalLifecycleOptions
     fitRendererGrid()
     logTerminalRenderer('dom', reason, options.tabIdRef.current)
   }
-  const rendererOverride = import.meta.env.DEV ? import.meta.env.VITE_FILETERM_TERMINAL_RENDERER : undefined
+  const rendererOverride = import.meta.env.DEV ? import.meta.env.VITE_KIMITERMINAL_TERMINAL_RENDERER : undefined
   const requestedRenderer =
     rendererOverride === 'dom' || rendererOverride === 'webgl' ? rendererOverride : getTerminalRendererPreference()
-  const shouldUseWebgl = supportsTerminalRenderer(window.fileterm?.platform) && requestedRenderer === 'webgl'
+  const shouldUseWebgl = supportsTerminalRenderer(window.kimiterminal?.platform) && requestedRenderer === 'webgl'
   if (shouldUseWebgl) {
     enableDomRendererAdapters()
     logTerminalRenderer('dom', 'webgl-loading', options.tabIdRef.current)
@@ -334,7 +333,7 @@ export function createTerminalLifecycleRuntime(options: TerminalLifecycleOptions
   }
   const terminalInputWriteQueue = createTerminalInputWriteQueue({
     getTabId: () => options.tabIdRef.current,
-    write: (tabId, data) => window.fileterm?.writeTerminal(tabId, data),
+    write: (tabId, data) => window.kimiterminal?.writeTerminal(tabId, data),
     shouldStop: () => options.inputSendFailedRef.current
   })
   const writeTerminalInput = (data: string, onFailure = handleTerminalWriteFailure) => {

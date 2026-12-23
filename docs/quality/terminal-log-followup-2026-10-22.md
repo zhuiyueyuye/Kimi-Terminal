@@ -47,7 +47,7 @@
 - 十终端生产 React/xterm 混合夹具：DOM 30 秒、WebGL 60 秒。监控、传输、目录更新与终端输出并行，随后重建终端十轮并卸载。
 - DOM：480 个监控事件/480 次 reducer；48 次目录更新。WebGL：1,180/1,180；118 次目录更新，全程 10 个硬件加速 WebGL，无加载/激活/context-loss 回退。文件列表确实更新，解析/ACK 最后排空；卸载后终端与订阅归零。
 - 修正旧 soak 夹具的后端选择：DOM 轮此前没有强制覆盖新的默认 WebGL，因而实际启动 WebGL 却等待 DOM，产生超时。现在两种模式都显式设置被测后端，未改变产品默认设置。
-- 真实 Tauri：从当前项目 `npm run dev` 启动 PID 26672，`D:\CodeFiles\fileterm\apps\tauri\src-tauri\target\debug\fileterm.exe`，创建时间 `2026-10-22T00:15:46.256782+08:00`；页面 `http://localhost:5188/`、版本 beta.11、win32、WebView2 155/NVIDIA D3D11/DPR 1.25。现有活动会话初始为空，只创建和关闭本轮自己的本地 PTY。
+- 真实 Tauri：从当前项目 `npm run dev` 启动 PID 26672，`D:\CodeFiles\kimiterminal\apps\tauri\src-tauri\target\debug\kimiterminal.exe`，创建时间 `2026-10-22T00:15:46.256782+08:00`；页面 `http://localhost:5188/`、版本 beta.11、win32、WebView2 155/NVIDIA D3D11/DPR 1.25。现有活动会话初始为空，只创建和关闭本轮自己的本地 PTY。
 - 真实 WebView2 字体/resize、1,500 行 CJK/emoji、context-loss 回退及三轮释放 smoke 通过；短时本地 PTY 保持同一个 WebGL renderer。
 - 原生目录刷新没有得到有效用例：测试 emitTo 被应用 event 权限拒绝，随后本地 PTY 的远程目录 worker 命令返回 channel closed（它不是远端 SSH/SFTP 用例）。没有扩大权限或改用用户远程任务，因此**真实远端目录刷新/会话切换后的错位仍待验证**。不能把上述浏览器目录事件夹具写成远端原生验收。
 - ANSI/反色/鼠标选区符号像素回归、4 个 DPR 的横线/块字连续性回归通过。`terminal-symbol-proportions.mjs` 在基线与当前代码均出现粗体 `▢` 的同一比例失败（13×13→2×8），明确保留为已有失败，不标为通过，也不认定它等于反馈中的 WebGL 错位。
@@ -58,6 +58,6 @@
 
 本地原始归档沿用 `D:\CodeFiles\renderer-validation-archive\windows-2026-10-21-pr351\`，本轮文件为 `log-followup-*`、`update-replay-*`、`dom-layout-*`。包含对应 app.log/app.log.1、原生身份、smoke JSON、各门禁输出及两类控制/修复数据；原始用户报告、日志和截图不发布到 PR。`baseline-dom.cjs` 在不覆盖源文件的情况下加载原提交，确认粗体比例失败也存在于基线。
 
-复跑控制时设置 `FILETERM_PERF_BASELINE=1` 和 `FILETERM_PERF_BASELINE_REF=eec1a480`，分别执行 `node apps/tauri/tests/browser/workspace-update-replay.mjs`、`node apps/tauri/tests/browser/terminal-dom-layout-load.mjs`；取消前一个变量后执行修复轮。soak 使用 `FILETERM_SOAK_RENDERER=dom/webgl` 和 `FILETERM_SOAK_MS`，执行 `node apps/tauri/tests/browser/terminal-workspace-soak.mjs`。这些是独立浏览器夹具，不替代真实远端验收。
+复跑控制时设置 `KIMITERMINAL_PERF_BASELINE=1` 和 `KIMITERMINAL_PERF_BASELINE_REF=eec1a480`，分别执行 `node apps/tauri/tests/browser/workspace-update-replay.mjs`、`node apps/tauri/tests/browser/terminal-dom-layout-load.mjs`；取消前一个变量后执行修复轮。soak 使用 `KIMITERMINAL_SOAK_RENDERER=dom/webgl` 和 `KIMITERMINAL_SOAK_MS`，执行 `node apps/tauri/tests/browser/terminal-workspace-soak.mjs`。这些是独立浏览器夹具，不替代真实远端验收。
 
 继续待确认：数小时/整夜真实 Claude Code、相同 PID 的 GPU/native 持续增长，远端目录刷新/标签恢复后的 WebGL 错位，以及 DOM block-layout 与粗体符号比例。PR 保持草稿，不关闭 Issue。

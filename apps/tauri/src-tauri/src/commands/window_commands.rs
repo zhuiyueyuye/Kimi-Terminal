@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Workspace mutation and native window commands.
 #[tauri::command]
 pub async fn app_workspace_mutation(

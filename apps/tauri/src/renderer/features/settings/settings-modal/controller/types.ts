@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { SavedTheme, ThemeConfig } from '@fileterm/core'
+import type { SavedTheme, ThemeConfig } from '@kimiterminal/core'
 import type { ThemeMode } from '../../../../app/theme-config'
 import type { SettingsTab } from '../constants'
 

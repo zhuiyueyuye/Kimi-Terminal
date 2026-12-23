@@ -1,8 +1,7 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState } from 'react'
 import { getTerminalFontWeight, setTerminalFontWeight } from '../../../../app/font-metrics'
-import type { TerminalFontWeight, FileTermDesktopApi, TerminalRenderer } from '@fileterm/core'
-import { MAX_UI_ZOOM_PERCENT, MIN_UI_ZOOM_PERCENT, UI_ZOOM_PERCENT_STEP } from '@fileterm/core'
+import type { TerminalFontWeight, KimiTerminalDesktopApi, TerminalRenderer } from '@kimiterminal/core'
+import { MAX_UI_ZOOM_PERCENT, MIN_UI_ZOOM_PERCENT, UI_ZOOM_PERCENT_STEP } from '@kimiterminal/core'
 import { DropdownSelect } from '../../../common/dropdown-select'
 import { SelectionControl } from '../../../common/selection-control'
 import { type LocaleMessages } from '../../../../i18n'
@@ -11,7 +10,7 @@ import { useSettingsModalContext } from '../context'
 
 type InterfaceDisplaySettingsContext = {
   t: LocaleMessages
-  desktopApi: FileTermDesktopApi | undefined
+  desktopApi: KimiTerminalDesktopApi | undefined
   filePanelRememberRatio: boolean
   isSavingFilePanelPreference: boolean
   filePanelPreferenceError: string | null
@@ -32,7 +31,7 @@ type InterfaceDisplaySettingsContext = {
 
 type TerminalDisplaySettingsContext = {
   t: LocaleMessages
-  desktopApi: FileTermDesktopApi | undefined
+  desktopApi: KimiTerminalDesktopApi | undefined
   terminalRenderer: TerminalRenderer
   isSavingTerminalRendererPreference: boolean
   terminalRendererPreferenceError: string | null

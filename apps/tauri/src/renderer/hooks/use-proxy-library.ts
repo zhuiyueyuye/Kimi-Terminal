@@ -1,9 +1,8 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useState } from 'react'
-import type { CreateProxyProfileInput, ProxyProfile, UpdateProxyProfileInput } from '@fileterm/core'
+import type { CreateProxyProfileInput, ProxyProfile, UpdateProxyProfileInput } from '@kimiterminal/core'
 
 export function useProxyLibrary() {
-  const desktopApi = window.fileterm
+  const desktopApi = window.kimiterminal
   const [proxies, setProxies] = useState<ProxyProfile[]>([])
   const [loading, setLoading] = useState(Boolean(desktopApi))
   const [error, setError] = useState<string | null>(null)

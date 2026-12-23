@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
-import type { ConnectionProfile, ConnectionFolder } from '@fileterm/core'
+import type { ConnectionProfile, ConnectionFolder } from '@kimiterminal/core'
 import { useState, useMemo } from 'react'
 import { t } from '../../i18n'
 import { buildConnectionTree, type ConnectionTreeNode } from '../connections/connection-tree'

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { InputHTMLAttributes, Ref } from 'react'
 
 export type SelectionControlType = 'checkbox' | 'radio'

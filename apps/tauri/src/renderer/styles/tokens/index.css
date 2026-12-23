@@ -1,7 +1,6 @@
-/* 本项目由 fileterm 二开而来 */
 @import './foundations.css';
-@import './fileterm-dark.css';
-@import './fileterm-light.css';
+@import './kimiterminal-dark.css';
+@import './kimiterminal-light.css';
 @import './codex-dark.css';
 @import './codex-light.css';
 @import './iterm2-dracula-dark.css';

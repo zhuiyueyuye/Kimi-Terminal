@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // AI provider secret storage and conversation persistence helpers.
 fn ai_error(code: &str, message: impl Into<String>) -> AppError {
     AppError::Command(format!("{code}: {}", message.into()))

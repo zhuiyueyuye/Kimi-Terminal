@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -99,7 +98,7 @@ impl Writer {
         let dropped = Arc::new(DroppedLogs::default());
         let worker_dropped = Arc::clone(&dropped);
         std::thread::Builder::new()
-            .name("fileterm-log-writer".into())
+            .name("kimiterminal-log-writer".into())
             .spawn(move || {
                 let mut last_report = None;
                 while let Some(message) = receiver.blocking_recv() {
@@ -451,7 +450,7 @@ mod tests {
     #[test]
     fn disk_rotation_preserves_the_previous_file_and_propagates_failures() {
         let directory =
-            std::env::temp_dir().join(format!("fileterm-log-writer-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-log-writer-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&directory).unwrap();
         fs::write(
             directory.join("app.log"),

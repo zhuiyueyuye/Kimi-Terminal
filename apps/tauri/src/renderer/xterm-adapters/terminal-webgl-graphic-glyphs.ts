@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { drawTerminalGraphicGlyph, isGraphicGlyph } from './terminal-graphic-glyphs'
 
 type Atlas = {

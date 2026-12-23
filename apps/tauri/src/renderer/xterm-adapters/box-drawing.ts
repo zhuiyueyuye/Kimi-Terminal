@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 export type GlyphRect = { x: number; y: number; width: number; height: number }
 type Band = { start: number; end: number }
 const rectangleCache = new Map<string, GlyphRect[]>()

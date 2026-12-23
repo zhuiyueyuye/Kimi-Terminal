@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, getComputedStyle, innerWidth */
 import assert from 'node:assert/strict'
 import { inspectFocusShadow } from './helpers/focus-shadow-clipping.mjs'
@@ -14,7 +13,7 @@ import { build } from 'vite'
 import react from '@vitejs/plugin-react'
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = realpathSync(mkdtempSync(join(tmpdir(), 'fileterm-button-ui-')))
+const directory = realpathSync(mkdtempSync(join(tmpdir(), 'kimiterminal-button-ui-')))
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 writeFileSync(
   join(directory, 'index.html'),
@@ -109,7 +108,7 @@ const root=createRoot(document.getElementById('root'));
 const noop=()=>{};
 window.calls=[];
 const bookmarks=[{id:'1',scope:'local',path:'/srv/config',name:'config',type:'folder'},{id:'2',scope:'local',path:'/srv/data',name:'data',type:'folder'}];
-window.fileterm={platform:'browser',retryMonitoring:()=>{window.calls.push('retry');return new Promise((resolve,reject)=>window.finishRequest=(fail=false)=>fail?reject(new Error('failed')):resolve({}))},setMonitoringEnabled:()=>{window.calls.push('toggle');return new Promise(resolve=>window.finishRequest=()=>resolve({}))},getPathBookmarks:async()=>window.bookmarkItems??bookmarks,updatePathBookmark:async(scope,action,item)=>{
+window.kimiterminal={platform:'browser',retryMonitoring:()=>{window.calls.push('retry');return new Promise((resolve,reject)=>window.finishRequest=(fail=false)=>fail?reject(new Error('failed')):resolve({}))},setMonitoringEnabled:()=>{window.calls.push('toggle');return new Promise(resolve=>window.finishRequest=()=>resolve({}))},getPathBookmarks:async()=>window.bookmarkItems??bookmarks,updatePathBookmark:async(scope,action,item)=>{
 window.calls.push(['bookmark',action,item.path]);
 if(window.holdBookmarks){await new Promise((resolve,reject)=>window.finishBookmarks=(fail=false)=>fail?reject(new Error('Bookmark request failed')):resolve())}
 const items=[...(window.bookmarkItems??bookmarks)];const index=items.findIndex(entry=>entry.id===item.id);
@@ -118,10 +117,10 @@ else if(action==='remove')items.splice(index,1);
 else {const next=index+(action==='up'?-1:1);[items[index],items[next]]=[items[next],items[index]]}
 window.bookmarkItems=items;return items
 }};
-const fixtureApi=window.fileterm;
-window.renderCase=({kind='confirm',model={},busy=false,error=false,locale='zhCN',theme='fileterm-dark',extra=false})=>{
-window.fileterm=kind==='settings'?undefined:fixtureApi;
-setLocale(locale);if(theme==='custom'){const config=createDefaultThemeConfig('dark');config.theme.accent='#8b5cf6';applyThemeVariables('fileterm-dark',config)}else applyThemeVariables(theme);
+const fixtureApi=window.kimiterminal;
+window.renderCase=({kind='confirm',model={},busy=false,error=false,locale='zhCN',theme='kimiterminal-dark',extra=false})=>{
+window.kimiterminal=kind==='settings'?undefined:fixtureApi;
+setLocale(locale);if(theme==='custom'){const config=createDefaultThemeConfig('dark');config.theme.accent='#8b5cf6';applyThemeVariables('kimiterminal-dark',config)}else applyThemeVariables(theme);
 const shared={isSubmitting:busy,onClose:()=>window.calls.push('close'),onConfirm:()=>window.calls.push('confirm'),errorMessage:error?'Request failed. Please try again.':null};
 let content;
 if(kind==='confirm')content=<ConfirmActionDialog {...shared} className={model.className} confirmVariant={model.variant} title={t[model.title]} description={t[model.description]} confirmLabel={t[model.label]} extraActions={extra?<button className="confirm-action-dialog__button confirm-action-dialog__button--primary" onClick={noop}>{t.closeConfirmHide}</button>:null}/>;
@@ -254,7 +253,7 @@ try {
     )
   // Compare normal geometry against pre-change source, not just the new busy state.
   for (const locale of ['zhCN', 'enUS']) {
-    for (const theme of ['fileterm-dark', 'fileterm-light', 'codex-dark', 'codex-light', 'custom']) {
+    for (const theme of ['kimiterminal-dark', 'kimiterminal-light', 'codex-dark', 'codex-light', 'custom']) {
       for (const model of cases) {
         const props = { model, locale, theme }
         await Promise.all([render(page, props), render(before, props)])
@@ -271,7 +270,7 @@ try {
     }
   }
   for (const locale of ['zhCN', 'enUS'])
-    for (const theme of ['fileterm-dark', 'fileterm-light', 'codex-dark', 'codex-light', 'custom'])
+    for (const theme of ['kimiterminal-dark', 'kimiterminal-light', 'codex-dark', 'codex-light', 'custom'])
       for (const kind of ['file-action', 'permission']) {
         await Promise.all([render(page, { kind, locale, theme }), render(before, { kind, locale, theme })])
         assert.deepEqual(
@@ -300,8 +299,8 @@ try {
       0,
       'single filename input must not have a group border'
     )
-    if (process.env.FILETERM_UI_ARTIFACT_DIR)
-      await page.screenshot({ path: join(process.env.FILETERM_UI_ARTIFACT_DIR, `fileterm-compact-${title}.png`) })
+    if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
+      await page.screenshot({ path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, `kimiterminal-compact-${title}.png`) })
   }
   const bounds = (target, selector) =>
     target.locator(selector).evaluateAll((nodes) =>
@@ -314,11 +313,11 @@ try {
     for (const width of [1280, 420]) {
       await page.setViewportSize({ width, height: 900 })
       for (const kind of ['file-action', 'permission', 'ssh-key', 'approval', 'update']) {
-        const props = { kind, locale, theme: width === 1280 ? 'fileterm-dark' : 'fileterm-light' }
+        const props = { kind, locale, theme: width === 1280 ? 'kimiterminal-dark' : 'kimiterminal-light' }
         await render(page, props)
-        if (process.env.FILETERM_UI_ARTIFACT_DIR)
+        if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
           await page.screenshot({
-            path: join(process.env.FILETERM_UI_ARTIFACT_DIR, `fileterm-${kind}-${locale}-${width}.png`)
+            path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, `kimiterminal-${kind}-${locale}-${width}.png`)
           })
         const idle = await geometry(page)
         const positions = await bounds(page, '.form-actions button')
@@ -348,7 +347,7 @@ try {
       // All confirmation labels also fit narrow windows, including exit's third action.
       if (width === 420)
         for (const model of cases) {
-          await render(page, { model, locale, theme: 'fileterm-light', extra: model.label === 'closeConfirmQuit' })
+          await render(page, { model, locale, theme: 'kimiterminal-light', extra: model.label === 'closeConfirmQuit' })
           assert.ok(
             await page.locator('.form-actions button').evaluateAll((nodes) =>
               nodes.every((node) => {
@@ -361,7 +360,7 @@ try {
         }
     }
   await page.setViewportSize({ width: 1280, height: 900 })
-  for (const theme of ['fileterm-dark', 'fileterm-light']) {
+  for (const theme of ['kimiterminal-dark', 'kimiterminal-light']) {
     await render(page, { kind: 'monitor', theme })
     const retry = page.locator('.monitoring-overlay button')
     const idle = await retry.boundingBox()
@@ -408,7 +407,7 @@ try {
     assert.deepEqual(await bounds(page, '.path-bookmarks-row button'), list, 'bookmark hover must not shift rows')
     await page.evaluate(() => (window.calls = []))
   }
-  for (const theme of ['fileterm-dark', 'fileterm-light', 'codex-dark', 'codex-light', 'custom']) {
+  for (const theme of ['kimiterminal-dark', 'kimiterminal-light', 'codex-dark', 'codex-light', 'custom']) {
     await render(page, { kind: 'buttons', theme, model: { reserve: true } })
     await render(before, { kind: 'buttons', theme, model: { reserve: true } })
     const idle = await bounds(page, '.ft-btn')
@@ -429,7 +428,7 @@ try {
     for (const width of [1280, 420]) {
       await page.setViewportSize({ width, height: 900 })
       for (const kind of ['root', 'backup', 'passphrase', 'keyboard', 'host', 'smb', 'shares']) {
-        const props = { kind, locale, theme: width === 1280 ? 'fileterm-dark' : 'fileterm-light' }
+        const props = { kind, locale, theme: width === 1280 ? 'kimiterminal-dark' : 'kimiterminal-light' }
         await render(page, props)
         const selector = kind === 'root' ? '.root-access-entry-modal' : '.form-dialog'
         const frame = await page.locator(selector).boundingBox()
@@ -473,9 +472,9 @@ try {
             await page.locator('.root-access-modal__body').evaluate((node) => getComputedStyle(node).paddingTop),
             '16px'
           )
-        if (process.env.FILETERM_UI_ARTIFACT_DIR)
+        if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
           await page.screenshot({
-            path: join(process.env.FILETERM_UI_ARTIFACT_DIR, `fileterm-frame-${kind}-${locale}-${width}.png`)
+            path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, `kimiterminal-frame-${kind}-${locale}-${width}.png`)
           })
       }
     }
@@ -528,7 +527,7 @@ try {
       const props = {
         kind: 'bookmarks',
         locale,
-        theme: width === 1280 ? 'fileterm-dark' : 'fileterm-light',
+        theme: width === 1280 ? 'kimiterminal-dark' : 'kimiterminal-light',
         model: { path: '/srv/very-long-directory-name/another-long-directory-name' }
       }
       await render(page, props)
@@ -562,9 +561,9 @@ try {
       )
       const add = page.locator('.path-bookmarks-add-btn')
       const idle = await add.boundingBox()
-      if (process.env.FILETERM_UI_ARTIFACT_DIR)
+      if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
         await page.screenshot({
-          path: join(process.env.FILETERM_UI_ARTIFACT_DIR, `fileterm-bookmarks-empty-${locale}-${width}.png`)
+          path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, `kimiterminal-bookmarks-empty-${locale}-${width}.png`)
         })
       await add.click()
       await page.waitForFunction(() => typeof window.finishBookmarks === 'function')
@@ -622,7 +621,7 @@ try {
       await page.locator('.path-bookmarks-dialog').waitFor({ state: 'hidden' })
     }
   const shadowAudit = []
-  for (const theme of ['fileterm-light', 'codex-light', 'fileterm-dark', 'codex-dark']) {
+  for (const theme of ['kimiterminal-light', 'codex-light', 'kimiterminal-dark', 'codex-dark']) {
     await page.setViewportSize({ width: 1100, height: 760 })
     for (const kind of [
       'file-action',
@@ -671,9 +670,9 @@ try {
       }
     }
   }
-  if (process.env.FILETERM_UI_ARTIFACT_DIR)
+  if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
     writeFileSync(
-      join(process.env.FILETERM_UI_ARTIFACT_DIR, 'fileterm-shadow-audit.json'),
+      join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, 'kimiterminal-shadow-audit.json'),
       JSON.stringify(shadowAudit, null, 2)
     )
   assert.deepEqual(shadowAudit, [], 'focused controls must not duplicate or clip their outer shadows')

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { readThemeTokenColor } from './theme-token-color'
 import {
   createCodexThemeConfig,
@@ -9,14 +8,14 @@ import {
   type ThemeConfig,
   type ThemeVariant,
   type SavedTheme
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { actionTextColor } from './action-text-color'
 import { deriveThemeVariant } from './theme-variant'
 export { deriveThemeVariant, getSavedThemeConfig } from './theme-variant'
 import { applyConfiguredFonts, configuredFontStack } from './font-stacks'
 
 export type ThemeMode =
-  'fileterm-dark' | 'fileterm-light' | 'codex-dark' | 'codex-light' | 'default-dark' | 'default-light'
+  'kimiterminal-dark' | 'kimiterminal-light' | 'codex-dark' | 'codex-light' | 'default-dark' | 'default-light'
 
 const ANSI_VARIABLE_NAMES: Array<[TerminalAnsiColorName, string]> = [
   ['black', '--terminal-black'],
@@ -55,7 +54,7 @@ export function isIterm2ThemePresetId(value: string): value is Iterm2ThemePreset
 const appliedThemeVariableNames = new Set<string>()
 
 export function themeVariantForMode(themeMode: ThemeMode): ThemeVariant {
-  return themeMode === 'default-light' || themeMode === 'fileterm-light' || themeMode === 'codex-light'
+  return themeMode === 'default-light' || themeMode === 'kimiterminal-light' || themeMode === 'codex-light'
     ? 'light'
     : 'dark'
 }
@@ -106,7 +105,7 @@ export function getThemeControlSurfaces(
   const { theme, variant, baseThemeId } = config
   const isLight = variant === 'light'
   const isCodex = baseThemeId === 'codex'
-  const defaults = config.codeThemeId === 'fileterm' ? createDefaultThemeConfig(variant).theme : null
+  const defaults = config.codeThemeId === 'kimiterminal' ? createDefaultThemeConfig(variant).theme : null
   return {
     sidebar:
       theme.surfaceSidebar ??
@@ -543,19 +542,19 @@ function applyThemeOverrides(variables: Record<string, string>, overrides: Recor
   }
 }
 
-function isDefaultFileTermTheme(config: ThemeConfig, variant: ThemeVariant): boolean {
+function isDefaultKimiTerminalTheme(config: ThemeConfig, variant: ThemeVariant): boolean {
   const defaultConfig = createDefaultThemeConfig(variant)
   // The built-in Kimi Terminal id is authoritative. Older releases persisted the
   // same id with a few legacy token values; comparing every color here would
   // incorrectly route those preferences through the custom/Codex skin. Keep
   // the built-in id on the historical CSS skin and only inspect values for a
   // configuration explicitly marked as custom.
-  const isFileTermPreset = config.codeThemeId === defaultConfig.codeThemeId
-  const isUnmodifiedFileTermCustom = config.codeThemeId === 'custom' && config.baseThemeId === 'fileterm'
-  if (isFileTermPreset) {
+  const isKimiTerminalPreset = config.codeThemeId === defaultConfig.codeThemeId
+  const isUnmodifiedKimiTerminalCustom = config.codeThemeId === 'custom' && config.baseThemeId === 'kimiterminal'
+  if (isKimiTerminalPreset) {
     return !config.theme.overrides || Object.keys(config.theme.overrides).length === 0
   }
-  if (!isUnmodifiedFileTermCustom) return false
+  if (!isUnmodifiedKimiTerminalCustom) return false
   if (config.theme.overrides && Object.keys(config.theme.overrides).length > 0) return false
   const semanticColorKeys: Array<keyof ThemeConfig['theme']['semanticColors']> = [
     'diffAdded',
@@ -600,15 +599,15 @@ function isDefaultFileTermTheme(config: ThemeConfig, variant: ThemeVariant): boo
 }
 
 function isBuiltInTheme(config: ThemeConfig) {
-  return config.codeThemeId === 'fileterm' || config.codeThemeId === 'codex'
+  return config.codeThemeId === 'kimiterminal' || config.codeThemeId === 'codex'
 }
 
 function baseThemeConfigFor(config: ThemeConfig, variant: ThemeVariant): ThemeConfig | null {
   const baseThemeId: ThemeBaseId | undefined = config.baseThemeId
   if (baseThemeId === 'codex') return createCodexThemeConfig(variant)
-  if (baseThemeId === 'fileterm') return createDefaultThemeConfig(variant)
+  if (baseThemeId === 'kimiterminal') return createDefaultThemeConfig(variant)
   if (config.codeThemeId === 'codex') return createCodexThemeConfig(variant)
-  if (config.codeThemeId === 'fileterm') return createDefaultThemeConfig(variant)
+  if (config.codeThemeId === 'kimiterminal') return createDefaultThemeConfig(variant)
   return null
 }
 
@@ -621,7 +620,7 @@ export function getThemeConfigFromTokenPreset(codeThemeId: string, variant: Them
   const config = createDefaultThemeConfig(variant)
   if (!isIterm2ThemePresetId(codeThemeId)) return config
   config.codeThemeId = codeThemeId
-  config.baseThemeId = 'fileterm'
+  config.baseThemeId = 'kimiterminal'
   if (typeof document === 'undefined') return config
 
   const root = document.documentElement
@@ -638,8 +637,8 @@ export function getThemeConfigFromTokenPreset(codeThemeId: string, variant: Them
 
   try {
     for (const name of appliedThemeVariableNames) root.style.removeProperty(name)
-    root.dataset.theme = `fileterm-${variant}`
-    root.dataset.themeBase = 'fileterm'
+    root.dataset.theme = `kimiterminal-${variant}`
+    root.dataset.themeBase = 'kimiterminal'
     root.dataset.themePreset = codeThemeId
     root.dataset.themeCustom = 'true'
     root.style.colorScheme = variant
@@ -737,7 +736,7 @@ function buildThemeVariables(
   const variant = themeVariantForMode(themeMode)
   const normalized = normalizeThemeConfig({ ...config, variant }, variant)
   const theme = normalized.theme
-  const isDefaultTheme = isDefaultFileTermTheme(normalized, variant)
+  const isDefaultTheme = isDefaultKimiTerminalTheme(normalized, variant)
   const isLight = variant === 'light'
   const isCodex = normalized.baseThemeId === 'codex'
   const sidebarGlassActive = !theme.opaqueWindows && sidebarGlassSupported()
@@ -877,8 +876,8 @@ function applyRootVariables(root: HTMLElement, themeMode: ThemeMode, config: The
   const normalizedInput = normalizeThemeConfig({ ...config, variant }, variant)
 
   if (isIterm2ThemePresetId(normalizedInput.codeThemeId) && !normalizedInput.theme.overrides) {
-    root.dataset.theme = normalizedInput.baseThemeId === 'codex' ? `codex-${variant}` : `fileterm-${variant}`
-    root.dataset.themeBase = normalizedInput.baseThemeId ?? 'fileterm'
+    root.dataset.theme = normalizedInput.baseThemeId === 'codex' ? `codex-${variant}` : `kimiterminal-${variant}`
+    root.dataset.themeBase = normalizedInput.baseThemeId ?? 'kimiterminal'
     root.dataset.themePreset = normalizedInput.codeThemeId
     root.dataset.themeCustom = 'true'
     root.style.colorScheme = variant
@@ -908,11 +907,11 @@ function applyRootVariables(root: HTMLElement, themeMode: ThemeMode, config: The
         ? 'codex-light'
         : 'codex-dark'
       : variant === 'light'
-        ? 'fileterm-light'
-        : 'fileterm-dark'
+        ? 'kimiterminal-light'
+        : 'kimiterminal-dark'
 
   root.dataset.theme = actualThemeMode
-  root.dataset.themeBase = current.normalized.baseThemeId ?? 'fileterm'
+  root.dataset.themeBase = current.normalized.baseThemeId ?? 'kimiterminal'
   root.style.colorScheme = variant
   // Keep the untouched Kimi Terminal preset on its historical skin. Every
   // non-default theme, including a custom theme based on Kimi Terminal, must use

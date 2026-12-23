@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -16,10 +15,10 @@ try {
     })
   )
 
-  console.log(`[FileTerm] cleaned release directory: ${releaseDir}`)
+  console.log(`[KimiTerminal] cleaned release directory: ${releaseDir}`)
 } catch (error) {
   if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
-    console.log(`[FileTerm] release directory does not exist: ${releaseDir}`)
+    console.log(`[KimiTerminal] release directory does not exist: ${releaseDir}`)
   } else {
     throw error
   }

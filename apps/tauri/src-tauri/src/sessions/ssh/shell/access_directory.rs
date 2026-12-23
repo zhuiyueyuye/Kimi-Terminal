@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-const ROOT_ACCESS_DIRECTORY_MARKER: &str = "__FILETERM_ACCESS_DIRECTORY__";
+const ROOT_ACCESS_DIRECTORY_MARKER: &str = "__KIMITERMINAL_ACCESS_DIRECTORY__";
 
 /// A file pane may hold an SFTP alias, while privileged exec uses shell paths.
 /// Derive mappings from an observed CWD rather than assuming a volume or home.

@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import type { Dispatch, SetStateAction } from 'react'
 import type {
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   LocalFileItem,
   OverviewSectionId,
   PaneFocusDirection,
@@ -9,7 +8,7 @@ import type {
   SavedTheme,
   ThemeConfig,
   WorkspaceSnapshot
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import type { AppLocale } from '../i18n'
 import type { ThemeMode } from './use-theme-mode'
 import type { SshConnectionDefaults } from './workspace-ipc-sync-utils'
@@ -30,7 +29,7 @@ export type WorkspacePaneFocusRequest = {
 }
 
 export type UseWorkspaceIpcSyncOptions = {
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   isConnectionFormWindow: boolean
   isMainWorkspaceWindow: boolean
   isConnectionManagerWindow: boolean

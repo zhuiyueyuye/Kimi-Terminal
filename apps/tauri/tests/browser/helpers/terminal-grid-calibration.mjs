@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Test-only normalization: production DOM keeps its fractional font metrics.
 export function registerComparisonGridCalibration(terminal, backend) {
   const core = terminal._core

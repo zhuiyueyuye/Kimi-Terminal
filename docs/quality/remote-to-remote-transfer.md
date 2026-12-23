@@ -1,6 +1,6 @@
 # 跨服务器文件传输回归
 
-Refs [Issue #354](https://github.com/St0ff3l/fileterm/issues/354)。本机验证日期：2026-10-25。
+Refs [Issue #354](https://github.com/zhuiyueyuye/Kimi-Terminal/issues/354)。本机验证日期：2026-10-25。
 
 ## 交互与边界
 
@@ -24,7 +24,7 @@ Refs [Issue #354](https://github.com/St0ff3l/fileterm/issues/354)。本机验证
 - renderer：两端任务可见性、标签存储恢复、跨标签复制与剪切拒绝；原有 renderer 全量回归。
 - 浏览器组件夹具使用真实组件与模拟 API 验证目标选择、复制确认和参数、深浅主题，以及窄窗口的横向边界。模拟 API 不代表原生 IPC 或真实服务器端到端验收。
 
-可重复运行的夹具位于 `apps/tauri/tests/browser/file-transfer.mjs`，复用现有 `PLAYWRIGHT_MODULE_PATH` / `PLAYWRIGHT_CHANNEL` 环境；设置 `FILETERM_UI_ARTIFACT_DIR` 可保存深浅色截图。回归额外断言控件实际高度/字号、点击顶部和底部空白清除选中，以及错误目标目录阻止复制。长列表检查表头位于滚动容器外、上下无空隙，分数像素滚动与横向滚动保持列对齐。
+可重复运行的夹具位于 `apps/tauri/tests/browser/file-transfer.mjs`，复用现有 `PLAYWRIGHT_MODULE_PATH` / `PLAYWRIGHT_CHANNEL` 环境；设置 `KIMITERMINAL_UI_ARTIFACT_DIR` 可保存深浅色截图。回归额外断言控件实际高度/字号、点击顶部和底部空白清除选中，以及错误目标目录阻止复制。长列表检查表头位于滚动容器外、上下无空隙，分数像素滚动与横向滚动保持列对齐。
 
 ## 原生与真实服务验收
 

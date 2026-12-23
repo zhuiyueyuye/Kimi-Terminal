@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use base64::Engine;
 use std::collections::{HashMap, HashSet};
 use std::future::Future;

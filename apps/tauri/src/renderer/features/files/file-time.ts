@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /**
  * File listing timestamps are sent by the backend as UTC values. Keep the
  * conversion in the renderer so the file pane follows the user's system

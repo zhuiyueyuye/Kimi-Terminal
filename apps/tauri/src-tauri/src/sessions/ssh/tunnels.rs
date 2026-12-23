@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn remote_bind_host_matches(bind_host: &str, connected_address: &str) -> bool {
     bind_host == connected_address || matches!(bind_host, "0.0.0.0" | "::" | "*")
 }

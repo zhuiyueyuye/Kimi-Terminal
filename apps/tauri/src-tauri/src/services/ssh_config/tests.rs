@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::path::PathBuf;
 
 use super::*;
@@ -8,7 +7,7 @@ struct TempHome(PathBuf);
 impl TempHome {
     fn new(config: &str) -> Self {
         let home =
-            std::env::temp_dir().join(format!("fileterm-ssh-config-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-ssh-config-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(home.join(".ssh")).unwrap();
         std::fs::write(home.join(".ssh").join("config"), config).unwrap();
         Self(home)

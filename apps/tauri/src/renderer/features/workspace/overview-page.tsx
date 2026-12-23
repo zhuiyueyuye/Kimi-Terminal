@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
-import type { ConnectionFolder, ConnectionProfile, OverviewSectionId } from '@fileterm/core'
-import { DEFAULT_OVERVIEW_SECTION_ORDER } from '@fileterm/core'
+import type { ConnectionFolder, ConnectionProfile, OverviewSectionId } from '@kimiterminal/core'
+import { DEFAULT_OVERVIEW_SECTION_ORDER } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { connectionProfileSummary } from '../../app/connection-profile-summary'
 import { buildConnectionTree, flattenConnectionProfiles } from '../connections/connection-tree'

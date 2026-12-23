@@ -6,7 +6,7 @@ Accepted（2026-08-28）
 
 ## 背景
 
-FileTerm 的 SSH 会话同时打开两个独立通道：
+KimiTerminal 的 SSH 会话同时打开两个独立通道：
 
 - SSH shell：执行 `cd`、`pwd`、`ls` 等命令，看到的是操作系统或服务端 shell 的物理路径。
 - SFTP：通过 SFTP subsystem 读取目录和执行文件操作，看到的是 SFTP 服务端暴露的路径。
@@ -42,9 +42,9 @@ FileTerm 的 SSH 会话同时打开两个独立通道：
 
 用户反馈的截图实际上说明了两个层次：
 
-- FileTerm 的远程 SFTP 面板位于 SFTP `/`，其下列出 `docker`、`Download`、`home`、`homes`、`music`、`photo` 等共享文件夹。
+- KimiTerminal 的远程 SFTP 面板位于 SFTP `/`，其下列出 `docker`、`Download`、`home`、`homes`、`music`、`photo` 等共享文件夹。
 - 终端位于 shell `/`，`ls -la /` 列出 `bin`、`etc`、`usr`、`var`、`volume1` 等系统目录。
-- File Station 的第一张图已经进入 `docker`，而 FileTerm 远程面板仍在 `/` 并把 `docker` 显示为子目录；两者的共享文件夹名称一致，但当前目录并不相同。
+- File Station 的第一张图已经进入 `docker`，而 KimiTerminal 远程面板仍在 `/` 并把 `docker` 显示为子目录；两者的共享文件夹名称一致，但当前目录并不相同。
 
 这也解释了日志中的失败：
 
@@ -65,7 +65,7 @@ CWD follow failed for /volume1/homes/Stoffel: No such file
 
 ### 2. Shell CWD 跟随策略
 
-跟随终端目录时，FileTerm 按以下顺序尝试路径：
+跟随终端目录时，KimiTerminal 按以下顺序尝试路径：
 
 1. 先尝试 Shell 上报的原始路径；普通 Linux 主机因此保持原行为。
 2. 只有 SFTP 返回明确的 `NoSuchFile` 时，才尝试服务端命名空间候选。
@@ -89,7 +89,7 @@ CWD follow failed for /volume1/homes/Stoffel: No such file
 - 所有候选都失败时，文件面板保留最近一次有效的 SFTP 目录，并结束 loading；不会因为 Shell CWD 无法映射而清空文件区或阻塞终端。
 - root 文件模式使用 Shell/exec 直接列出物理路径。手动进入 root 时，先验证当前路径；路径不存在时，根据已观察到的 shell CWD 反向生成有限 NAS 候选，再尝试 shell CWD 和系统 `/`。成功目录经 `pwd -P` 确认；权限错误或现有非目录路径直接返回错误。返回 user 时重新使用 SFTP 候选验证。
 - 用户在文件面板中手动输入或进入的路径按当前文件通道的命名空间处理，不进行反向猜测；反向候选仅用于模式切换。
-- 终端中用户输入的 `cd` 不会被 FileTerm 改写；Shell 仍由服务端决定命令是否成功。
+- 终端中用户输入的 `cd` 不会被 KimiTerminal 改写；Shell 仍由服务端决定命令是否成功。
 
 当前实现位置：
 
@@ -101,7 +101,7 @@ CWD follow failed for /volume1/homes/Stoffel: No such file
 
 SFTP 协议本身不会返回“当前虚拟根对应 shell 物理路径的哪一段”这一映射信息。对于自定义 chroot，客户端无法在不读取服务端配置的情况下做到百分之百推断。
 
-因此，FileTerm 只对已知路径形状做有限候选探测；如果没有候选能成功列目录，就保留当前 SFTP 路径并记录 `CWD follow failed`。用户仍可关闭“跟随终端”，在文件面板中手动浏览 SFTP `/` 或实际可见的 Home/共享文件夹。
+因此，KimiTerminal 只对已知路径形状做有限候选探测；如果没有候选能成功列目录，就保留当前 SFTP 路径并记录 `CWD follow failed`。用户仍可关闭“跟随终端”，在文件面板中手动浏览 SFTP `/` 或实际可见的 Home/共享文件夹。
 
 ## 常见客户端的处理方式
 
@@ -110,7 +110,7 @@ SFTP 协议本身不会返回“当前虚拟根对应 shell 物理路径的哪�
 - 常见客户端会把远程目录作为独立的 SFTP 会话目录；浏览同步通常是可选策略，未启用时仍由用户分别指定远端目录。
 - 另一类客户端支持从当前 SFTP 浏览目录打开终端，把浏览器当前目录作为 `cd` 目标，而不是把 Shell 的物理 CWD 反向写回 SFTP 面板。
 
-FileTerm 采用折中方案：默认保留跟随体验，但只有在 SFTP 成功确认路径后才更新文件面板；无法确认时不做破坏性猜测。
+KimiTerminal 采用折中方案：默认保留跟随体验，但只有在 SFTP 成功确认路径后才更新文件面板；无法确认时不做破坏性猜测。
 
 ## 排查清单
 

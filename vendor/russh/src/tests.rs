@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // Allow unwraps, expects and panics in the test suite
 
 use futures::Future;

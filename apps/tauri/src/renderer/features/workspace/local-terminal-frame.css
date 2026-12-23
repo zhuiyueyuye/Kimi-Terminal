@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 .local-terminal-frame {
   --local-terminal-frame-size: var(--workspace-frame-size);
 

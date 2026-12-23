@@ -14,7 +14,7 @@
   "harnessSha256": "cba0b89b3c6b0303e0a1c7aaeddf84e0d90e78154960c51f63f806af18f3b237",
   "gridHelperSha256": "28de0f8d7929252886c39ac5a06db66cbb1f9297da7c42495a98670dbb9ff4dc",
   "rawSamplesSha256": "79bfdfd094674d31ec84a62fe62c6c533fdd0f54a08cb5ba27210f32b03aade3",
-  "rawSamplesFile": "fileterm-renderer-comparison-calibrated.json",
+  "rawSamplesFile": "kimiterminal-renderer-comparison-calibrated.json",
   "fontGrid": {
     "caseCount": 52,
     "control": [
@@ -231,7 +231,7 @@
     {
       "mode": "dom",
       "gridCalibration": "webgl-device-pixel-grid",
-      "screenshot": "/tmp/fileterm-renderer-comparison-calibrated-dom-1-1.png",
+      "screenshot": "/tmp/kimiterminal-renderer-comparison-calibrated-dom-1-1.png",
       "slowdown": 1,
       "repetition": 1,
       "chrome": "155.0.8059.80",
@@ -359,7 +359,7 @@
     {
       "mode": "webgl",
       "gridCalibration": "webgl-device-pixel-grid",
-      "screenshot": "/tmp/fileterm-renderer-comparison-calibrated-webgl-1-1.png",
+      "screenshot": "/tmp/kimiterminal-renderer-comparison-calibrated-webgl-1-1.png",
       "slowdown": 1,
       "repetition": 1,
       "chrome": "155.0.8059.80",
@@ -487,7 +487,7 @@
     {
       "mode": "webgl",
       "gridCalibration": "webgl-device-pixel-grid",
-      "screenshot": "/tmp/fileterm-renderer-comparison-calibrated-webgl-1-2.png",
+      "screenshot": "/tmp/kimiterminal-renderer-comparison-calibrated-webgl-1-2.png",
       "slowdown": 1,
       "repetition": 2,
       "chrome": "155.0.8059.80",
@@ -615,7 +615,7 @@
     {
       "mode": "dom",
       "gridCalibration": "webgl-device-pixel-grid",
-      "screenshot": "/tmp/fileterm-renderer-comparison-calibrated-dom-1-2.png",
+      "screenshot": "/tmp/kimiterminal-renderer-comparison-calibrated-dom-1-2.png",
       "slowdown": 1,
       "repetition": 2,
       "chrome": "155.0.8059.80",
@@ -743,7 +743,7 @@
     {
       "mode": "dom",
       "gridCalibration": "webgl-device-pixel-grid",
-      "screenshot": "/tmp/fileterm-renderer-comparison-calibrated-dom-1-3.png",
+      "screenshot": "/tmp/kimiterminal-renderer-comparison-calibrated-dom-1-3.png",
       "slowdown": 1,
       "repetition": 3,
       "chrome": "155.0.8059.80",
@@ -871,7 +871,7 @@
     {
       "mode": "webgl",
       "gridCalibration": "webgl-device-pixel-grid",
-      "screenshot": "/tmp/fileterm-renderer-comparison-calibrated-webgl-1-3.png",
+      "screenshot": "/tmp/kimiterminal-renderer-comparison-calibrated-webgl-1-3.png",
       "slowdown": 1,
       "repetition": 3,
       "chrome": "155.0.8059.80",
@@ -999,7 +999,7 @@
     {
       "mode": "dom",
       "gridCalibration": "webgl-device-pixel-grid",
-      "screenshot": "/tmp/fileterm-renderer-comparison-calibrated-dom-6-1.png",
+      "screenshot": "/tmp/kimiterminal-renderer-comparison-calibrated-dom-6-1.png",
       "slowdown": 6,
       "repetition": 1,
       "chrome": "155.0.8059.80",
@@ -1127,7 +1127,7 @@
     {
       "mode": "webgl",
       "gridCalibration": "webgl-device-pixel-grid",
-      "screenshot": "/tmp/fileterm-renderer-comparison-calibrated-webgl-6-1.png",
+      "screenshot": "/tmp/kimiterminal-renderer-comparison-calibrated-webgl-6-1.png",
       "slowdown": 6,
       "repetition": 1,
       "chrome": "155.0.8059.80",
@@ -1255,7 +1255,7 @@
     {
       "mode": "webgl",
       "gridCalibration": "webgl-device-pixel-grid",
-      "screenshot": "/tmp/fileterm-renderer-comparison-calibrated-webgl-6-2.png",
+      "screenshot": "/tmp/kimiterminal-renderer-comparison-calibrated-webgl-6-2.png",
       "slowdown": 6,
       "repetition": 2,
       "chrome": "155.0.8059.80",
@@ -1383,7 +1383,7 @@
     {
       "mode": "dom",
       "gridCalibration": "webgl-device-pixel-grid",
-      "screenshot": "/tmp/fileterm-renderer-comparison-calibrated-dom-6-2.png",
+      "screenshot": "/tmp/kimiterminal-renderer-comparison-calibrated-dom-6-2.png",
       "slowdown": 6,
       "repetition": 2,
       "chrome": "155.0.8059.80",
@@ -1511,7 +1511,7 @@
     {
       "mode": "dom",
       "gridCalibration": "webgl-device-pixel-grid",
-      "screenshot": "/tmp/fileterm-renderer-comparison-calibrated-dom-6-3.png",
+      "screenshot": "/tmp/kimiterminal-renderer-comparison-calibrated-dom-6-3.png",
       "slowdown": 6,
       "repetition": 3,
       "chrome": "155.0.8059.80",
@@ -1639,7 +1639,7 @@
     {
       "mode": "webgl",
       "gridCalibration": "webgl-device-pixel-grid",
-      "screenshot": "/tmp/fileterm-renderer-comparison-calibrated-webgl-6-3.png",
+      "screenshot": "/tmp/kimiterminal-renderer-comparison-calibrated-webgl-6-3.png",
       "slowdown": 6,
       "repetition": 3,
       "chrome": "155.0.8059.80",

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Profiles with this auth type store only an OpenSSH `Host` alias; the real
 /// route is resolved from `~/.ssh/config` each time the connection opens.
 const SSH_CONFIG_AUTH_TYPE: &str = "sshConfig";

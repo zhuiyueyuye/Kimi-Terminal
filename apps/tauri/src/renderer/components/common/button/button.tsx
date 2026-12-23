@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import './button.css'
 

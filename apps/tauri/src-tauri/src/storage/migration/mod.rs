@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-/// Import Electron's established `FileTerm` user-data store exactly once.
+/// Import Electron's established `KimiTerminal` user-data store exactly once.
 ///
 /// Tauri owns an independent app-data directory. The completed marker is the
 /// boundary that prevents a later delete or clear in Tauri from being undone

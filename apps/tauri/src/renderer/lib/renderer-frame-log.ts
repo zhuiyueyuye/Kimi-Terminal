@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 type ScriptTiming = {
   duration: number
   forcedStyleAndLayoutDuration?: number

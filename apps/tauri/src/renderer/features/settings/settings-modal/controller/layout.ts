@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useState } from 'react'
-import type { TabBarLayout } from '@fileterm/core'
+import type { TabBarLayout } from '@kimiterminal/core'
 import { t } from '../../../../i18n'
 import { useCompactTabBar } from '../../../layout/use-compact-tab-bar'
 import { useTabBarLayout } from '../../../layout/use-tab-bar-layout'

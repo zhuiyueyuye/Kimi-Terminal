@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Workspace snapshot, worker command helpers, and session runtime.
 pub async fn get_workspace_snapshot(app: AppHandle) -> Result<serde_json::Value, AppError> {
     let _guard = lock_library_after_transfer_hydration(&app).await?;

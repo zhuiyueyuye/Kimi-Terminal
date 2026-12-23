@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -11,11 +10,11 @@ import { build } from 'vite'
 import react from '@vitejs/plugin-react'
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = realpathSync(mkdtempSync(join(tmpdir(), 'fileterm-directory-tree-')))
+const directory = realpathSync(mkdtempSync(join(tmpdir(), 'kimiterminal-directory-tree-')))
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 writeFileSync(
   join(directory, 'index.html'),
-  '<html data-theme="fileterm-dark"><body><div id="root"></div><script type="module" src="/fixture.tsx"></script></body></html>'
+  '<html data-theme="kimiterminal-dark"><body><div id="root"></div><script type="module" src="/fixture.tsx"></script></body></html>'
 )
 writeFileSync(
   join(directory, 'fixture.tsx'),
@@ -29,12 +28,12 @@ import { useThemeSettingsController } from '${root}apps/tauri/src/renderer/featu
 import { applyThemeVariables, deriveThemeVariant, getThemeConfigFromTokenPreset } from '${root}apps/tauri/src/renderer/app/theme-config'
 import '${root}apps/tauri/src/renderer/styles/index.css'
 import '${root}apps/tauri/src/renderer/features/layout/tab-bar.css'
-window.fixtureApplyConfig = (config) => applyThemeVariables('fileterm-light', config)
-window.fixturePresetConfigFor = (preset,variant) => normalizeThemeConfig(preset === 'fileterm' ? createDefaultThemeConfig(variant) : preset === 'codex' ? createCodexThemeConfig(variant) : getThemeConfigFromTokenPreset(preset,variant),variant)
+window.fixtureApplyConfig = (config) => applyThemeVariables('kimiterminal-light', config)
+window.fixturePresetConfigFor = (preset,variant) => normalizeThemeConfig(preset === 'kimiterminal' ? createDefaultThemeConfig(variant) : preset === 'codex' ? createCodexThemeConfig(variant) : getThemeConfigFromTokenPreset(preset,variant),variant)
 window.fixtureTheme = (mode) => {
  const variant = mode.endsWith('light') ? 'light' : 'dark'
  const config = mode.startsWith('iterm2-') ? getThemeConfigFromTokenPreset(mode.replace(/-(dark|light)$/,''),variant) : mode.startsWith('codex') ? createCodexThemeConfig(variant) : undefined
- applyThemeVariables(mode.startsWith('iterm2-') ? 'fileterm-'+variant : mode,config)
+ applyThemeVariables(mode.startsWith('iterm2-') ? 'kimiterminal-'+variant : mode,config)
 }
 window.fixturePresetRead = (id,variant) => getThemeConfigFromTokenPreset(id,variant).theme
 window.fixtureLegacyTheme = () => {
@@ -55,7 +54,7 @@ window.fixtureSurfaceColors = (mode) => {
  Object.assign(config.theme, {surfaceSidebar:'#123456',surfaceInput:'#234567',surfaceContextMenu:'#345678',surfaceElevated:'#2a2a2a'})
  applyThemeVariables(mode, normalizeThemeConfig(config))
 }
-applyThemeVariables('fileterm-dark')
+applyThemeVariables('kimiterminal-dark')
 const folder = (path) => ({path,name:path.split('/').at(-1)||'/',type:'folder',size:'-',modified:''})
 const file = (path) => ({...folder(path),type:'file',size:'1 KB'})
 const catalog = {
@@ -66,7 +65,7 @@ const catalog = {
 window.fixtureTransfers = []
 window.fixtureRequests = []
 window.fixtureFailRestricted = true
-window.fileterm = new Proxy({
+window.kimiterminal = new Proxy({
   platform: new URLSearchParams(location.search).get('platform') || 'darwin',
   getUiStateItem: async (key) => sessionStorage.getItem(key),
   setUiStateItem: async (key,value) => sessionStorage.setItem(key,value),
@@ -106,9 +105,9 @@ function Fixture() {
 function PresetSyncProbe() {
  const [themeConfig,setThemeConfig] = useState(() => {
   const preset = new URLSearchParams(location.search).get('preset')
-  return preset === 'fileterm' ? createDefaultThemeConfig('light') : preset === 'codex' ? createCodexThemeConfig('light') : getThemeConfigFromTokenPreset('iterm2-gruvbox','light')
+  return preset === 'kimiterminal' ? createDefaultThemeConfig('light') : preset === 'codex' ? createCodexThemeConfig('light') : getThemeConfigFromTokenPreset('iterm2-gruvbox','light')
  })
- const [theme,setTheme] = useState('fileterm-light')
+ const [theme,setTheme] = useState('kimiterminal-light')
  const [customThemes,setCustomThemes] = useState([])
  const state = useSettingsModalState('interface')
  const controller = useThemeSettingsController({state,options:{theme,themeConfig,customThemes,onSetTheme:setTheme,onSetThemeConfig:setThemeConfig,onSetCustomThemes:setCustomThemes}})
@@ -326,7 +325,7 @@ try {
     assert.match(colors.headerDivider.boxShadow, /\) 0px 1px 0px 0px$/, JSON.stringify(colors.headerDivider))
   }
   if (process.argv.includes('--font-only')) {
-    for (const preset of ['fileterm', 'codex', 'iterm2-gruvbox']) {
+    for (const preset of ['kimiterminal', 'codex', 'iterm2-gruvbox']) {
       await page.goto(`${address}/?platform=darwin&preset=${preset}`)
       await page.evaluate(() => {
         const preset = new URLSearchParams(window.location.search).get('preset')
@@ -478,7 +477,7 @@ try {
     assert.equal(controlMetrics.borderTop, '1px')
     assert.equal(controlMetrics.borderBottom, '1px')
     assert.equal(controlMetrics.background, 'rgb(26, 26, 26)')
-    if (platform === 'darwin') await page.screenshot({ path: '/tmp/fileterm-mode-select-open.png' })
+    if (platform === 'darwin') await page.screenshot({ path: '/tmp/kimiterminal-mode-select-open.png' })
     await page.keyboard.press('Escape')
     await mode('remote-tree')
     await page.locator('[role="treeitem"][aria-label="user"]').waitFor()
@@ -519,15 +518,15 @@ try {
     await page.locator('[role="treeitem"][aria-label="user"]').waitFor()
     await page.evaluate(() => window.fixtureAccess('root'))
     await page.waitForFunction(() => window.fixtureRequests.filter((path) => path === '/').length >= 3)
-    for (const theme of ['fileterm-dark', 'fileterm-light', 'codex-dark', 'codex-light']) {
+    for (const theme of ['kimiterminal-dark', 'kimiterminal-light', 'codex-dark', 'codex-light']) {
       await page.evaluate((theme) => window.fixtureTheme(theme), theme)
       await page.waitForTimeout(250)
-      await assertSidebarCorner(!theme.startsWith('fileterm-'), platform === 'darwin' && theme === 'codex-dark')
+      await assertSidebarCorner(!theme.startsWith('kimiterminal-'), platform === 'darwin' && theme === 'codex-dark')
       await assertThemePickerPreview(theme.endsWith('light') ? 'light' : 'dark')
       const rowColors = await page
         .locator('.remote-pane tbody tr')
         .evaluateAll((rows) => rows.slice(0, 2).map((row) => window.getComputedStyle(row).backgroundColor))
-      if (theme.startsWith('fileterm')) assert.notEqual(rowColors[0], rowColors[1])
+      if (theme.startsWith('kimiterminal')) assert.notEqual(rowColors[0], rowColors[1])
       else {
         assert.equal(rowColors[0], rowColors[1])
         await assertFlatTheme()
@@ -582,7 +581,7 @@ try {
       await page.evaluate((theme) => window.fixtureTheme(theme), theme)
       await page.setViewportSize({ width: 1100, height: 560 })
       await page.waitForTimeout(250)
-      if (platform === 'darwin') await page.screenshot({ path: `/tmp/fileterm-directory-tree-${theme}.png` })
+      if (platform === 'darwin') await page.screenshot({ path: `/tmp/kimiterminal-directory-tree-${theme}.png` })
     }
     if (platform === 'darwin') {
       for (const preset of ['dracula', 'nord', 'gruvbox', 'catppuccin', 'solarized', 'tokyonight']) {
@@ -613,7 +612,7 @@ try {
                 ['#F2E8C9', '#EADFBD', '#E5D8B2']
               )
             if (preset === 'solarized' || preset === 'gruvbox')
-              await page.screenshot({ path: '/tmp/fileterm-' + preset + '-light-refined.png' })
+              await page.screenshot({ path: '/tmp/kimiterminal-' + preset + '-light-refined.png' })
           }
           assert.equal(
             rowColors[0],

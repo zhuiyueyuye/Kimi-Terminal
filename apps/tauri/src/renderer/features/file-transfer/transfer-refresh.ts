@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { TransferTask } from '@fileterm/core'
+import type { TransferTask } from '@kimiterminal/core'
 import { areLocalPathsEqual, isLocalPathWithin, localDirname, remoteDirname } from '../../hooks/file-operations-utils'
 
 export function shouldRefreshTransferPane(task: TransferTask, endpoint: string, path: string, profileId?: string) {

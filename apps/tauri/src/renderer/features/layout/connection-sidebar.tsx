@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useRef, useState, type CSSProperties } from 'react'
-import type { ConnectionProfile } from '@fileterm/core'
+import type { ConnectionProfile } from '@kimiterminal/core'
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
 import { VerticalScrollbar } from '../common/vertical-scrollbar'
 import { ContextMenu } from '../common/context-menu'

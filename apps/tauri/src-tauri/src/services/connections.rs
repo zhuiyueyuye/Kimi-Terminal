@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Connection import/export codecs shared by the Tauri command layer.
 //! Parsing happens entirely in the main process so the confirmation UI only
 //! receives non-secret preview metadata; the selected plan stays local until
@@ -627,7 +626,7 @@ pub fn build_compatible_profile_payload(profile: &Value) -> Value {
 
 fn build_export_payload(profiles: &[Value], format: &str) -> Result<Value, AppError> {
     let payload = match format {
-        "fileterm" => serde_json::json!({
+        "kimiterminal" => serde_json::json!({
             "schemaVersion": 2,
             "containsSecrets": true,
             "generatedAt": crate::services::webdav::export_timestamp(),
@@ -827,7 +826,7 @@ mod tests {
             "password": "secret",
             "passphrase": "key-secret"
         })];
-        let native = build_export_payload(&profiles, "fileterm").unwrap();
+        let native = build_export_payload(&profiles, "kimiterminal").unwrap();
         assert_eq!(native["containsSecrets"], true);
         assert_eq!(native["profiles"][0]["password"], "secret");
         assert_eq!(native["profiles"][0]["passphrase"], "key-secret");
@@ -871,7 +870,7 @@ mod tests {
     fn scratch_dir(label: &str) -> PathBuf {
         let mut path = std::env::temp_dir();
         path.push(format!(
-            "fileterm-import-test-{}-{}-{}",
+            "kimiterminal-import-test-{}-{}-{}",
             std::process::id(),
             label,
             rand::random::<u32>()

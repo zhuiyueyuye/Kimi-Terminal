@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useMemo, useRef, useState, type PointerEvent, type ComponentProps, type SyntheticEvent } from 'react'
-import type { RemoteFileItem } from '@fileterm/core'
+import type { RemoteFileItem } from '@kimiterminal/core'
 import { Button } from '../../components/common/button/button'
 import { DropdownSelect } from '../common/dropdown-select'
 import { AppIcon } from '../common/app-icon'

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #![allow(clippy::unwrap_used)]
 use criterion::*;
 use rand_core::TryRng;

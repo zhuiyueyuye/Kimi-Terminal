@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, MutationObserver, requestAnimationFrame */
 /* Regression: clicking a row must not un-hide the text under the block-glyph canvas.
  * xterm rewrites a row's children on selection changes; the canvas keeps painting,

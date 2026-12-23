@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Command risk classification, tool result sanitization, and terminal handoff helpers.
 #[derive(Clone)]
 struct AiPromptContext {

@@ -1,9 +1,8 @@
-/* 本项目由 fileterm 二开而来 */
 /* Nord Dark reference tokens.
  * Palette source and attribution: docs/quality/iterm2-color-scheme-attribution.md.
  */
 
-:root[data-theme='fileterm-dark'][data-theme-preset='iterm2-nord'] {
+:root[data-theme='kimiterminal-dark'][data-theme-preset='iterm2-nord'] {
   --ref-surface-canvas: #2e3440;
   --ref-surface-sidebar: #363c48;
   --ref-surface-panel: #363c48;

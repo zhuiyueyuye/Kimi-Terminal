@@ -1,11 +1,10 @@
-// 本项目由 fileterm 二开而来
 import { LanguageSettingsPanel } from './language-settings-panel'
 import { CloseBehaviorSettings } from './close-behavior-settings'
 import { getThemeControlSurfaces } from '../../../../app/theme-config'
 import './interface-font-settings.css'
 import './interface-settings-panel.css'
 import type { Dispatch, SetStateAction } from 'react'
-import type { FileTermDesktopApi, ImportedFont, SavedTheme, TerminalAnsiColorName, ThemeConfig } from '@fileterm/core'
+import type { KimiTerminalDesktopApi, ImportedFont, SavedTheme, TerminalAnsiColorName, ThemeConfig } from '@kimiterminal/core'
 import { AppIcon } from '../../../common/app-icon'
 import { ConfirmActionDialog } from '../../../common/confirm-action-dialog'
 import { DropdownSelect } from '../../../common/dropdown-select'
@@ -25,7 +24,7 @@ import {
 
 type InterfaceSettingsPanelContext = {
   t: LocaleMessages
-  desktopApi: FileTermDesktopApi | undefined
+  desktopApi: KimiTerminalDesktopApi | undefined
   themeConfig: ThemeConfig
   themeVariant: ThemePresetVariant
   normalizedThemeConfig: ThemeConfig

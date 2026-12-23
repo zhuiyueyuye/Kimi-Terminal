@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, Image, requestAnimationFrame */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -10,12 +9,12 @@ import { summarizeGpu } from './helpers/terminal-renderer-environment.mjs'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const archive = resolve(
-  process.env.FILETERM_VALIDATION_ARCHIVE || join(root, '..', 'renderer-validation-archive', 'webgl-alpha')
+  process.env.KIMITERMINAL_VALIDATION_ARCHIVE || join(root, '..', 'renderer-validation-archive', 'webgl-alpha')
 )
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const temporary = mkdtempSync(join(tmpdir(), 'fileterm-webgl-alpha-'))
+const temporary = mkdtempSync(join(tmpdir(), 'kimiterminal-webgl-alpha-'))
 mkdirSync(archive, { recursive: true })
 
 try {
@@ -65,7 +64,7 @@ window.createRuntime = (host, renderer) => {
       page.on('pageerror', (error) => errors.push(error.message))
       await page.setContent('<main id="host" style="width:800px;height:350px;background:white"></main>')
       await page.evaluate(() => {
-        window.fileterm = { platform: 'win32', writeDiagnosticLog: () => Promise.resolve() }
+        window.kimiterminal = { platform: 'win32', writeDiagnosticLog: () => Promise.resolve() }
       })
       await page.addStyleTag({ path: join(temporary, 'bundle.css') })
       await page.addScriptTag({ path: join(temporary, 'bundle.js') })

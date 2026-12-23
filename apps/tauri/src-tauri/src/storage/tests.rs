@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod tests {
     use super::{
@@ -12,9 +11,9 @@ mod tests {
 
     fn test_dirs(name: &str) -> (PathBuf, PathBuf, PathBuf) {
         let root =
-            std::env::temp_dir().join(format!("fileterm-storage-{name}-{}", uuid::Uuid::new_v4()));
-        let current = root.join("com.fileterm.desktop");
-        let legacy = root.join("FileTerm");
+            std::env::temp_dir().join(format!("kimiterminal-storage-{name}-{}", uuid::Uuid::new_v4()));
+        let current = root.join("com.kimiterminal.desktop");
+        let legacy = root.join("KimiTerminal");
         fs::create_dir_all(&current).unwrap();
         fs::create_dir_all(&legacy).unwrap();
         (root, current, legacy)
@@ -23,16 +22,16 @@ mod tests {
     #[test]
     fn portable_executable_uses_a_config_directory_next_to_the_binary() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-portable-path-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-portable-path-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&root).unwrap();
 
-        let portable_executable = root.join("FileTerm-2.2.4-windows-x64-portable.exe");
+        let portable_executable = root.join("KimiTerminal-2.2.4-windows-x64-portable.exe");
         assert_eq!(
             portable_config_directory_for_executable(&portable_executable),
             Some(root.join("config"))
         );
 
-        let regular_executable = root.join("FileTerm.exe");
+        let regular_executable = root.join("KimiTerminal.exe");
         assert_eq!(
             portable_config_directory_for_executable(&regular_executable),
             None
@@ -44,12 +43,12 @@ mod tests {
     #[test]
     fn portable_marker_enables_local_config_for_a_renamed_binary() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-portable-marker-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-portable-marker-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&root).unwrap();
         fs::write(root.join("portable"), b"").unwrap();
 
         assert_eq!(
-            portable_config_directory_for_executable(&root.join("FileTerm.exe")),
+            portable_config_directory_for_executable(&root.join("KimiTerminal.exe")),
             Some(root.join("config"))
         );
 
@@ -59,11 +58,11 @@ mod tests {
     #[test]
     fn portable_mode_persists_a_marker_for_future_launches() {
         let root = std::env::temp_dir().join(format!(
-            "fileterm-portable-marker-persist-{}",
+            "kimiterminal-portable-marker-persist-{}",
             uuid::Uuid::new_v4()
         ));
         fs::create_dir_all(&root).unwrap();
-        let executable = root.join("FileTerm-2.2.5-windows-x64-portable.exe");
+        let executable = root.join("KimiTerminal-2.2.5-windows-x64-portable.exe");
 
         let marker = ensure_portable_marker_for_executable(&executable)
             .unwrap()
@@ -77,7 +76,7 @@ mod tests {
     #[test]
     fn portable_data_migration_copies_owned_files_once() {
         let root = std::env::temp_dir().join(format!(
-            "fileterm-portable-data-migration-{}",
+            "kimiterminal-portable-data-migration-{}",
             uuid::Uuid::new_v4()
         ));
         let source = root.join("app-data");
@@ -126,13 +125,13 @@ mod tests {
     #[test]
     fn legacy_directory_uses_config_root_when_data_and_config_roots_differ() {
         let root = std::env::temp_dir().join(format!(
-            "fileterm-legacy-root-selection-{}",
+            "kimiterminal-legacy-root-selection-{}",
             uuid::Uuid::new_v4()
         ));
-        let current_data = root.join("data").join("com.fileterm.desktop");
-        let current_config = root.join("config").join("com.fileterm.desktop");
-        let empty_data_candidate = root.join("data").join("FileTerm");
-        let electron = root.join("config").join("FileTerm");
+        let current_data = root.join("data").join("com.kimiterminal.desktop");
+        let current_config = root.join("config").join("com.kimiterminal.desktop");
+        let empty_data_candidate = root.join("data").join("KimiTerminal");
+        let electron = root.join("config").join("KimiTerminal");
         fs::create_dir_all(&current_data).unwrap();
         fs::create_dir_all(&current_config).unwrap();
         fs::create_dir_all(&empty_data_candidate).unwrap();
@@ -150,12 +149,12 @@ mod tests {
     #[test]
     fn legacy_directory_uses_app_data_parent_for_portable_storage() {
         let root = std::env::temp_dir().join(format!(
-            "fileterm-portable-legacy-root-selection-{}",
+            "kimiterminal-portable-legacy-root-selection-{}",
             uuid::Uuid::new_v4()
         ));
         let portable_config = root.join("portable").join("config");
-        let app_data = root.join("data").join("com.fileterm.desktop");
-        let electron = root.join("data").join("FileTerm");
+        let app_data = root.join("data").join("com.kimiterminal.desktop");
+        let electron = root.join("data").join("KimiTerminal");
         fs::create_dir_all(&portable_config).unwrap();
         fs::create_dir_all(&app_data).unwrap();
         fs::create_dir_all(&electron).unwrap();
@@ -172,7 +171,7 @@ mod tests {
     #[test]
     fn atomic_replace_updates_an_existing_file_without_losing_the_old_on_staging() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-atomic-replace-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-atomic-replace-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&root).unwrap();
         let target = root.join("state.json");
         let staged = root.join("state.json.tmp");

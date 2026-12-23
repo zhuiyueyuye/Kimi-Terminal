@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Serial file-transfer protocols.
 //!
 //! The worker owns the port while a transfer is active. Keeping the protocol

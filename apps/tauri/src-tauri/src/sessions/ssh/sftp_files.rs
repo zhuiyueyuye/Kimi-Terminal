@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 fn editor_staging_path(path: &str) -> String {
-    format!("{path}.fileterm-edit-{}", uuid::Uuid::new_v4())
+    format!("{path}.kimiterminal-edit-{}", uuid::Uuid::new_v4())
 }
 
 pub async fn list_dir(sftp: &SftpSession, dir_path: &str) -> Result<Vec<Value>, String> {

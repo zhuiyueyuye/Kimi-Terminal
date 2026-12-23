@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useState, type ReactNode } from 'react'
-import type { FileTermDesktopApi } from '@fileterm/core'
+import type { KimiTerminalDesktopApi } from '@kimiterminal/core'
 import { CloseButton } from '../common/close-button'
 import { AppIcon } from '../common/app-icon'
 import { ContextMenu, type ContextMenuEntry } from '../common/context-menu'
@@ -39,7 +38,7 @@ export function WindowMenubar({
   onToggleTerminalZoomLock
 }: {
   tools?: ReactNode
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   isMaximized: boolean
   terminalZoomLocked: boolean
   uiZoomLocked: boolean

@@ -10,7 +10,7 @@ This report covers two different test layers on PR #348 branch
 `feat/renderer-performance-diagnostics`, source commit `e8c5932b49f7f937de17c70a559c4828e40489ba`:
 
 - Independent Windows headless Chromium fixtures: 12 paired performance runs, 52 font/DPI cases and lifecycle fallback checks.
-- A real FileTerm Tauri development window running Microsoft Edge WebView2 155.0.4283.62, tested on 2026-10-21 with a temporary in-memory xterm host.
+- A real KimiTerminal Tauri development window running Microsoft Edge WebView2 155.0.4283.62, tested on 2026-10-21 with a temporary in-memory xterm host.
 
 The host was Windows 11 Pro 10.0.26300 x64, 20 logical CPUs and 39.8 GiB RAM. Windows reported NVIDIA GeForce RTX 3070 Laptop GPU, driver 32.0.16.1742 dated 2026-09-30. WebView2 reported NVIDIA ANGLE Direct3D11 and hardware acceleration enabled. Display scale was 125% (DPR 1.25), viewport 1280×820. The initial in-memory smoke used 2.3.1-beta.10; the current real-PTY soak uses a local beta11 debug build. The checkout includes uncommitted changes.
 
@@ -38,7 +38,7 @@ archive by default.
 - `terminal-renderer-font-grid.json`: 52 headless font, DPI, resize, selection, search and replay cases.
 - `terminal-webgl-lifecycle.json`: production lifecycle source bundled into Chromium; covers module-load failure, activation failure, context loss, fallback and disposal.
 - `tauri-webview2-dom.json` and `tauri-webview2-webgl.json`: same smoke procedure attached to the real Tauri WebView2, each writes 1,500 synthetic rows with Chinese and emoji, checks selection/search/resize, measures the configured and JetBrains Mono 14 font grids, then creates and disposes three renderer instances.
-- `tauri-webview2-dom-process.json` and `tauri-webview2-webgl-process.json`: 35 Windows process-tree samples per mode, including FileTerm, WebView2 browser, renderer, GPU and utility processes; working set, private bytes and cumulative CPU are recorded separately.
+- `tauri-webview2-dom-process.json` and `tauri-webview2-webgl-process.json`: 35 Windows process-tree samples per mode, including KimiTerminal, WebView2 browser, renderer, GPU and utility processes; working set, private bytes and cumulative CPU are recorded separately.
 - `tauri-webview2-renderer-events.log`: filtered `terminal-renderer` app.log lines only. No full application log was copied.
 - Matching screenshots in the same archive's `screenshots/` folder. Result JSON records each
   screenshot path relative to that JSON file.
@@ -47,7 +47,7 @@ archive by default.
 
 Repair artifacts: terminal-renderer-production-comparison.json, terminal-renderer-production-grid.json, terminal-renderer-production-grid-125pct.png, tauri-webview2-dom-grid-fixed.json, tauri-webview2-webgl-grid-fixed.json, both matching grid-fixed-process.json files, tauri-webview2-grid-fixed-environment.json, the filtered excerpts `tauri-webview2-dom-grid-fixed-renderer-events.log`, `tauri-webview2-grid-fixed-renderer-events.log`, and `tauri-webview2-font-fix-renderer-events.log`, plus terminal-webgl-lifecycle-grid-fixed.json.
 
-The headless fixtures use Playwright 1.64.1, esbuild 0.28.2 and Chromium 156.0.8078.4. They are local test tools, not FileTerm dependencies. The font-grid calibration is confined to `tests/browser/helpers/terminal-grid-calibration.mjs`; it has not been applied to production.
+The headless fixtures use Playwright 1.64.1, esbuild 0.28.2 and Chromium 156.0.8078.4. They are local test tools, not KimiTerminal dependencies. The font-grid calibration is confined to `tests/browser/helpers/terminal-grid-calibration.mjs`; it has not been applied to production.
 
 ## Real WebView2 smoke results before grid repair
 
@@ -74,33 +74,33 @@ At the same 1,256 CSS-pixel host width and 125% display scale, WebGL fitted more
 
 This pre-repair result reproduced xterm WebGL 0.19's physical-pixel cell-width rounding. This earlier smoke did not use the actual inner host/padding, so its absolute column counts are historical. The production WebGL adapter now preserves the DOM grid, as verified above. The experimental DOM calibration helper remains separate.
 
-The Tauri smoke uses an in-memory host created inside the actual WebView2. It does not create a FileTerm terminal session or exercise a native PTY, Rust IPC, real Windows IME, or a real Claude Code process. Native keystroke latency, PTY parse/ACK backlog, and IME composition are explicitly unavailable in both JSON results. Headless fixture ACKs are mocked and cannot fill those gaps.
+The Tauri smoke uses an in-memory host created inside the actual WebView2. It does not create a KimiTerminal terminal session or exercise a native PTY, Rust IPC, real Windows IME, or a real Claude Code process. Native keystroke latency, PTY parse/ACK backlog, and IME composition are explicitly unavailable in both JSON results. Headless fixture ACKs are mocked and cannot fill those gaps.
 
 ## Re-run
 
 From the repository root in PowerShell:
 
 ```powershell
-$env:FILETERM_VALIDATION_ARCHIVE = Join-Path (Split-Path -Parent $PWD) 'renderer-validation-archive\windows-2026-10-20'
-$env:FILETERM_VALIDATION_RESULTS = Join-Path $env:FILETERM_VALIDATION_ARCHIVE 'results'
-$env:FILETERM_RENDERER_SCREENSHOT_DIR = Join-Path $env:FILETERM_VALIDATION_ARCHIVE 'screenshots'
-New-Item -ItemType Directory -Force -Path $env:FILETERM_VALIDATION_RESULTS, $env:FILETERM_RENDERER_SCREENSHOT_DIR | Out-Null
-$env:FILETERM_GRID_MODE = 'production'
-$env:FILETERM_COMPARISON_OUTPUT = Join-Path $env:FILETERM_VALIDATION_RESULTS 'terminal-renderer-production-comparison.json'
-Remove-Item Env:FILETERM_COMPARISON_REPEATS -ErrorAction SilentlyContinue
-Remove-Item Env:FILETERM_COMPARISON_SLOWDOWNS -ErrorAction SilentlyContinue
-Remove-Item Env:FILETERM_THROTTLED_BATCH_COUNT -ErrorAction SilentlyContinue
+$env:KIMITERMINAL_VALIDATION_ARCHIVE = Join-Path (Split-Path -Parent $PWD) 'renderer-validation-archive\windows-2026-10-20'
+$env:KIMITERMINAL_VALIDATION_RESULTS = Join-Path $env:KIMITERMINAL_VALIDATION_ARCHIVE 'results'
+$env:KIMITERMINAL_RENDERER_SCREENSHOT_DIR = Join-Path $env:KIMITERMINAL_VALIDATION_ARCHIVE 'screenshots'
+New-Item -ItemType Directory -Force -Path $env:KIMITERMINAL_VALIDATION_RESULTS, $env:KIMITERMINAL_RENDERER_SCREENSHOT_DIR | Out-Null
+$env:KIMITERMINAL_GRID_MODE = 'production'
+$env:KIMITERMINAL_COMPARISON_OUTPUT = Join-Path $env:KIMITERMINAL_VALIDATION_RESULTS 'terminal-renderer-production-comparison.json'
+Remove-Item Env:KIMITERMINAL_COMPARISON_REPEATS -ErrorAction SilentlyContinue
+Remove-Item Env:KIMITERMINAL_COMPARISON_SLOWDOWNS -ErrorAction SilentlyContinue
+Remove-Item Env:KIMITERMINAL_THROTTLED_BATCH_COUNT -ErrorAction SilentlyContinue
 node apps/tauri/tests/browser/terminal-renderer-comparison.mjs
 
-$env:FILETERM_GRID_OUTPUT = Join-Path $env:FILETERM_VALIDATION_RESULTS 'terminal-renderer-production-grid.json'
-$env:FILETERM_GRID_SCREENSHOT = Join-Path $env:FILETERM_RENDERER_SCREENSHOT_DIR 'terminal-renderer-production-grid.png'
+$env:KIMITERMINAL_GRID_OUTPUT = Join-Path $env:KIMITERMINAL_VALIDATION_RESULTS 'terminal-renderer-production-grid.json'
+$env:KIMITERMINAL_GRID_SCREENSHOT = Join-Path $env:KIMITERMINAL_RENDERER_SCREENSHOT_DIR 'terminal-renderer-production-grid.png'
 node apps/tauri/tests/browser/terminal-renderer-font-grid.mjs
 
-$env:FILETERM_WEBGL_LIFECYCLE_OUTPUT = Join-Path $env:FILETERM_VALIDATION_RESULTS 'terminal-webgl-lifecycle-grid-fixed.json'
+$env:KIMITERMINAL_WEBGL_LIFECYCLE_OUTPUT = Join-Path $env:KIMITERMINAL_VALIDATION_RESULTS 'terminal-webgl-lifecycle-grid-fixed.json'
 node apps/tauri/tests/browser/terminal-webgl-lifecycle.mjs
 ```
 
-FILETERM_GRID_MODE=comparison selects the historical experiment-only DOM normalization. Production mode keeps native DOM and loads the new WebGL adapter. Do not combine the two modes' performance values.
+KIMITERMINAL_GRID_MODE=comparison selects the historical experiment-only DOM normalization. Production mode keeps native DOM and loads the new WebGL adapter. Do not combine the two modes' performance values.
 
 For Tauri smoke, start the dev app with WebView2 remote debugging enabled, then attach the smoke script:
 
@@ -108,14 +108,14 @@ For Tauri smoke, start the dev app with WebView2 remote debugging enabled, then 
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9223'
 npm run dev -w apps/tauri
 
-# In FileTerm, select the renderer under Settings → Interface → Terminal Display, then open a new terminal.
+# In KimiTerminal, select the renderer under Settings → Interface → Terminal Display, then open a new terminal.
 # In another PowerShell window after the app opens, match the expected value to that selection:
-$env:FILETERM_VALIDATION_ARCHIVE = Join-Path (Split-Path -Parent $PWD) 'renderer-validation-archive\windows-2026-10-20'
-$env:FILETERM_VALIDATION_RESULTS = Join-Path $env:FILETERM_VALIDATION_ARCHIVE 'results'
-$env:FILETERM_RENDERER_SCREENSHOT_DIR = Join-Path $env:FILETERM_VALIDATION_ARCHIVE 'screenshots'
-New-Item -ItemType Directory -Force -Path $env:FILETERM_VALIDATION_RESULTS, $env:FILETERM_RENDERER_SCREENSHOT_DIR | Out-Null
-$env:FILETERM_EXPECTED_RENDERER = 'dom' # or 'webgl'
-$env:FILETERM_WEBVIEW2_OUTPUT = Join-Path $env:FILETERM_VALIDATION_RESULTS "tauri-webview2-$($env:FILETERM_EXPECTED_RENDERER).json"
+$env:KIMITERMINAL_VALIDATION_ARCHIVE = Join-Path (Split-Path -Parent $PWD) 'renderer-validation-archive\windows-2026-10-20'
+$env:KIMITERMINAL_VALIDATION_RESULTS = Join-Path $env:KIMITERMINAL_VALIDATION_ARCHIVE 'results'
+$env:KIMITERMINAL_RENDERER_SCREENSHOT_DIR = Join-Path $env:KIMITERMINAL_VALIDATION_ARCHIVE 'screenshots'
+New-Item -ItemType Directory -Force -Path $env:KIMITERMINAL_VALIDATION_RESULTS, $env:KIMITERMINAL_RENDERER_SCREENSHOT_DIR | Out-Null
+$env:KIMITERMINAL_EXPECTED_RENDERER = 'dom' # or 'webgl'
+$env:KIMITERMINAL_WEBVIEW2_OUTPUT = Join-Path $env:KIMITERMINAL_VALIDATION_RESULTS "tauri-webview2-$($env:KIMITERMINAL_EXPECTED_RENDERER).json"
 node docs/quality/terminal-renderer-windows-2026-10-20/run-tauri-webview2-smoke.mjs
 ```
 
@@ -123,13 +123,13 @@ The smoke script attaches to `127.0.0.1:9223`; the selected renderer applies to 
 
 ## Development window snapshot (2026-10-21 02:06 SGT)
 
-This is a historical capture, not a live-process claim. A later process check found no `fileterm.exe` or
-Vite process from this checkout. The last renderer sequence in FileTerm's app.log at
+This is a historical capture, not a live-process claim. A later process check found no `kimiterminal.exe` or
+Vite process from this checkout. The last renderer sequence in KimiTerminal's app.log at
 12:08 SGT shows WebGL activated on the same local terminal twice, then falling back to DOM with
 `block-glyph-compatibility`; it does not establish the renderer of any currently open window.
 
 At capture time, the WebGL Tauri development window was PID 45964 from
-`apps/tauri/src-tauri/target/debug/fileterm.exe`, version 2.3.1-beta.11. It started at 2026-10-21 02:06
+`apps/tauri/src-tauri/target/debug/kimiterminal.exe`, version 2.3.1-beta.11. It started at 2026-10-21 02:06
 from this checkout at e8c5932b49f7f937de17c70a559c4828e40489ba plus uncommitted changes. Vite is on
 port 5188; the WebView2 debugging listener remains on localhost:9223. The window has two real local
 PowerShell PTYs: `local-b086bb78-bf0e-4b27-9054-dc548d9a07ec` is DOM after context loss, and
@@ -140,7 +140,7 @@ showed a white frame before the same session's DOM rows recovered; transition du
 A six-hour no-output idle window was scheduled on WebGL PTY `local-435a92ad-5840-45d2-b7af-c309742caa95`
 from 2026-10-21 02:21:37 to 08:21:37 +08:00. The target remained WebGL in all 356 renderer-health
 samples; the second terminal also became WebGL during the run. There were 359 complete native samples
-covering FileTerm and all six registered WebView2 processes. No parse/ACK failures, renderer errors,
+covering KimiTerminal and all six registered WebView2 processes. No parse/ACK failures, renderer errors,
 React #185 / maximum-update-depth signatures, context loss or DOM fallback were found in the app.log
 segment. Parse backlog stayed at zero; pending ACKs peaked at one and ACK elapsed time at 202 ms.
 

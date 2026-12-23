@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
 import { useEffect, useId, useMemo, useState } from 'react'
-import type { PermissionChangeOptions } from '@fileterm/core'
+import type { PermissionChangeOptions } from '@kimiterminal/core'
 import { AppIcon } from '../common/app-icon'
 import { CloseButton } from '../common/close-button'
 import { SelectionControl } from '../common/selection-control'

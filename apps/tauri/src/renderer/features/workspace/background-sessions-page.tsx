@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { ConnectionProfile, SessionSnapshot, WorkspaceTab } from '@fileterm/core'
+import type { ConnectionProfile, SessionSnapshot, WorkspaceTab } from '@kimiterminal/core'
 import { useMemo, useState } from 'react'
 import { t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'

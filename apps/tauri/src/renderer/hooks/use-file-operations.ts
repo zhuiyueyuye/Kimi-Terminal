@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState } from 'react'
 import { APP_EVENT, onAppEvent } from '../lib/app-events'
 import { t } from '../i18n'

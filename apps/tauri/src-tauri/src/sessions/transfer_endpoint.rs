@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Identity of the route actually used by a connected worker, never the editable profile store.
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};

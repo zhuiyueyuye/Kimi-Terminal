@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// russh PTY/shell requests enqueue messages; their futures do not wait for
 /// server acknowledgement. Bound those sends as well as channel creation.
 async fn wait_for_shell_startup_step<T, E: std::fmt::Display>(

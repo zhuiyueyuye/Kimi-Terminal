@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 impl MetricsRuntime {
     async fn supervise_attempt(&mut self, retry_rx: &mut mpsc::Receiver<()>) {
         loop {

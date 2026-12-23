@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { PathBookmarkProvider } from './path-bookmark-provider'
 import {
   useEffect,
@@ -21,7 +20,7 @@ import type {
   RemoteFileItem,
   SessionSnapshot,
   WorkspaceTab
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { copyText, mergeUnique, nextSelection, rangePaths } from '../../app/app-utils'
 import { t } from '../../i18n'
 import { WorkspaceLoadingState } from '../common/workspace-loading-state'

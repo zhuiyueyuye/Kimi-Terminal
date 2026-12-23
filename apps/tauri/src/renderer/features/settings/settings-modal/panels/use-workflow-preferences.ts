@@ -1,10 +1,9 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useState } from 'react'
-import type { UiPreferences, UiPreferencesInput } from '@fileterm/core'
+import type { UiPreferences, UiPreferencesInput } from '@kimiterminal/core'
 import { applyKeyboardPreferences } from '../../../../app/keyboard-shortcuts'
 
 export function useWorkflowPreferences() {
-  const api = window.fileterm
+  const api = window.kimiterminal
   const [preferences, setPreferences] = useState<UiPreferences | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)

@@ -1,8 +1,7 @@
-// 本项目由 fileterm 二开而来
-import type { ImportedFont } from '@fileterm/core'
+import type { ImportedFont } from '@kimiterminal/core'
 import { APP_EVENT, dispatchAppEvent } from '../lib/app-events'
 
-const IMPORTED_FONT_STYLE_ID = 'fileterm-imported-fonts'
+const IMPORTED_FONT_STYLE_ID = 'kimiterminal-imported-fonts'
 const importedFontSources = new Map<string, { font: ImportedFont; dataUrl: string }>()
 
 function cssFontFormat(format: ImportedFont['format']) {

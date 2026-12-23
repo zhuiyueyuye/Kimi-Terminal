@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::*;
 
 fn task(id: &str, status: &str, resumable: bool, cleanup_pending: bool) -> TransferTask {
@@ -42,7 +41,7 @@ fn live_history_releases_completed_manifests_but_retains_recovery_data() {
         directories: vec!["keep-directory".into()],
         files: vec![serde_json::from_value(serde_json::json!({
             "relativePath": "file", "sourcePath": "/source/file",
-            "destinationPath": "/target/file", "partialPath": "/target/file.fileterm-part",
+            "destinationPath": "/target/file", "partialPath": "/target/file.kimiterminal-part",
             "sourceIdentity": {"size": 10}, "status": "done", "transferredBytes": 10
         }))
         .unwrap()],
@@ -88,7 +87,7 @@ fn live_history_releases_completed_manifests_but_retains_recovery_data() {
 
 #[test]
 fn journal_missing_corrupt_and_backup_recovery_are_distinct() {
-    let root = std::env::temp_dir().join(format!("fileterm-journal-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("kimiterminal-journal-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&root).unwrap();
     let path = root.join("journal.json");
     let backup = root.join("journal.bak");

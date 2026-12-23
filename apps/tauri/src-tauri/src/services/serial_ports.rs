@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Serial-port enumeration and low-cost hot-plug detection.
 //!
 //! `tokio-serial` does not expose one portable OS notification API. A bounded

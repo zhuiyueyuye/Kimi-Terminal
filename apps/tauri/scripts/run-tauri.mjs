@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -65,14 +64,14 @@ function assertDisplayServerReachable() {
 
   console.error(
     [
-      '[FileTerm] no display server detected; GTK cannot start a window.',
+      '[KimiTerminal] no display server detected; GTK cannot start a window.',
       formatDisplayEnvironment(),
       '',
       '  Both DISPLAY and WAYLAND_DISPLAY are unset. Common causes:',
       '    - running over SSH without X forwarding (reconnect with `ssh -X`, and install `xauth` on the host)',
       '    - running from a system console or service unit with no graphical session',
       '',
-      '  FileTerm dev needs a local graphical session. Run it from a desktop terminal.'
+      '  KimiTerminal dev needs a local graphical session. Run it from a desktop terminal.'
     ].join('\n')
   )
   process.exit(1)
@@ -103,7 +102,7 @@ function reportDisplayFailure() {
   console.error(
     [
       '',
-      '[FileTerm] Tauri dev exited with an error. Display environment:',
+      '[KimiTerminal] Tauri dev exited with an error. Display environment:',
       formatDisplayEnvironment(),
       '',
       '  If the failure was `Failed to initialize GTK`:',
@@ -121,7 +120,7 @@ const child = spawn(process.execPath, [tauriCli, ...tauriArgs], {
 })
 
 child.on('error', (error) => {
-  console.error(`[FileTerm] failed to start the local Tauri CLI: ${error.message}`)
+  console.error(`[KimiTerminal] failed to start the local Tauri CLI: ${error.message}`)
   process.exitCode = 1
 })
 

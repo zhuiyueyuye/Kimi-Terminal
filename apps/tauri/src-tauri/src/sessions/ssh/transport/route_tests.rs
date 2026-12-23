@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[test]
 fn ssh_route_resolves_outermost_first_and_preserves_each_hops_credentials() {
     let entry = serde_json::json!({"id":"entry", "type":"ssh", "password":"entry-secret"});

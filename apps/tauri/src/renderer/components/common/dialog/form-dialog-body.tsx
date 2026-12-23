@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useRef, type ReactNode } from 'react'
 import { VerticalScrollbar } from '../../../features/common/vertical-scrollbar'
 import './form-dialog.css'

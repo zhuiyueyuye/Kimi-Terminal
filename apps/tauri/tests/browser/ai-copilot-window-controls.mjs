@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Run with Playwright installed, or set PLAYWRIGHT_MODULE_PATH.
 /* global document, getComputedStyle */
 import assert from 'node:assert/strict'
@@ -42,7 +41,7 @@ try {
   await page.addStyleTag({ content: css })
   let scenarios = 0
   for (const platform of ['win32', 'linux']) {
-    for (const theme of ['fileterm-light', 'fileterm-dark', 'codex-light', 'codex-dark']) {
+    for (const theme of ['kimiterminal-light', 'kimiterminal-dark', 'codex-light', 'codex-dark']) {
       for (const view of ['remote', 'local', 'home']) {
         for (const width of [960, 1280, 1920]) {
           await page.setViewportSize({ width, height: 820 })

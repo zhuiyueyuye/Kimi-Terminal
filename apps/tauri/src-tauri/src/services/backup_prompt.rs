@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Compatibility boundary for remote backup password access.
 //!
 //! Remote backup passwords used to be requested through a one-shot renderer

@@ -1,12 +1,11 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState } from 'react'
 import './diagnostic-log-settings.css'
 import {
   DIAGNOSTIC_LOG_CATEGORIES,
   type UiPreferences,
   type UiPreferencesInput,
-  type FileTermDesktopApi
-} from '@fileterm/core'
+  type KimiTerminalDesktopApi
+} from '@kimiterminal/core'
 import type { LocaleMessages } from '../../../../i18n'
 import { SelectionControl } from '../../../common/selection-control'
 
@@ -14,7 +13,7 @@ export function DiagnosticLogSettings({
   desktopApi,
   t
 }: {
-  desktopApi: FileTermDesktopApi | undefined
+  desktopApi: KimiTerminalDesktopApi | undefined
   t: LocaleMessages
 }) {
   const [preferences, setPreferences] = useState<Pick<

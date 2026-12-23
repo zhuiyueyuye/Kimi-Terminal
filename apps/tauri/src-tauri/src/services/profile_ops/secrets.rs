@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Read a secret only for an internal Rust execution path. Callers must never
 /// forward the returned value to a renderer, snapshot, log, or agent.
 fn read_profile_secret(

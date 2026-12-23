@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, type DragEvent } from 'react'
-import type { LocalFileItem, RemoteFileItem } from '@fileterm/core'
+import type { LocalFileItem, RemoteFileItem } from '@kimiterminal/core'
 import { createUploadBatch } from './upload-batch'
 import { APP_EVENT, onAppEvent } from '../lib/app-events'
 import { t } from '../i18n'

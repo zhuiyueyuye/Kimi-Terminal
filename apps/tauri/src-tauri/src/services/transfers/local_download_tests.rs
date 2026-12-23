@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(unix)]
 use super::*;
 
@@ -8,10 +7,10 @@ async fn local_download_does_not_replace_a_symlink_destination() {
     use std::os::unix::fs::symlink;
 
     let root = std::env::temp_dir().join(format!(
-        "fileterm-download-replace-safety-{}",
+        "kimiterminal-download-replace-safety-{}",
         uuid::Uuid::new_v4()
     ));
-    let partial = root.join("download.fileterm-part");
+    let partial = root.join("download.kimiterminal-part");
     let destination = root.join("download");
     let outside = root.join("outside");
     tokio::fs::create_dir_all(&root).await.unwrap();

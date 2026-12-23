@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use tokio::net::TcpStream;
 
 pub(crate) async fn connect_direct_telnet(host: &str, port: u16) -> Result<TcpStream, String> {

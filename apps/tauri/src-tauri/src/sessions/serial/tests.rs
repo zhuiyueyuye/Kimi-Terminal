@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod tests {
     use super::{serial_port_matches_identity, SerialWorkerError};

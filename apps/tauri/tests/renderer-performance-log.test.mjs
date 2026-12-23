@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -59,7 +58,7 @@ function fixture({ supportsLongTasks = false, bridgeReady = true, longTaskObserv
           }
         : undefined,
       window: {
-        get fileterm() {
+        get kimiterminal() {
           return bridgeReady ? { appVersion: '2.2.31', platform: 'win32' } : undefined
         },
         __TAURI_INTERNALS__: { callbacks: new Map([[1, () => {}]]) },

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Handle one command received by the SSH worker's fair event loop.
 ///
 /// Root-password capture is kept next to command dispatch because a terminal

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -106,7 +105,7 @@ function treeFixture(path = '/') {
     { react, './remote-directory-tree-model': model },
     {
       window: {
-        fileterm: {
+        kimiterminal: {
           listRemoteDirectory: (_tab, path) => {
             const reply = deferred()
             requests.push({ path, ...reply })

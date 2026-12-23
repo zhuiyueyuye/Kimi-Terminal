@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Return the reconnect policy that belongs to a persisted network/device
 /// profile. The runtime uses this for the status snapshot as well as for the
 /// reconnect action; local sessions deliberately have no network policy.

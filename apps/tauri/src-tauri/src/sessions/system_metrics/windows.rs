@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// PowerShell-based metrics script for Windows remotes.
 /// Emits the same `__KEY__VALUE` markers as `build_posix_metrics_command`.
 pub fn build_windows_metrics_command() -> String {
@@ -7,7 +6,7 @@ $ErrorActionPreference = 'SilentlyContinue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 
-function Select-FileTermProcessRows([string[]]$Rows) {
+function Select-KimiTerminalProcessRows([string[]]$Rows) {
     $items = @($Rows | ForEach-Object {
         $parts = $_ -split '\|', 6
         [PSCustomObject]@{
@@ -29,7 +28,7 @@ function Write-Metric([string]$Name, [object]$Value) {
     Write-Output ('__' + $Name + '__' + [string]$Value)
 }
 
-function Format-FileTermBytes([double]$Bytes) {
+function Format-KimiTerminalBytes([double]$Bytes) {
     $culture = [Globalization.CultureInfo]::InvariantCulture
     if ($Bytes -ge 1TB) { return [string]::Format($culture, '{0:0.0} TB', $Bytes / 1TB) }
     if ($Bytes -ge 1GB) { return [string]::Format($culture, '{0:0.0} GB', $Bytes / 1GB) }
@@ -109,8 +108,8 @@ foreach ($processor in @($cpu)) {
     $cpuModel = ([string]$processor.Name).Trim()
     $cpuFrequency = if ([double]$processor.MaxClockSpeed -gt 0) { [string][int]$processor.MaxClockSpeed } else { '-' }
     $cacheParts = @()
-    if ([double]$processor.L2CacheSize -gt 0) { $cacheParts += ('L2 ' + (Format-FileTermBytes ([double]$processor.L2CacheSize * 1KB))) }
-    if ([double]$processor.L3CacheSize -gt 0) { $cacheParts += ('L3 ' + (Format-FileTermBytes ([double]$processor.L3CacheSize * 1KB))) }
+    if ([double]$processor.L2CacheSize -gt 0) { $cacheParts += ('L2 ' + (Format-KimiTerminalBytes ([double]$processor.L2CacheSize * 1KB))) }
+    if ([double]$processor.L3CacheSize -gt 0) { $cacheParts += ('L3 ' + (Format-KimiTerminalBytes ([double]$processor.L3CacheSize * 1KB))) }
     $cpuCache = if ($cacheParts.Count -gt 0) { $cacheParts -join ' / ' } else { '-' }
     $cpuRows += ('{0}|{1}|{2}|{3}|-' -f $cpuModel, $cpuCores, $cpuFrequency, $cpuCache)
 }
@@ -154,7 +153,7 @@ function Get-GpuRows([object[]]$Adapters) {
         if (-not $gpuVendor) { $gpuVendor = '-' }
         $gpuDriver = ([string]$adapter.DriverVersion).Trim()
         if (-not $gpuDriver) { $gpuDriver = '-' }
-        $gpuMemory = if ([double]$adapter.AdapterRAM -gt 0) { Format-FileTermBytes ([double]$adapter.AdapterRAM) } else { '-' }
+        $gpuMemory = if ([double]$adapter.AdapterRAM -gt 0) { Format-KimiTerminalBytes ([double]$adapter.AdapterRAM) } else { '-' }
         $runtimeEntry = $null
         $gpuNameKey = $gpuName.ToLowerInvariant()
         if ($runtime.ContainsKey($gpuNameKey)) {
@@ -191,9 +190,9 @@ foreach ($d in $disks) {
     $free = [double]$d.FreeSpace
     $used = $size - $free
     $pct  = if ($size -gt 0) { [Math]::Round($used * 100 / $size) } else { 0 }
-    $sizeStr = Format-FileTermBytes $size
-    $usedStr = Format-FileTermBytes $used
-    $freeStr = Format-FileTermBytes $free
+    $sizeStr = Format-KimiTerminalBytes $size
+    $usedStr = Format-KimiTerminalBytes $used
+    $freeStr = Format-KimiTerminalBytes $free
     $diskLines += ('{0}|{1}/{2}' -f $d.DeviceID, $usedStr, $sizeStr)
     $fsLines   += ('{0}|{1}|{2}|{3}%|{4}|{5}' -f $d.DeviceID, $sizeStr, $usedStr, $pct, $freeStr, $d.DeviceID)
 }
@@ -265,9 +264,9 @@ Write-Output '__FILESYSTEMS_START__'
 $fsLines | ForEach-Object { Write-Output $_ }
 Write-Output '__FILESYSTEMS_END__'
 Write-Output '__PROCS_START__'
-Select-FileTermProcessRows $procLines
+Select-KimiTerminalProcessRows $procLines
 Write-Output '__PROCS_END__'
-Write-Output '__FILETERM_METRICS_COMPLETE__'
+Write-Output '__KIMITERMINAL_METRICS_COMPLETE__'
 "#.to_string()
 }
 
@@ -300,7 +299,7 @@ $sampleClock = [Diagnostics.Stopwatch]::StartNew()
 $previousNetworkSampleMs = [double]$sampleClock.ElapsedMilliseconds
 $previousProcSampleMs = [double]$sampleClock.ElapsedMilliseconds
 $nextEmitMs = [double]$sampleClock.ElapsedMilliseconds + 1000
-Write-Output '__FILETERM_METRICS_BLOCK__'
+Write-Output '__KIMITERMINAL_METRICS_BLOCK__'
 
 while ($true) {
     if ($cpuCounter) {
@@ -409,9 +408,9 @@ while ($true) {
     $fsLines | ForEach-Object { Write-Output $_ }
     Write-Output '__FILESYSTEMS_END__'
     Write-Output '__PROCS_START__'
-    Select-FileTermProcessRows $procLines
+    Select-KimiTerminalProcessRows $procLines
     Write-Output '__PROCS_END__'
-    Write-Output '__FILETERM_METRICS_BLOCK__'
+    Write-Output '__KIMITERMINAL_METRICS_BLOCK__'
 }
 "#,
     );

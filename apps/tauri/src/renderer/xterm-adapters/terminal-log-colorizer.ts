@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { trackRendererWork } from '../lib/renderer-work-log'
 import type { IBufferCell, IBufferLine, IDisposable, ITheme, Terminal } from '@xterm/xterm'
 import { DIAGNOSTIC_SCOPES, writeDiagnosticLog } from '../lib/diagnostic-log'

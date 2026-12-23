@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 /* xterm's DOM renderer measures repeated glyphs before spacing individual cells.
    Chromium's contextual CJK punctuation compression makes those widths differ.
    Apply to the root so both visible rows and the hidden width cache inherit it.

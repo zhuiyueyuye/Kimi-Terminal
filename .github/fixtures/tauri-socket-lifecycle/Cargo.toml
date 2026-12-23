@@ -1,5 +1,5 @@
 [package]
-name = "fileterm-tauri-socket-lifecycle"
+name = "kimiterminal-tauri-socket-lifecycle"
 version = "0.0.0"
 edition = "2021"
 publish = false

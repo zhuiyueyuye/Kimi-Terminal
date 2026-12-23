@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn sha256_hex(bytes: &[u8]) -> String {
     let mut hasher = Sha256::new();
     hasher.update(bytes);

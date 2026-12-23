@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub mod groups;
 use std::marker::PhantomData;
 

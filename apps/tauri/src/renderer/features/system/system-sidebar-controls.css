@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 /* Keep controls out of the two-row grid: summaries above, disks below. */
 .system-sidebar-controls {
   position: absolute;

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global requestAnimationFrame */
 
 /** Mark pixels outside a cached glyph, then sample the first, middle and last screen rows. */

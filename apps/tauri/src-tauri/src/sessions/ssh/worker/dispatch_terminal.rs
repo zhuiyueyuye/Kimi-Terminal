@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Dispatch the SSH worker commands owned by the terminal group.
 #[allow(clippy::too_many_arguments)]
 async fn dispatch_terminal_cmd(

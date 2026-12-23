@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来。
 import './tab-bar.css'
 import { useRef, type MouseEvent, type ReactNode } from 'react'
-import type { WorkspaceTab } from '@fileterm/core'
+import type { WorkspaceTab } from '@kimiterminal/core'
 import { tabStatusClass } from '../../app/app-utils'
 import { shortcutBinding } from '../../app/keyboard-shortcuts'
 import { t } from '../../i18n'
@@ -165,8 +164,8 @@ export function TabBar({
               <div
                 key={entry.key}
                 className={`fs-tab ${entry.tabKind === 'home' ? 'home-tab' : 'system-tab'} ${activeHomeTabId === entry.id ? 'active' : ''}`}
-                data-fileterm-sort-id={entry.key}
-                data-fileterm-sort-kind="tab"
+                data-kimiterminal-sort-id={entry.key}
+                data-kimiterminal-sort-kind="tab"
                 onClick={() => {
                   if (!suppressTabClickRef.current) onActivateHome(entry.id)
                 }}
@@ -206,8 +205,8 @@ export function TabBar({
               <div
                 key={entry.key}
                 className={`fs-tab session-tab ${entry.tab.id === activeSessionTabId && !activeHomeTabId ? 'active' : ''}`}
-                data-fileterm-sort-id={entry.key}
-                data-fileterm-sort-kind="tab"
+                data-kimiterminal-sort-id={entry.key}
+                data-kimiterminal-sort-kind="tab"
                 onClick={() => {
                   if (!suppressTabClickRef.current) onActivateSession(entry.tab.id)
                 }}

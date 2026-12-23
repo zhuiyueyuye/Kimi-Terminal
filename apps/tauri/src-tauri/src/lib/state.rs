@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Tracks file-editor close requests that are waiting for a renderer answer.
 ///
 /// A Tauri `CloseRequested` event has no Promise to resolve like Electron's

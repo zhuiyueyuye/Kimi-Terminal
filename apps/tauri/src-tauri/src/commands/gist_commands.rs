@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[tauri::command]
 pub async fn app_get_gist_sync_config(app: AppHandle) -> Result<Value, AppError> {
     let _guard = lock_library_after_transfer_hydration(&app).await?;

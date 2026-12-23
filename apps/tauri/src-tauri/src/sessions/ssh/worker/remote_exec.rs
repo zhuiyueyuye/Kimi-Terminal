@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 
 /// Execute one explicit remote command on an independent SSH exec channel.
 /// The interactive PTY remains owned by the terminal, so an external CLI/MCP

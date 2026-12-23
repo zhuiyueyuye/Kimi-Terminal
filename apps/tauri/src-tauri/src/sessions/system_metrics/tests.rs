@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod tests {
     use super::{
@@ -180,7 +179,7 @@ printf 'cpu=%s|%s|%s|%s|%s\nmem=%s\n' "$cpu_pct" "$cpu_user_pct" "$cpu_system_pc
 
     #[test]
     fn pty_login_shell_command_keeps_script_out_of_stdin_and_uses_login_shell() {
-        let script = "printf '__FILETERM_PROBE_START__\\n'; uname -s";
+        let script = "printf '__KIMITERMINAL_PROBE_START__\\n'; uname -s";
         let command = build_pty_login_shell_command(script);
         let encoded = base64::engine::general_purpose::STANDARD.encode(script.as_bytes());
 
@@ -609,11 +608,11 @@ devil() {{
         assert!(command
             .contains("'{0}||{1}M|{2}|0|{3}', $_.Id, $memMB, $processCpuPct, $_.ProcessName"));
         assert!(!command.contains("-First 20"));
-        assert!(command.contains("Select-FileTermProcessRows $procLines"));
+        assert!(command.contains("Select-KimiTerminalProcessRows $procLines"));
         assert!(command.contains("Write-Output ('__CPU__' + $cpuPct)"));
         assert!(command.contains("$nextEmitMs += 1000"));
         assert!(command.contains("while ($true)"));
-        assert!(command.matches("__FILETERM_METRICS_BLOCK__").count() >= 2);
+        assert!(command.matches("__KIMITERMINAL_METRICS_BLOCK__").count() >= 2);
         assert!(!command.contains("while ($true) {\n\n$ErrorActionPreference"));
 
         let low_frequency_command = build_windows_streaming_metrics_command(30);

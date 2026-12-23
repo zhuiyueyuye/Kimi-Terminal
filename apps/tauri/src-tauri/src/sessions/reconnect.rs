@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Shared reconnect and keepalive policy parsing for network/device sessions.
 //!
 //! Profiles are persisted as JSON, so this module deliberately accepts missing

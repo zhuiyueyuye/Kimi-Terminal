@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use crate::{
     services::{workspace::LocalTerminalRuntimeGate, WorkspaceState, WorkspaceTabStatus},
     sessions::{

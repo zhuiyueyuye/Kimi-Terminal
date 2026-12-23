@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::ffi::OsStr;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -38,7 +37,7 @@ impl StagedReceiveFile {
         ensure_free_space(parent, MIN_FREE_SPACE_RESERVE)?;
         for _ in 0..3 {
             let temporary_path = parent.join(format!(
-                ".{file_name}.fileterm-part-{}",
+                ".{file_name}.kimiterminal-part-{}",
                 uuid::Uuid::new_v4()
             ));
             match OpenOptions::new()
@@ -118,7 +117,7 @@ impl StagedReceiveFile {
         if let Err(error) = self.flush().await {
             // The file handle can keep the staging inode open on Windows.
             // Drop it before removing the temporary path so a failed flush
-            // cannot leave an orphaned `.fileterm-part-*` file behind.
+            // cannot leave an orphaned `.kimiterminal-part-*` file behind.
             drop(self.file.take());
             self.remove_temporary().await;
             return Err(error);
@@ -281,7 +280,7 @@ mod tests {
 
     #[tokio::test]
     async fn staged_receive_publishes_only_after_commit() {
-        let target = std::env::temp_dir().join(format!("fileterm-staged-{}", uuid::Uuid::new_v4()));
+        let target = std::env::temp_dir().join(format!("kimiterminal-staged-{}", uuid::Uuid::new_v4()));
         let mut staged = StagedReceiveFile::create(&target, 1024 * 1024)
             .await
             .unwrap();
@@ -301,7 +300,7 @@ mod tests {
     #[tokio::test]
     async fn staged_receive_cleanup_does_not_remove_existing_target() {
         let target =
-            std::env::temp_dir().join(format!("fileterm-staged-existing-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-staged-existing-{}", uuid::Uuid::new_v4()));
         tokio::fs::write(&target, b"keep").await.unwrap();
         assert!(StagedReceiveFile::create(&target, 1024).await.is_err());
         assert_eq!(tokio::fs::read(&target).await.unwrap(), b"keep");

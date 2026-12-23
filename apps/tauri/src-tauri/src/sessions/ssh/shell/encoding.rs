@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Normalize an encoding label to a canonical name understood by
 /// `encoding_rs`. Mirrors Electron's `normalizeEncoding` alias table.
 fn normalize_encoding(encoding: &str) -> &'static str {

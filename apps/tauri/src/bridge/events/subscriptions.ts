@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { invoke, transformCallback } from '@tauri-apps/api/core'
 
 export function subscribe<T>(eventName: string, listener: (payload: T) => void) {

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[path = "../../../../apps/tauri/src-tauri/src/sessions/telnet_direct.rs"]
 mod telnet_direct;
 

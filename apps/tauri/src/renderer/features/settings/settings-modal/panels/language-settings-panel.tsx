@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { type LocaleMessages } from '../../../../i18n'
 import { useSettingsModalContext } from '../context'
 

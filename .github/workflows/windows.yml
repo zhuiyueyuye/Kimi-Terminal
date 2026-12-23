@@ -1,0 +1,62 @@
+name: Windows x64
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check version
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw 'Tag and version differ' }
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - run: rustup default stable-x86_64-pc-windows-msvc
+      - run: npm ci --include=dev
+      - run: npm run typecheck
+      - run: npm run release:win
+      - name: Verify installer and write checksum
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem apps/tauri/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe)
+          if ($files.Count -ne 1 -or $files[0].Length -lt 1MB) { throw 'Expected one NSIS installer' }
+          $name = "Kimi-Terminal-$env:VERSION-Windows-x64-Setup.exe"
+          New-Item -Type Directory out
+          Copy-Item $files[0].FullName "out/$name"
+          $hash = (Get-FileHash "out/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content "out/$name.sha256" -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-x64
+          path: out/*
+          if-no-files-found: error
+  publish:
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Windows-x64
+          path: out
+      - name: Publish Windows installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = @(Get-ChildItem out -File | ForEach-Object { $_.FullName })
+          gh release create "$env:GITHUB_REF_NAME" @files --repo "$env:GITHUB_REPOSITORY" --verify-tag --title "Kimi Terminal $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes "Windows x64 安装版。下载 Setup.exe 安装，可使用同名 .sha256 文件核对完整性。安装包未签名。请先备份原有配置，新版使用独立数据目录。"

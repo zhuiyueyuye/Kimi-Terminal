@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState } from 'react'
-import type { SshCredentialsInput, SshCredentialsPromptRequest } from '@fileterm/core'
+import type { SshCredentialsInput, SshCredentialsPromptRequest } from '@kimiterminal/core'
 import { AppIcon } from '../common/app-icon'
 import { CloseButton } from '../common/close-button'
 import { DropdownSelect } from '../common/dropdown-select'

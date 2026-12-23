@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Context target resolution, redaction, preview binding, and consumption.
 fn normalize_provider_id(value: &str) -> Result<String, AppError> {
     let value = value.trim();

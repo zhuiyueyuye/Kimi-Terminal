@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Run with Playwright and esbuild installed, or set their *_MODULE_PATH variables.
 /* global window, document */
 import { createRequire } from 'node:module'
@@ -11,7 +10,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-monitoring-browser-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-monitoring-browser-'))
 async function assertMonitoringTitleColor(page, token) {
   const actual = await page
     .locator('.monitoring-overlay-title')
@@ -39,7 +38,7 @@ window.toggleCalls = []
 window.toggleFails = false
 window.toggleHangs = false
 window.snapshots = []
-window.fileterm = { reconnectTab: async (...args) => { window.reconnectCalls.push(args) }, setMonitoringEnabled: async (...args) => {window.toggleCalls.push(args); if(window.toggleHangs) return new Promise(() => {}); await new Promise(resolve => setTimeout(resolve, 100)); if(window.toggleFails) throw new Error('control failure'); return {phase:args[2] ? 'starting' : 'stopped'}}, retryMonitoring: async (...args) => { window.calls.push(args); await new Promise(resolve => setTimeout(resolve, 300)) } }
+window.kimiterminal = { reconnectTab: async (...args) => { window.reconnectCalls.push(args) }, setMonitoringEnabled: async (...args) => {window.toggleCalls.push(args); if(window.toggleHangs) return new Promise(() => {}); await new Promise(resolve => setTimeout(resolve, 100)); if(window.toggleFails) throw new Error('control failure'); return {phase:args[2] ? 'starting' : 'stopped'}}, retryMonitoring: async (...args) => { window.calls.push(args); await new Promise(resolve => setTimeout(resolve, 300)) } }
 const root = createRoot(document.getElementById('root'))
 window.renderMonitoring = (phase = 'paused', collapsed = false, connected = true, connectionStatus = connected ? 'connected' : 'error') => {
  window.view = {phase,collapsed,connected,connectionStatus}
@@ -71,7 +70,7 @@ try {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.setContent(
-    '<html data-theme="fileterm-dark" data-platform="linux"><body style="margin:0"><main style="display:flex;height:760px"><aside id="root" style="width:250px;position:relative"></aside><textarea aria-label="terminal" style="flex:1">terminal stays usable</textarea></main></body></html>'
+    '<html data-theme="kimiterminal-dark" data-platform="linux"><body style="margin:0"><main style="display:flex;height:760px"><aside id="root" style="width:250px;position:relative"></aside><textarea aria-label="terminal" style="flex:1">terminal stays usable</textarea></main></body></html>'
   )
   await page.addStyleTag({ content: readFileSync(join(directory, 'bundle.css'), 'utf8') })
   await page.addScriptTag({ content: readFileSync(join(directory, 'bundle.js'), 'utf8') })
@@ -100,7 +99,7 @@ try {
   assert.equal(await page.locator('.monitoring-collapsed').count(), 1)
   await page.locator('.system-sidebar-toggle').click()
   await page.locator('.monitoring-overlay').waitFor()
-  for (const theme of ['fileterm-light', 'fileterm-dark', 'codex-light', 'codex-dark']) {
+  for (const theme of ['kimiterminal-light', 'kimiterminal-dark', 'codex-light', 'codex-dark']) {
     await page.evaluate((theme) => {
       document.documentElement.dataset.theme = theme
       document.getElementById('root').style.width = '214px'
@@ -111,7 +110,7 @@ try {
     )
   }
   await page.evaluate(() => {
-    document.documentElement.dataset.theme = 'fileterm-light'
+    document.documentElement.dataset.theme = 'kimiterminal-light'
     window.renderMonitoring('failed')
   })
   await page.waitForTimeout(50)
@@ -189,7 +188,7 @@ try {
   // Command results must reach the workspace after the button unmounts.
   await page.evaluate(() => {
     window.renderMonitoring('stopped')
-    window.fileterm.setMonitoringEnabled = async () => {
+    window.kimiterminal.setMonitoringEnabled = async () => {
       await new Promise((resolve) => {
         window.finishToggle = resolve
       })
@@ -218,7 +217,7 @@ try {
   // A late stop confirmation must close its own error dialog.
   await page.evaluate(() => {
     window.renderMonitoring('healthy')
-    window.fileterm.setMonitoringEnabled = async () => {
+    window.kimiterminal.setMonitoringEnabled = async () => {
       await new Promise((resolve) => {
         window.finishStop = resolve
       })
@@ -238,7 +237,7 @@ try {
   await page.evaluate(() => {
     window.renderMonitoring('stopped')
     window.toggleSequence = 0
-    window.fileterm.setMonitoringEnabled = async () => {
+    window.kimiterminal.setMonitoringEnabled = async () => {
       if (++window.toggleSequence === 1) {
         await new Promise((resolve) => {
           window.finishOldToggle = resolve
@@ -261,7 +260,7 @@ try {
   // A late success must not close a newly opened confirmation dialog.
   await page.evaluate(() => {
     window.renderMonitoring('stopped')
-    window.fileterm.setMonitoringEnabled = async () => {
+    window.kimiterminal.setMonitoringEnabled = async () => {
       await new Promise((resolve) => {
         window.finishBeforeDialog = resolve
       })
@@ -282,7 +281,7 @@ try {
   // The monitoring retry button recovers after a missing IPC reply.
   await page.evaluate(() => {
     window.renderMonitoring('failed')
-    window.fileterm.retryMonitoring = async () => new Promise(() => {})
+    window.kimiterminal.retryMonitoring = async () => new Promise(() => {})
   })
   const retryButton = page.locator('.monitoring-overlay button')
   await retryButton.click()
@@ -290,7 +289,7 @@ try {
   await page.locator('.monitoring-overlay [role="alert"]').waitFor()
   assert.equal(await retryButton.isDisabled(), false)
   await page.evaluate(() => {
-    window.fileterm.retryMonitoring = async () => {
+    window.kimiterminal.retryMonitoring = async () => {
       window.calls.push(['retry-after-timeout'])
     }
   })

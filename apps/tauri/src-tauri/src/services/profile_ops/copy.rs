@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub fn copy_profile(app: &AppHandle, profile_id: &str, requested_name: Option<&str>) -> Result<(), AppError> {
     let (mut profiles, _) = read_and_heal_profiles(app)?;
     let copy = copy_profile_value(&profiles, profile_id, requested_name)?;
@@ -58,7 +57,7 @@ mod copy_tests {
         assert_eq!(copy["name"], "Server (3)");
         assert!(copy.get("lastUsedAt").is_none());
         for key in ["parentId", "group", "privateKeyId", "jumpHostProfileIds"] { assert_eq!(copy[key], source[key]); }
-        let directory = std::env::temp_dir().join(format!("fileterm-copy-{}", uuid::Uuid::new_v4()));
+        let directory = std::env::temp_dir().join(format!("kimiterminal-copy-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&directory).unwrap();
         let path = directory.join("profile-secrets.json");
         let profiles = vec![source, copy];

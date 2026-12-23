@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Runtime monitoring state mirrors ResourceMonitoringState in packages/core.
 #[derive(Clone, Serialize, Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]

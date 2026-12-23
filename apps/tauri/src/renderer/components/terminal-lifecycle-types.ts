@@ -1,9 +1,8 @@
-// 本项目由 fileterm 二开而来。
 import type { Dispatch, SetStateAction } from 'react'
 import type { FitAddon } from '@xterm/addon-fit'
 import type { SearchAddon } from '@xterm/addon-search'
 import type { Terminal, ITheme } from '@xterm/xterm'
-import type { TerminalZoomOperation } from '@fileterm/core'
+import type { TerminalZoomOperation } from '@kimiterminal/core'
 import type { TerminalLogColorizer } from '../xterm-adapters/terminal-log-colorizer'
 
 export type MutableRef<T> = { current: T }

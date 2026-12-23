@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { ITerminalOptions } from '@xterm/xterm'
 
 export function getTerminalCompatibilityOptions(isWindowsPty: boolean): ITerminalOptions {

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Keep ownership of an in-flight open even after its caller times out.
 /// A semaphore bounds unresolved opens to one per collector/SSH session.
 async fn open_metrics_channel<H: russh::client::Handler + 'static>(

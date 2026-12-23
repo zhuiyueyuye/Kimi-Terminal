@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // SSH worker implementation fragments.
 //
 // The fragments are included into the existing `sessions::ssh::session`

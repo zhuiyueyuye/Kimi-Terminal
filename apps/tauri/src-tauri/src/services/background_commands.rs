@@ -1,9 +1,8 @@
-// 本项目由 fileterm 二开而来
 //! Bounded SSH command lifetime and output storage, independent of external agents.
-const FILETERM_REMOTE_COMMAND_LIMIT: &str = "FILETERM_REMOTE_COMMAND_LIMIT";
-const FILETERM_REMOTE_COMMAND_SESSION_LIMIT: &str = "FILETERM_REMOTE_COMMAND_SESSION_LIMIT";
-const FILETERM_REMOTE_COMMAND_NOT_FOUND: &str = "FILETERM_REMOTE_COMMAND_NOT_FOUND";
-const FILETERM_REMOTE_COMMAND_SCOPE_MISMATCH: &str = "FILETERM_REMOTE_COMMAND_SCOPE_MISMATCH";
+const KIMITERMINAL_REMOTE_COMMAND_LIMIT: &str = "KIMITERMINAL_REMOTE_COMMAND_LIMIT";
+const KIMITERMINAL_REMOTE_COMMAND_SESSION_LIMIT: &str = "KIMITERMINAL_REMOTE_COMMAND_SESSION_LIMIT";
+const KIMITERMINAL_REMOTE_COMMAND_NOT_FOUND: &str = "KIMITERMINAL_REMOTE_COMMAND_NOT_FOUND";
+const KIMITERMINAL_REMOTE_COMMAND_SCOPE_MISMATCH: &str = "KIMITERMINAL_REMOTE_COMMAND_SCOPE_MISMATCH";
 use serde::Serialize;
 use std::{collections::HashMap, sync::Arc, time::Duration};
 use tokio::time::timeout;
@@ -122,14 +121,14 @@ impl BackgroundRemoteCommandRegistry {
         let commands = self.commands.read().await;
         if commands.len() >= MAX_BACKGROUND_REMOTE_COMMANDS {
             return Err(format!(
-                "{FILETERM_REMOTE_COMMAND_LIMIT}: too many background remote commands"
+                "{KIMITERMINAL_REMOTE_COMMAND_LIMIT}: too many background remote commands"
             ));
         }
         if count_active_commands_for_tab(&commands, tab_id).await
             >= MAX_ACTIVE_BACKGROUND_REMOTE_COMMANDS_PER_TAB
         {
             return Err(format!(
-                "{FILETERM_REMOTE_COMMAND_SESSION_LIMIT}: tab has too many active background remote commands"
+                "{KIMITERMINAL_REMOTE_COMMAND_SESSION_LIMIT}: tab has too many active background remote commands"
             ));
         }
         Ok(())
@@ -174,7 +173,7 @@ impl BackgroundRemoteCommandRegistry {
                 drop(commands);
                 terminate_unregistered_command(&command).await;
                 return Err(format!(
-                    "{FILETERM_REMOTE_COMMAND_LIMIT}: too many background remote commands"
+                    "{KIMITERMINAL_REMOTE_COMMAND_LIMIT}: too many background remote commands"
                 ));
             }
             if count_active_commands_for_tab(&commands, &tab_id).await
@@ -183,7 +182,7 @@ impl BackgroundRemoteCommandRegistry {
                 drop(commands);
                 terminate_unregistered_command(&command).await;
                 return Err(format!(
-                    "{FILETERM_REMOTE_COMMAND_SESSION_LIMIT}: tab has too many active background remote commands"
+                    "{KIMITERMINAL_REMOTE_COMMAND_SESSION_LIMIT}: tab has too many active background remote commands"
                 ));
             }
             commands.insert(command_id.clone(), Arc::clone(&command));
@@ -338,11 +337,11 @@ impl BackgroundRemoteCommandRegistry {
             .get(command_id)
             .cloned()
             .ok_or_else(|| {
-                format!("{FILETERM_REMOTE_COMMAND_NOT_FOUND}: background command was not found")
+                format!("{KIMITERMINAL_REMOTE_COMMAND_NOT_FOUND}: background command was not found")
             })?;
         if command.tab_id != tab_id {
             return Err(format!(
-                "{FILETERM_REMOTE_COMMAND_SCOPE_MISMATCH}: command belongs to another session"
+                "{KIMITERMINAL_REMOTE_COMMAND_SCOPE_MISMATCH}: command belongs to another session"
             ));
         }
         Ok(command)

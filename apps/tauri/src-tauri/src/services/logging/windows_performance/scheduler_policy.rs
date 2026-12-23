@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub(super) const CONSUMER_CPU_LIMIT_100NS: u64 = 500_000;
 pub(super) const HELPER_CPU_LIMIT_100NS: u64 = 2_000_000;
 

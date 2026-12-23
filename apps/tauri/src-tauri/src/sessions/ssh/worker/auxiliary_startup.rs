@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 {
     // ── Probe platform ─────────────────────────────────────────────────────
     // 加 timeout：probe 内部最多 6 组串行探针（PTY-only server 会对每组

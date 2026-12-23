@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub async fn ensure_loaded(app: &AppHandle) -> Result<(), AppError> {
     let state = app.state::<crate::services::workspace::WorkspaceState>();
     let mut loaded = state.transfer_journal_loaded.lock().await;

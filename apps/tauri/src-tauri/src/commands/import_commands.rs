@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Font, SSH key, connection import/export, WebDAV, and S3 commands.
 #[tauri::command]
 pub fn app_list_imported_fonts(
@@ -153,10 +152,10 @@ pub async fn app_export_connections(app: AppHandle, format: String) -> Result<bo
     let extension = if format == "compatible" {
         "json"
     } else {
-        "fileterm.json"
+        "kimiterminal.json"
     };
     let Some(target) = rfd::AsyncFileDialog::new()
-        .set_file_name(format!("fileterm-connections.{extension}"))
+        .set_file_name(format!("kimiterminal-connections.{extension}"))
         .add_filter("JSON", &["json"])
         .save_file()
         .await

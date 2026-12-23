@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
 import { useEffect, useState } from 'react'
-import type { SshKeyFileSelection, SshKeyImportSource } from '@fileterm/core'
+import type { SshKeyFileSelection, SshKeyImportSource } from '@kimiterminal/core'
 import { AppIcon } from '../common/app-icon'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'
 import { DropdownSelect } from '../common/dropdown-select'

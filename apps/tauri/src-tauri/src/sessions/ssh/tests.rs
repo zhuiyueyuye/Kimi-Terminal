@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod tests {
     use super::{
@@ -156,9 +155,9 @@ mod tests {
 
     #[test]
     fn root_editor_write_is_staged_and_size_checked_before_commit() {
-        let write_command = root_editor_write_shell_command("/etc/.fileterm-edit", 42);
-        assert!(write_command.contains("base64 -d > '/etc/.fileterm-edit'"));
-        assert!(write_command.contains("wc -c < '/etc/.fileterm-edit'"));
+        let write_command = root_editor_write_shell_command("/etc/.kimiterminal-edit", 42);
+        assert!(write_command.contains("base64 -d > '/etc/.kimiterminal-edit'"));
+        assert!(write_command.contains("wc -c < '/etc/.kimiterminal-edit'"));
         assert!(write_command.contains("-eq 42"));
         assert!(!write_command.contains("tee"));
 
@@ -168,11 +167,11 @@ mod tests {
 
         let replace_command = root_replace_remote_file_command(
             "/etc",
-            "/etc/.fileterm-edit",
+            "/etc/.kimiterminal-edit",
             "/etc/sysctl.d/99-sysctl.conf",
         );
         assert!(replace_command.contains("readlink -f"));
-        assert!(replace_command.contains("mv -f -- '/etc/.fileterm-edit' \"$target\""));
+        assert!(replace_command.contains("mv -f -- '/etc/.kimiterminal-edit' \"$target\""));
     }
 
     #[test]
@@ -180,19 +179,19 @@ mod tests {
         let command = root_read_shell_command("/etc/issue");
         assert!(command.contains("set -e"));
         assert!(command.contains("base64 '/etc/issue' 2>/dev/null"));
-        assert!(command.contains("__FILETERM_READ_BASE64_START__"));
-        assert!(command.contains("__FILETERM_READ_BASE64_END__"));
+        assert!(command.contains("__KIMITERMINAL_READ_BASE64_START__"));
+        assert!(command.contains("__KIMITERMINAL_READ_BASE64_END__"));
 
         assert_eq!(
             extract_root_read_base64(
-                "sudo: warning: tty-less execution\n__FILETERM_READ_BASE64_START__\nSGVsbG8=\n__FILETERM_READ_BASE64_END__\n"
+                "sudo: warning: tty-less execution\n__KIMITERMINAL_READ_BASE64_START__\nSGVsbG8=\n__KIMITERMINAL_READ_BASE64_END__\n"
             )
             .unwrap(),
             "SGVsbG8="
         );
         assert_eq!(
             extract_root_read_base64(
-                "__FILETERM_READ_BASE64_START__\n__FILETERM_READ_BASE64_END__"
+                "__KIMITERMINAL_READ_BASE64_START__\n__KIMITERMINAL_READ_BASE64_END__"
             )
             .unwrap(),
             ""
@@ -916,7 +915,7 @@ mod tests {
         );
 
         let root =
-            std::env::temp_dir().join(format!("fileterm-tauri-sshd-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-tauri-sshd-{}", uuid::Uuid::new_v4()));
         let remote_dir = root.join("remote");
         std::fs::create_dir_all(&remote_dir).unwrap();
         let host_key = root.join("host-key");
@@ -1553,7 +1552,7 @@ mod tests {
         assert_eq!(
             suppress_shell_setup_echo(
                 &mut pending,
-                " '\\033]7;file:///home/user\\007'; }; __tdcwd\r\n\u{1b}]7;file:///home/user\u{7}\u{1b}]7777;FileTermReady\u{7}user@host:~$ ",
+                " '\\033]7;file:///home/user\\007'; }; __tdcwd\r\n\u{1b}]7;file:///home/user\u{7}\u{1b}]7777;KimiTerminalReady\u{7}user@host:~$ ",
             ),
             ""
         );
@@ -1595,15 +1594,15 @@ mod tests {
 
     #[test]
     fn shell_setup_uses_a_private_ready_marker_and_cleans_bash_history() {
-        assert!(SHELL_CWD_SETUP.contains("7777;FileTermReady"));
+        assert!(SHELL_CWD_SETUP.contains("7777;KimiTerminalReady"));
         assert!(SHELL_CWD_SETUP.contains("history -d"));
-        assert!(SHELL_CWD_SETUP.contains("__FILETERM_INTERNAL_SETUP_1"));
+        assert!(SHELL_CWD_SETUP.contains("__KIMITERMINAL_INTERNAL_SETUP_1"));
         // The guard itself must parse in fish. `${name-}` is POSIX-only and
         // would be echoed by fish when a PTY redraws the injected command.
         assert!(SHELL_CWD_SETUP.contains("test -z \"$FISH_VERSION\""));
         assert!(!SHELL_CWD_SETUP.contains("${FISH_VERSION-}"));
         assert!(SHELL_HOME_DIRECTORY_RECOVERY.contains("test -z \"$FISH_VERSION\""));
-        assert!(BUSYBOX_SHELL_CWD_SETUP.contains("7777;FileTermReady"));
+        assert!(BUSYBOX_SHELL_CWD_SETUP.contains("7777;KimiTerminalReady"));
     }
 
     #[test]
@@ -1668,7 +1667,7 @@ mod tests {
         assert_eq!(
             suppress_shell_setup_echo(
                 &mut pending,
-                " __tdcwd(){ printf '\\033]7;file:///home/u\\007';};__tdcwd\r\n\u{1b}]7;file:///home/u\u{7}\u{1b}]7777;FileTermReady\u{7}"
+                " __tdcwd(){ printf '\\033]7;file:///home/u\\007';};__tdcwd\r\n\u{1b}]7;file:///home/u\u{7}\u{1b}]7777;KimiTerminalReady\u{7}"
             ),
             ""
         );
@@ -1688,7 +1687,7 @@ mod tests {
         assert_eq!(
             suppress_shell_setup_echo(
                 &mut pending,
-                " __tdcwd(){ printf '\\033]7;file:///home/u\\007';};__tdcwd\r\n\u{1b}]7777;FileTermReady\u{7}"
+                " __tdcwd(){ printf '\\033]7;file:///home/u\\007';};__tdcwd\r\n\u{1b}]7777;KimiTerminalReady\u{7}"
             ),
             ""
         );
@@ -1710,7 +1709,7 @@ mod tests {
         assert_eq!(
             suppress_shell_setup_echo(
                 &mut pending,
-                " __tdcwd(){ printf '\\033]7;file:///home/u\\007';};__tdcwd\r\n\u{1b}]7;file:///home/u\u{7}\u{1b}]7777;FileTermReady\u{7}"
+                " __tdcwd(){ printf '\\033]7;file:///home/u\\007';};__tdcwd\r\n\u{1b}]7;file:///home/u\u{7}\u{1b}]7777;KimiTerminalReady\u{7}"
             ),
             ""
         );
@@ -1759,7 +1758,7 @@ mod tests {
         assert_eq!(
             suppress_shell_setup_echo(
                 &mut pending,
-                " __tdcwd(){ printf '\\033]7;file:///root\\007';};__tdcwd\r\n\u{1b}]7;file:///root\u{7}\u{1b}]7777;FileTermReady\u{7}"
+                " __tdcwd(){ printf '\\033]7;file:///root\\007';};__tdcwd\r\n\u{1b}]7;file:///root\u{7}\u{1b}]7777;KimiTerminalReady\u{7}"
             ),
             ""
         );
@@ -2057,7 +2056,7 @@ mod tests {
             RootFileAccessMethod::Su,
             &Some("root".to_string()),
             &cached_password,
-            "touch /etc/fileterm-test",
+            "touch /etc/kimiterminal-test",
         );
         assert!(command.starts_with("su -s /bin/sh -c "));
         assert!(!command.contains("sudo"));
@@ -2120,12 +2119,12 @@ mod tests {
     #[test]
     fn root_upload_command_preserves_resume_offset_and_target_parent() {
         assert_eq!(
-            root_upload_shell_command("/etc/fileterm/config.toml", 0),
-            "set -e\nmkdir -p '/etc/fileterm'\ncat > '/etc/fileterm/config.toml'"
+            root_upload_shell_command("/etc/kimiterminal/config.toml", 0),
+            "set -e\nmkdir -p '/etc/kimiterminal'\ncat > '/etc/kimiterminal/config.toml'"
         );
         assert_eq!(
-            root_upload_shell_command("/etc/fileterm/config.toml", 12),
-            "set -e\nmkdir -p '/etc/fileterm'\ncat >> '/etc/fileterm/config.toml'"
+            root_upload_shell_command("/etc/kimiterminal/config.toml", 12),
+            "set -e\nmkdir -p '/etc/kimiterminal'\ncat >> '/etc/kimiterminal/config.toml'"
         );
         assert_eq!(
             root_upload_shell_command("/etc/literal\\name", 0),
@@ -2136,27 +2135,27 @@ mod tests {
     #[test]
     fn root_stat_treats_a_missing_partial_as_an_empty_checkpoint() {
         assert_eq!(
-            root_stat_shell_command("/opt/applications/墙纸.JPG.fileterm-part"),
-            "if [ -e '/opt/applications/墙纸.JPG.fileterm-part' ] && [ ! -d '/opt/applications/墙纸.JPG.fileterm-part' ]; then stat -c '%s|%Y' -- '/opt/applications/墙纸.JPG.fileterm-part'; fi"
+            root_stat_shell_command("/opt/applications/墙纸.JPG.kimiterminal-part"),
+            "if [ -e '/opt/applications/墙纸.JPG.kimiterminal-part' ] && [ ! -d '/opt/applications/墙纸.JPG.kimiterminal-part' ]; then stat -c '%s|%Y' -- '/opt/applications/墙纸.JPG.kimiterminal-part'; fi"
         );
     }
 
     #[test]
     fn root_upload_staging_is_transferred_through_login_sftp() {
         assert!(is_root_upload_staging_path(
-            "/var/tmp/fileterm-root-upload-a57f-example.part"
+            "/var/tmp/kimiterminal-root-upload-a57f-example.part"
         ));
         assert!(is_root_upload_staging_path(
-            "/tmp/fileterm-root-upload-a57f-example.part"
+            "/tmp/kimiterminal-root-upload-a57f-example.part"
         ));
         assert!(!is_root_upload_staging_path(
-            "/opt/applications/墙纸.JPG.fileterm-part"
+            "/opt/applications/墙纸.JPG.kimiterminal-part"
         ));
     }
 
     #[test]
     fn su_pty_streaming_commands_frame_output_and_use_base64() {
-        let command = su_exec_command("base64 -d > '/etc/fileterm/config.toml'");
+        let command = su_exec_command("base64 -d > '/etc/kimiterminal/config.toml'");
         assert!(command.contains(SU_EXEC_OUTPUT_MARKER));
         assert_eq!(
             strip_su_exec_output(&format!(
@@ -2166,12 +2165,12 @@ mod tests {
             Ok("12|34\n")
         );
         assert_eq!(
-            root_upload_base64_shell_command("/etc/fileterm/config.toml", 0),
-            "set -e\nmkdir -p '/etc/fileterm'\nbase64 -d > '/etc/fileterm/config.toml'"
+            root_upload_base64_shell_command("/etc/kimiterminal/config.toml", 0),
+            "set -e\nmkdir -p '/etc/kimiterminal'\nbase64 -d > '/etc/kimiterminal/config.toml'"
         );
         assert_eq!(
-            root_upload_base64_shell_command("/etc/fileterm/config.toml", 12),
-            "set -e\nmkdir -p '/etc/fileterm'\nbase64 -d >> '/etc/fileterm/config.toml'"
+            root_upload_base64_shell_command("/etc/kimiterminal/config.toml", 12),
+            "set -e\nmkdir -p '/etc/kimiterminal'\nbase64 -d >> '/etc/kimiterminal/config.toml'"
         );
     }
 
@@ -2289,7 +2288,7 @@ mod tests {
 
     #[test]
     fn default_ssh_key_candidates_match_electron_precedence() {
-        let home = Path::new("/home/fileterm");
+        let home = Path::new("/home/kimiterminal");
         assert_eq!(
             default_ssh_key_paths(home),
             vec![

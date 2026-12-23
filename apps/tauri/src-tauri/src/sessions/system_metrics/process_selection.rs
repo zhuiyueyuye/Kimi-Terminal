@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Keep the global top 40 for every selectable column, not just CPU. The
 /// union is bounded to 120 rows before crossing SSH. Its command order is
 /// carried through the parser so browser locale collation cannot change which

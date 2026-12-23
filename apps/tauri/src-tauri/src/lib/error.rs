@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[derive(Debug, Error)]
 pub enum AppError {
     #[error("clipboard error: {0}")]

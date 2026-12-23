@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../../../components/common/material-icon/material-icon'
 import type { PointerEvent as ReactPointerEvent } from 'react'
-import type { FileTermDesktopApi, OverviewSectionId } from '@fileterm/core'
+import type { KimiTerminalDesktopApi, OverviewSectionId } from '@kimiterminal/core'
 import { managerDropClass } from '../../../common/manager-drag'
 import { targetsNestedManagerControl } from '../../../common/manager-interactions'
 import { SelectionControl } from '../../../common/selection-control'
@@ -10,7 +9,7 @@ import { useSettingsModalContext } from '../context'
 
 type OverviewContentSettingsContext = {
   t: LocaleMessages
-  desktopApi: FileTermDesktopApi | undefined
+  desktopApi: KimiTerminalDesktopApi | undefined
   overviewShowStats: boolean
   overviewShowRecent: boolean
   overviewShowAllConnections: boolean
@@ -67,8 +66,8 @@ export function OverviewContentSettingsSection() {
           <div
             aria-hidden="true"
             className="overview-preference-top-drop-zone"
-            data-fileterm-sort-id={overviewSectionOrder[0]}
-            data-fileterm-sort-kind="overview-section-top"
+            data-kimiterminal-sort-id={overviewSectionOrder[0]}
+            data-kimiterminal-sort-kind="overview-section-top"
           />
         ) : null}
         {overviewSectionOrder.map((sectionId) => {
@@ -87,8 +86,8 @@ export function OverviewContentSettingsSection() {
           return (
             <label
               className={`overview-preference-row ${isDragging ? 'dragging' : ''} ${managerDropClass(isDragOver, overviewDragPosition)}`}
-              data-fileterm-sort-id={sectionId}
-              data-fileterm-sort-kind="overview-section"
+              data-kimiterminal-sort-id={sectionId}
+              data-kimiterminal-sort-kind="overview-section"
               draggable={false}
               key={sectionId}
               onClick={(event) => {

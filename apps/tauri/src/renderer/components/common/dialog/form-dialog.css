@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 .modal-card.form-dialog {
   width: min(var(--form-dialog-width, 500px), calc(100vw - 32px));
   max-height: calc(100vh - 48px);

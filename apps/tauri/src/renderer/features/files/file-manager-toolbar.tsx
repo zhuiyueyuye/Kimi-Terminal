@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import type { Dispatch, SetStateAction } from 'react'
-import type { FilePaneMode, RemoteFileItem, SessionSnapshot, WorkspaceTab } from '@fileterm/core'
+import type { FilePaneMode, RemoteFileItem, SessionSnapshot, WorkspaceTab } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
 import { StableButtonLabel } from '../common/stable-button-content'

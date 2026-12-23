@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[tauri::command]
 pub fn app_read_local_file(
     file_path: String,

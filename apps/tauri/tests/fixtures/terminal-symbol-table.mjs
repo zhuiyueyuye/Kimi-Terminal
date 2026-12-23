@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // These widths are the table producer's contract, independent of xterm's provider.
 export const terminalSymbolCases = [
   ['A', 1], // ASCII controls for both wall styles.

@@ -14,11 +14,11 @@ Windows 接续已完成一次短测：真实 WebView2 确认并修复非活动�
 
 ## 接续提示词
 
-在 Windows 接续本分支，排查真实 FileTerm/Tauri WebView2 运行 Claude Code 后界面卡死和 GPU/native 内存增长。先保留本机未提交修改，读取 AGENTS.md、`docs/quality/desktop-ui-preview.md`、本交接及上述两份报告；不要覆盖现有会话或把浏览器夹具当成原生验收。
+在 Windows 接续本分支，排查真实 KimiTerminal/Tauri WebView2 运行 Claude Code 后界面卡死和 GPU/native 内存增长。先保留本机未提交修改，读取 AGENTS.md、`docs/quality/desktop-ui-preview.md`、本交接及上述两份报告；不要覆盖现有会话或把浏览器夹具当成原生验收。
 
 1. 识别当前项目开发进程的完整路径、工作目录、Vite 端口、版本和实际 renderer，记录 WebView2 与显卡驱动版本。优先复用已确认的开发进程，不启动旧打包版本替代。
 2. 开启“工作区”“性能与卡顿”“终端”详情，其他详情保持关闭，会话正文日志独立控制。保留匹配复现时间的 `app.log` / `app.log.1`。
-3. 记录相同 PID 及创建时间对应的 FileTerm/WebView2 进程 private bytes、working set；对应 `windows-native-health`、JS heap、图集页数/字节/字形数、解析与 ACK 积压、长帧和 React 异常。先区分 renderer、browser 和 GPU 进程，不能用整个进程组 RSS 直接替代单个 WebView2 私有内存。
+3. 记录相同 PID 及创建时间对应的 KimiTerminal/WebView2 进程 private bytes、working set；对应 `windows-native-health`、JS heap、图集页数/字节/字形数、解析与 ACK 积压、长帧和 React 异常。先区分 renderer、browser 和 GPU 进程，不能用整个进程组 RSS 直接替代单个 WebView2 私有内存。
 4. 优先真实 Claude Code 输出与输入交互；再做稳定颜色、持续 RGB、字体/字号变化、标签切换、文件区刷新对照，观察停止输出和关闭临时终端后是否稳定或回落。保护用户真实任务，用独立临时会话做销毁测试。
 5. 重点验证下述 GPU 纹理槽保留线索。需要修复时先留复现证据，在共享适配器解决根因，保留字体度量、原始颜色和滚动缓冲，避免自动重载窗口掩盖问题。
 6. Windows 上执行受影响回归及 AGENTS.md 门禁；如果 exe 被运行中会话占用，不强制终止用户任务。报告平台、构建、负载、内存来源、实际观测时长，以及没有验证的部分。不能仅凭 JS heap 或 CPU 图集稳定就宣布 native/GPU 问题已解决。
@@ -32,10 +32,10 @@ Windows 接续已完成一次短测：真实 WebView2 确认并修复非活动�
 Windows PowerShell 示例（依现有环境设置 Playwright/esbuild 模块与浏览器路径，不添加项目依赖）：
 
 ```powershell
-$env:FILETERM_RUNTIME_TRUECOLOR = '1'
-$env:FILETERM_RUNTIME_BATCHES = '3000'
-$env:FILETERM_RUNTIME_GPU_PROBE = '1'
-$env:FILETERM_RUNTIME_OUTPUT = Join-Path $env:TEMP 'fileterm-gpu-texture-windows.json'
+$env:KIMITERMINAL_RUNTIME_TRUECOLOR = '1'
+$env:KIMITERMINAL_RUNTIME_BATCHES = '3000'
+$env:KIMITERMINAL_RUNTIME_GPU_PROBE = '1'
+$env:KIMITERMINAL_RUNTIME_OUTPUT = Join-Path $env:TEMP 'kimiterminal-gpu-texture-windows.json'
 node apps/tauri/tests/browser/terminal-renderer-runtime-load.mjs
 ```
 

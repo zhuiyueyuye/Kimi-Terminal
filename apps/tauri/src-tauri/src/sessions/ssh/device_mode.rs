@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn is_network_device_profile(profile: &Value) -> bool {
     ConnectionCapabilities::is_network_device_profile(profile)
 }

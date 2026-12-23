@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来。
 import { shortcutBinding } from '../app/keyboard-shortcuts'
 import { trimTranscript } from '../xterm-adapters/terminal-transcript-replay'
 import { recoverTerminalRenderSurface, repaintTerminalRender } from '../xterm-adapters/terminal-render-recovery'
@@ -7,7 +6,7 @@ import { useCallback, type Dispatch, type SetStateAction } from 'react'
 import { type ITheme, type Terminal } from '@xterm/xterm'
 import { type FitAddon } from '@xterm/addon-fit'
 import { type SearchAddon } from '@xterm/addon-search'
-import { MAX_UI_ZOOM_PERCENT, MIN_UI_ZOOM_PERCENT } from '@fileterm/core'
+import { MAX_UI_ZOOM_PERCENT, MIN_UI_ZOOM_PERCENT } from '@kimiterminal/core'
 import { readClipboardText, writeClipboardText } from '../app/app-utils'
 import { getTerminalLogColorPalette, TerminalLogColorizer } from '../xterm-adapters/terminal-log-colorizer'
 import { scaleTerminalFontSizeForUiZoom } from '../app/ui-zoom'
@@ -104,7 +103,7 @@ export function useTerminalViewActions({
     copy: isMac ? '⌘C' : 'Ctrl+Shift+C',
     paste: isMac ? '⌘V' : 'Ctrl+Shift+V',
     find: shortcutBinding('find'),
-    ...splitPaneShortcutsForPlatform(window.fileterm?.platform)
+    ...splitPaneShortcutsForPlatform(window.kimiterminal?.platform)
   }
 
   const readColor = (name: string, fallback: string) =>
@@ -347,7 +346,7 @@ export function useTerminalViewActions({
   }
 
   const runSaveSessionLog = async () => {
-    const desktopApi = window.fileterm
+    const desktopApi = window.kimiterminal
     if (!desktopApi) {
       return
     }
@@ -591,7 +590,7 @@ export function useTerminalViewActions({
         return
       }
 
-      void window.fileterm?.resizeTerminal(
+      void window.kimiterminal?.resizeTerminal(
         tabIdRef.current,
         nextSize.cols,
         nextSize.rows,

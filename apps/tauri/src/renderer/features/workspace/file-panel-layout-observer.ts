@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { FILE_PANEL_SNAP_TARGET_SELECTORS } from './file-panel-snap'
 
 /** Observe sidebar layout without subscribing to terminal repaint mutations. */

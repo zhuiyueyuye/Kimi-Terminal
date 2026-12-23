@@ -1,13 +1,12 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState } from 'react'
 import type {
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   TransferTask,
   SshProfile,
   WorkspaceSessionSource,
   WorkspaceSnapshot,
   WorkspaceTab
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { isActiveTransfer, tabStatusClass } from '../../app/app-utils'
 import { TransferBar } from './transfer-bar'
 import { TransferPopover } from './transfer-popover'
@@ -39,7 +38,7 @@ export function TransferCenter({
   activeJumpHosts?: SshProfile[]
   activeRouteTarget?: SshProfile
   activeTabSource?: WorkspaceSessionSource | null
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   fullWidth: boolean
   isPending: boolean
   onHideToBackground?(tabId: string): void | Promise<void>

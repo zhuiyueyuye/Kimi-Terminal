@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /** Event Timing measures dispatch delay and time to the next paint, without input contents. */
 const INTERACTION_EVENTS = new Set([
   'keydown',

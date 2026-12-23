@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useRef } from 'react'
-import type { SshConnectionDefaults, TransferTask, UiPreferences } from '@fileterm/core'
+import type { SshConnectionDefaults, TransferTask, UiPreferences } from '@kimiterminal/core'
 import { t } from '../i18n'
 
 export function useLatestRef<T>(value: T) {

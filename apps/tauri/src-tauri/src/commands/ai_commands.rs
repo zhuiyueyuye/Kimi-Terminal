@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // AI provider, conversation, mode, preview, and chat commands.
 #[tauri::command]
 pub fn app_list_ai_providers(

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Profile IDs remain stable across renderer sessions, unlike runtime tab IDs.
 // Keep the scope aligned with the persisted file-panel ratio preferences.
 const TERMINAL_FONT_SIZE_UI_STATE_KEY = 'ui.terminal-font-sizes.v1'
@@ -19,7 +18,7 @@ let persistInFlight = false
 let persistRequested = false
 
 function getDesktopApi() {
-  return typeof window === 'undefined' ? undefined : window.fileterm
+  return typeof window === 'undefined' ? undefined : window.kimiterminal
 }
 
 export function clampTerminalFontSize(value: number) {

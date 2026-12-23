@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! OpenSSH client configuration (`~/.ssh/config`) resolution.
 //!
 //! A connection that uses `authType: "sshConfig"` only stores the `Host`

@@ -1,15 +1,14 @@
-// 本项目由 fileterm 二开而来
 import { useRef, type Dispatch, type FormEvent, type SetStateAction } from 'react'
 import type {
   CommandExecutionOptions,
   ConnectionProfile,
   CreateProfileInput,
   FilePaneMode,
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   WorkspaceSnapshot,
   WorkspaceTab
-} from '@fileterm/core'
-import { normalizeConnectionHost, validateConnectionHost } from '@fileterm/shared'
+} from '@kimiterminal/core'
+import { normalizeConnectionHost, validateConnectionHost } from '@kimiterminal/shared'
 import { settledResultsError } from '../app/app-utils'
 import type { ErrorDetails } from '../app/app-error-utils'
 import { t } from '../i18n'
@@ -20,7 +19,7 @@ type ErrorFormatter = (scope: string, error: unknown, details?: ErrorDetails) =>
 type ErrorReporter = (scope: string, error: unknown, details?: ErrorDetails) => void
 
 export type AppDataOperationsOptions = {
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   isCommandFormWindow: boolean
   isConnectionFormWindow: boolean
   form: CreateProfileInput

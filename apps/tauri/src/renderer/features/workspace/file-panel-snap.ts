@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 export const FILE_PANEL_SNAP_TARGETS = ['disk-header', 'system-title', 'process-tabs', 'network-panel'] as const
 
 export type FilePanelSnapTarget = (typeof FILE_PANEL_SNAP_TARGETS)[number]

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { createPortal } from 'react-dom'
 import { Children, cloneElement, isValidElement, useEffect, useId, useRef, type ReactNode } from 'react'
 import { Button } from '../button/button'

@@ -1,10 +1,9 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 import ts from 'typescript'
-import * as shared from '@fileterm/shared'
+import * as shared from '@kimiterminal/shared'
 import * as queue from '../src/renderer/hooks/ssh-interaction-queue.ts'
 import {
   acceptConnectionTestHostTrust,
@@ -82,7 +81,7 @@ function hookHarness(file, dependencies) {
       Error,
       require(name) {
         if (name === 'react') return react
-        if (name === '@fileterm/shared') return shared
+        if (name === '@kimiterminal/shared') return shared
         if (name === '../i18n') return { t: {} }
         if (name in dependencies) return dependencies[name]
         throw new Error('Unexpected dependency: ' + name)

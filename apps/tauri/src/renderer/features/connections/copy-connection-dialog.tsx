@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来。
 import { useState, type FormEvent } from 'react'
-import type { ConnectionProfile } from '@fileterm/core'
+import type { ConnectionProfile } from '@kimiterminal/core'
 import { Button } from '../../components/common/button/button'
 import { Dialog } from '../../components/common/dialog/dialog'
 import { Input } from '../../components/common/input/input'

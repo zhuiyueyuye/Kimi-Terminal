@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // MCP bridge, CLI, policy, and JSON-RPC tests.
 #[cfg(test)]
 mod tests {
@@ -13,13 +12,13 @@ mod tests {
         ActionApprovalSource, BridgeProgress, BridgeRequest, McpAccessPolicy, McpVisibility,
         McpVisibilityScope, EXECUTION_MODE_BACKGROUND, EXECUTION_MODE_VISIBLE_TERMINAL,
         MCP_BRIDGE_TIMEOUT, MCP_CONNECTION_WAIT_TIMEOUT, MCP_JSONRPC_PROTOCOL_VERSION,
-        FILETERM_AGENT_CONTRACT_VERSION,
-        FILETERM_REQUEST_QUEUE_FULL,
-        FILETERM_MCP_BRIDGE_BACKPRESSURE, FILETERM_MCP_BRIDGE_DISCONNECTED,
-        FILETERM_MCP_BRIDGE_UNAVAILABLE,
+        KIMITERMINAL_AGENT_CONTRACT_VERSION,
+        KIMITERMINAL_REQUEST_QUEUE_FULL,
+        KIMITERMINAL_MCP_BRIDGE_BACKPRESSURE, KIMITERMINAL_MCP_BRIDGE_DISCONNECTED,
+        KIMITERMINAL_MCP_BRIDGE_UNAVAILABLE,
         BACKGROUND_REMOTE_SAVE_PASSWORD_UNSUPPORTED, DEFAULT_BACKGROUND_REMOTE_EXEC_TIMEOUT_MS,
-        FILETERM_REMOTE_COMMAND_LIMIT, FILETERM_REMOTE_COMMAND_NOT_FOUND,
-        FILETERM_REMOTE_COMMAND_SCOPE_MISMATCH, FILETERM_REMOTE_COMMAND_SESSION_LIMIT,
+        KIMITERMINAL_REMOTE_COMMAND_LIMIT, KIMITERMINAL_REMOTE_COMMAND_NOT_FOUND,
+        KIMITERMINAL_REMOTE_COMMAND_SCOPE_MISMATCH, KIMITERMINAL_REMOTE_COMMAND_SESSION_LIMIT,
         MAX_BACKGROUND_REMOTE_EXEC_TIMEOUT_MS,
         NETWORK_DEVICE_COMMAND_INVALID, NETWORK_DEVICE_CWD_UNSUPPORTED,
         NETWORK_DEVICE_REMOTE_EXEC_UNSUPPORTED, SUDO_PASSWORD_CANCELLED, SUDO_PASSWORD_NEEDED,
@@ -221,7 +220,7 @@ mod tests {
     #[test]
     fn tools_are_prefixed_and_have_strict_schemas() {
         for tool in tool_definitions() {
-            assert!(tool["name"].as_str().unwrap().starts_with("fileterm_"));
+            assert!(tool["name"].as_str().unwrap().starts_with("kimiterminal_"));
             assert_eq!(tool["inputSchema"]["additionalProperties"], false);
             assert_eq!(tool["outputSchema"]["type"], "object");
             assert!(tool["description"]
@@ -232,18 +231,18 @@ mod tests {
         }
         let read_tool = tool_definitions()
             .into_iter()
-            .find(|tool| tool["name"] == "fileterm_read_remote_file")
+            .find(|tool| tool["name"] == "kimiterminal_read_remote_file")
             .unwrap();
         assert_eq!(read_tool["annotations"]["readOnlyHint"], true);
         let write_tool = tool_definitions()
             .into_iter()
-            .find(|tool| tool["name"] == "fileterm_write_remote_file")
+            .find(|tool| tool["name"] == "kimiterminal_write_remote_file")
             .unwrap();
         assert_eq!(write_tool["annotations"]["readOnlyHint"], false);
         assert_eq!(write_tool["annotations"]["destructiveHint"], true);
         let remote_tool = tool_definitions()
             .into_iter()
-            .find(|tool| tool["name"] == "fileterm_execute_remote_command")
+            .find(|tool| tool["name"] == "kimiterminal_execute_remote_command")
             .unwrap();
         assert!(remote_tool["description"]
             .as_str()
@@ -292,7 +291,7 @@ mod tests {
 
         let open_tool = tool_definitions()
             .into_iter()
-            .find(|tool| tool["name"] == "fileterm_open_connection")
+            .find(|tool| tool["name"] == "kimiterminal_open_connection")
             .unwrap();
         assert_eq!(
             open_tool["inputSchema"]["required"],
@@ -309,7 +308,7 @@ mod tests {
 
         let visible_tool = tool_definitions()
             .into_iter()
-            .find(|tool| tool["name"] == "fileterm_execute_visible_command")
+            .find(|tool| tool["name"] == "kimiterminal_execute_visible_command")
             .unwrap();
         assert_eq!(
             visible_tool["inputSchema"]["required"],
@@ -326,7 +325,7 @@ mod tests {
 
         let command_list_tool = tool_definitions()
             .into_iter()
-            .find(|tool| tool["name"] == "fileterm_list_remote_commands")
+            .find(|tool| tool["name"] == "kimiterminal_list_remote_commands")
             .unwrap();
         assert_eq!(
             command_list_tool["inputSchema"]["required"],
@@ -340,7 +339,7 @@ mod tests {
 
         let transfer_wait_tool = tool_definitions()
             .into_iter()
-            .find(|tool| tool["name"] == "fileterm_wait_for_transfer")
+            .find(|tool| tool["name"] == "kimiterminal_wait_for_transfer")
             .unwrap();
         assert_eq!(
             transfer_wait_tool["inputSchema"]["required"],
@@ -353,7 +352,7 @@ mod tests {
 
         let start_tool = tool_definitions()
             .into_iter()
-            .find(|tool| tool["name"] == "fileterm_start_remote_command")
+            .find(|tool| tool["name"] == "kimiterminal_start_remote_command")
             .unwrap();
         assert!(start_tool["description"]
             .as_str()
@@ -374,7 +373,7 @@ mod tests {
 
         let background_read_tool = tool_definitions()
             .into_iter()
-            .find(|tool| tool["name"] == "fileterm_read_remote_command")
+            .find(|tool| tool["name"] == "kimiterminal_read_remote_command")
             .unwrap();
         assert_eq!(background_read_tool["annotations"]["readOnlyHint"], true);
         assert_eq!(
@@ -383,8 +382,8 @@ mod tests {
         );
 
         for command_tool in [
-            "fileterm_terminate_remote_command",
-            "fileterm_close_remote_command",
+            "kimiterminal_terminate_remote_command",
+            "kimiterminal_close_remote_command",
         ] {
             let tool = tool_definitions()
                 .into_iter()
@@ -397,14 +396,14 @@ mod tests {
         }
         assert!(tool_definitions()
             .into_iter()
-            .find(|tool| tool["name"] == "fileterm_terminate_remote_command")
+            .find(|tool| tool["name"] == "kimiterminal_terminate_remote_command")
             .unwrap()["description"]
             .as_str()
             .unwrap()
             .contains("same SSH channel"));
         assert!(tool_definitions()
             .into_iter()
-            .find(|tool| tool["name"] == "fileterm_close_remote_command")
+            .find(|tool| tool["name"] == "kimiterminal_close_remote_command")
             .unwrap()["description"]
             .as_str()
             .unwrap()
@@ -482,7 +481,7 @@ mod tests {
         };
         let destructive_command = BridgeRequest {
             action: "execute_remote_command".to_string(),
-            params: json!({ "command": "rm -rf /tmp/fileterm" }),
+            params: json!({ "command": "rm -rf /tmp/kimiterminal" }),
             ..request.clone()
         };
         let restart_command = BridgeRequest {
@@ -566,7 +565,7 @@ mod tests {
         assert!(tools.len() >= 20);
         let contract = tools
             .iter()
-            .find(|tool| tool["name"] == "fileterm_get_agent_contract")
+            .find(|tool| tool["name"] == "kimiterminal_get_agent_contract")
             .expect("Agent contract tool should be discoverable");
         assert!(contract["description"]
             .as_str()
@@ -604,32 +603,32 @@ mod tests {
         assert!(instructions.contains("ask the user"));
         assert!(instructions.contains("sudo/su"));
         assert!(instructions.contains("progress/log notification"));
-        assert!(instructions.contains("fileterm_execute_visible_command"));
+        assert!(instructions.contains("kimiterminal_execute_visible_command"));
         assert!(instructions.contains("non-active"));
         assert!(instructions.contains("execution_mode"));
-        assert!(instructions.contains("fileterm_start_remote_command"));
+        assert!(instructions.contains("kimiterminal_start_remote_command"));
         assert!(instructions.contains("increasing offset"));
         assert!(instructions.contains("safeToRetry"));
-        assert!(instructions.contains("fileterm_get_agent_contract"));
+        assert!(instructions.contains("kimiterminal_get_agent_contract"));
         assert!(instructions.contains("MUST FOLLOW"));
         assert_eq!(
-            result["_meta"]["fileterm"]["agentContractVersion"],
-            FILETERM_AGENT_CONTRACT_VERSION
+            result["_meta"]["kimiterminal"]["agentContractVersion"],
+            KIMITERMINAL_AGENT_CONTRACT_VERSION
         );
         assert_eq!(
-            result["_meta"]["fileterm"]["agentContract"]["contractVersion"],
-            FILETERM_AGENT_CONTRACT_VERSION
+            result["_meta"]["kimiterminal"]["agentContract"]["contractVersion"],
+            KIMITERMINAL_AGENT_CONTRACT_VERSION
         );
         assert_eq!(
-            result["capabilities"]["experimental"]["filetermAgentContract"]["tool"],
-            "fileterm_get_agent_contract"
+            result["capabilities"]["experimental"]["kimiterminalAgentContract"]["tool"],
+            "kimiterminal_get_agent_contract"
         );
     }
 
     #[test]
     fn agent_contract_exposes_transport_ids_workflows_and_recovery_rules() {
         let contract = agent_contract();
-        assert_eq!(contract["contractVersion"], FILETERM_AGENT_CONTRACT_VERSION);
+        assert_eq!(contract["contractVersion"], KIMITERMINAL_AGENT_CONTRACT_VERSION);
         assert_eq!(contract["transport"]["mcp"]["reuseProcess"], true);
         assert_eq!(contract["transport"]["cliJsonl"]["reuseProcess"], true);
         assert!(contract["transport"]["cliJsonl"]["responseCorrelation"]
@@ -647,7 +646,7 @@ mod tests {
         );
         assert_eq!(contract["transport"]["oneShotCli"]["agentUse"], "manual-or-script-only");
         assert_eq!(contract["identifiers"]["bridgeIds"]["visibleToAgent"], false);
-        assert_eq!(contract["workflows"]["longCommand"][0]["mcpTool"], "fileterm_start_remote_command");
+        assert_eq!(contract["workflows"]["longCommand"][0]["mcpTool"], "kimiterminal_start_remote_command");
         assert!(contract["rules"]
             .as_array()
             .unwrap()
@@ -667,11 +666,11 @@ mod tests {
     fn continuation_metadata_gives_an_unambiguous_next_action() {
         let start = command_start_agent_metadata("tab-1", "command-1");
         assert_eq!(start["acceptedOnce"], true);
-        assert_eq!(start["next"]["mcpTool"], "fileterm_read_remote_command");
+        assert_eq!(start["next"]["mcpTool"], "kimiterminal_read_remote_command");
         assert_eq!(start["next"]["cliJsonlAction"], "read_remote_command");
         assert_eq!(start["next"]["cliCommand"], "read-remote-command");
         assert_eq!(start["next"]["arguments"]["offset"], 0);
-        assert_eq!(start["doNotCall"][0], "fileterm_start_remote_command");
+        assert_eq!(start["doNotCall"][0], "kimiterminal_start_remote_command");
 
         let running = json!({
             "tabId": "tab-1",
@@ -680,7 +679,7 @@ mod tests {
             "running": true
         });
         let running_agent = background_command_agent_metadata(&running, "read");
-        assert_eq!(running_agent["next"]["mcpTool"], "fileterm_read_remote_command");
+        assert_eq!(running_agent["next"]["mcpTool"], "kimiterminal_read_remote_command");
         assert_eq!(running_agent["next"]["cliJsonlAction"], "read_remote_command");
         assert_eq!(running_agent["next"]["arguments"]["offset"], 128);
 
@@ -691,7 +690,7 @@ mod tests {
             "running": false
         });
         let finished_agent = background_command_agent_metadata(&finished, "read");
-        assert_eq!(finished_agent["next"]["mcpTool"], "fileterm_close_remote_command");
+        assert_eq!(finished_agent["next"]["mcpTool"], "kimiterminal_close_remote_command");
         assert_eq!(finished_agent["next"]["cliJsonlAction"], "close_remote_command");
         assert_eq!(finished_agent["replayPolicy"], "never-restart");
 
@@ -704,7 +703,7 @@ mod tests {
         }));
         assert_eq!(visible["state"], "visible-command-accepted");
         assert_eq!(visible["terminalOwnsLifecycle"], true);
-        assert_eq!(visible["doNotCall"][0], "fileterm_execute_visible_command");
+        assert_eq!(visible["doNotCall"][0], "kimiterminal_execute_visible_command");
     }
 
     #[test]
@@ -712,16 +711,16 @@ mod tests {
         let uncertain = agent_error_metadata(
             "start_remote_command",
             &json!({ "tab_id": "tab-1" }),
-            "FILETERM_MCP_BRIDGE_DISCONNECTED: bridge session closed",
+            "KIMITERMINAL_MCP_BRIDGE_DISCONNECTED: bridge session closed",
         );
         assert_eq!(uncertain["retryable"], true);
         assert_eq!(uncertain["safeToRetry"], false);
         assert_eq!(uncertain["outcome"], "unknown");
-        assert_eq!(uncertain["recovery"]["mcpTool"], "fileterm_list_remote_commands");
+        assert_eq!(uncertain["recovery"]["mcpTool"], "kimiterminal_list_remote_commands");
         assert_eq!(uncertain["recovery"]["cliJsonlAction"], "list_remote_commands");
         assert_eq!(
             uncertain["recovery"]["mustNotCall"][0],
-            "fileterm_start_remote_command"
+            "kimiterminal_start_remote_command"
         );
 
         let read = agent_error_metadata(
@@ -732,32 +731,32 @@ mod tests {
                 "offset": 128,
                 "wait_ms": 10000
             }),
-            "FILETERM_MCP_BRIDGE_DISCONNECTED: bridge session closed",
+            "KIMITERMINAL_MCP_BRIDGE_DISCONNECTED: bridge session closed",
         );
         assert_eq!(read["safeToRetry"], true);
         assert_eq!(read["recovery"]["type"], "retry-same-read");
-        assert_eq!(read["recovery"]["mcpTool"], "fileterm_read_remote_command");
+        assert_eq!(read["recovery"]["mcpTool"], "kimiterminal_read_remote_command");
         assert_eq!(read["recovery"]["arguments"]["offset"], 128);
 
         let wait = agent_error_metadata(
             "wait_for_connection",
             &json!({ "operation_id": "operation-1", "timeout_ms": 10000 }),
-            "FILETERM_CONNECTION_WAIT_TIMEOUT: still connecting",
+            "KIMITERMINAL_CONNECTION_WAIT_TIMEOUT: still connecting",
         );
         assert_eq!(wait["safeToRetry"], true);
         assert_eq!(wait["recovery"]["type"], "wait-same-operation");
         assert_eq!(wait["recovery"]["arguments"]["operation_id"], "operation-1");
-        assert_eq!(wait["recovery"]["mustNotCall"][0], "fileterm_open_connection");
+        assert_eq!(wait["recovery"]["mustNotCall"][0], "kimiterminal_open_connection");
 
         let open = agent_error_metadata(
             "open_connection",
             &json!({ "profile_id": "profile-1" }),
-            "FILETERM_MCP_BRIDGE_DISCONNECTED: bridge session closed",
+            "KIMITERMINAL_MCP_BRIDGE_DISCONNECTED: bridge session closed",
         );
         assert_eq!(open["safeToRetry"], false);
         assert_eq!(open["outcome"], "unknown");
-        assert_eq!(open["recovery"]["mcpTool"], "fileterm_get_session_context");
-        assert_eq!(open["recovery"]["mustNotCall"][0], "fileterm_open_connection");
+        assert_eq!(open["recovery"]["mcpTool"], "kimiterminal_get_session_context");
+        assert_eq!(open["recovery"]["mustNotCall"][0], "kimiterminal_open_connection");
 
         let input = agent_error_metadata(
             "execute_remote_command",
@@ -778,12 +777,12 @@ mod tests {
             "result": { "inputRequired": true }
         }));
         assert_eq!(visible["next"]["type"], "finish-input-in-visible-terminal");
-        assert_eq!(input["recovery"]["mustNotCall"][0], "fileterm_execute_remote_command");
+        assert_eq!(input["recovery"]["mustNotCall"][0], "kimiterminal_execute_remote_command");
 
         let queue = agent_error_metadata(
             "start_remote_command",
             &json!({ "tab_id": "tab-1" }),
-            FILETERM_REQUEST_QUEUE_FULL,
+            KIMITERMINAL_REQUEST_QUEUE_FULL,
         );
         assert_eq!(queue["retryable"], true);
         assert_eq!(queue["safeToRetry"], true);
@@ -827,23 +826,23 @@ mod tests {
     #[test]
     fn tool_arguments_reject_unknown_or_non_object_fields() {
         assert!(
-            validate_tool_arguments("fileterm_list_connections", &json!({ "secret": true }))
+            validate_tool_arguments("kimiterminal_list_connections", &json!({ "secret": true }))
                 .is_err()
         );
-        assert!(validate_tool_arguments("fileterm_get_agent_contract", &json!({})).is_ok());
+        assert!(validate_tool_arguments("kimiterminal_get_agent_contract", &json!({})).is_ok());
         assert!(validate_tool_arguments(
-            "fileterm_get_agent_contract",
+            "kimiterminal_get_agent_contract",
             &json!({ "tab_id": "unexpected" })
         )
         .is_err());
-        assert!(validate_tool_arguments("fileterm_get_session_context", &json!("bad")).is_err());
+        assert!(validate_tool_arguments("kimiterminal_get_session_context", &json!("bad")).is_err());
         assert!(validate_tool_arguments(
-            "fileterm_execute_unsupported_legacy_tool",
+            "kimiterminal_execute_unsupported_legacy_tool",
             &json!({ "command": "sudo id" })
         )
         .is_err());
         assert!(validate_tool_arguments(
-            "fileterm_wait_for_transfer",
+            "kimiterminal_wait_for_transfer",
             &json!({
                 "transfer_id": "transfer-1",
                 "timeout_ms": 30_000
@@ -851,7 +850,7 @@ mod tests {
         )
         .is_ok());
         assert!(validate_tool_arguments(
-            "fileterm_wait_for_connection",
+            "kimiterminal_wait_for_connection",
             &json!({
                 "operation_id": "connection-1",
                 "timeout_ms": 30_000
@@ -859,12 +858,12 @@ mod tests {
         )
         .is_ok());
         assert!(validate_tool_arguments(
-            "fileterm_open_connection",
+            "kimiterminal_open_connection",
             &json!({ "profile_id": "profile-1" })
         )
         .is_err());
         assert!(validate_tool_arguments(
-            "fileterm_open_connection",
+            "kimiterminal_open_connection",
             &json!({
                 "profile_id": "profile-1",
                 "execution_mode": EXECUTION_MODE_BACKGROUND
@@ -872,17 +871,17 @@ mod tests {
         )
         .is_ok());
         assert!(validate_tool_arguments(
-            "fileterm_execute_visible_command",
+            "kimiterminal_execute_visible_command",
             &json!({ "tab_id": "tab-1", "command": "uname -a" })
         )
         .is_ok());
         assert!(validate_tool_arguments(
-            "fileterm_start_remote_command",
+            "kimiterminal_start_remote_command",
             &json!({ "tab_id": "tab-1", "command": "docker compose up -d" })
         )
         .is_ok());
         assert!(validate_tool_arguments(
-            "fileterm_start_remote_command",
+            "kimiterminal_start_remote_command",
             &json!({
                 "tab_id": "tab-1",
                 "command": "docker compose up -d",
@@ -891,7 +890,7 @@ mod tests {
         )
         .is_err());
         assert!(validate_tool_arguments(
-            "fileterm_read_remote_command",
+            "kimiterminal_read_remote_command",
             &json!({
                 "tab_id": "tab-1",
                 "command_id": "command-1",
@@ -901,17 +900,17 @@ mod tests {
         )
         .is_ok());
         assert!(validate_tool_arguments(
-            "fileterm_close_remote_command",
+            "kimiterminal_close_remote_command",
             &json!({ "tab_id": "tab-1", "command_id": "command-1" })
         )
         .is_ok());
         assert!(validate_tool_arguments(
-            "fileterm_list_remote_commands",
+            "kimiterminal_list_remote_commands",
             &json!({ "tab_id": "tab-1", "limit": 10, "offset": 0 })
         )
         .is_ok());
         assert!(validate_tool_arguments(
-            "fileterm_delete_remote_path",
+            "kimiterminal_delete_remote_path",
             &json!({
                 "tab_id": "tab-1",
                 "target_path": "/tmp/link",
@@ -944,7 +943,7 @@ mod tests {
     #[test]
     fn tool_errors_include_stable_codes_and_retry_semantics() {
         let unavailable = tool_error_result(
-            "fileterm_execute_remote_command",
+            "kimiterminal_execute_remote_command",
             &json!({ "tab_id": "tab-1" }),
             "REMOTE_INTERACTIVE_INPUT_REQUIRED: finish the operation in the visible SSH terminal"
                 .to_string(),
@@ -956,13 +955,13 @@ mod tests {
         assert_eq!(unavailable["structuredContent"]["error"]["retryable"], true);
 
         let rejected = tool_error_result(
-            "fileterm_execute_remote_command",
+            "kimiterminal_execute_remote_command",
             &json!({ "tab_id": "tab-1" }),
             "Kimi Terminal external operation was rejected by the user".to_string(),
         );
         assert_eq!(
             rejected["structuredContent"]["error"]["code"],
-            "FILETERM_OPERATION_REJECTED"
+            "KIMITERMINAL_OPERATION_REJECTED"
         );
         assert_eq!(rejected["structuredContent"]["error"]["retryable"], false);
     }
@@ -1063,7 +1062,7 @@ mod tests {
             .expect("logging notification should encode");
         let notification: Value = serde_json::from_slice(&output).unwrap();
         assert_eq!(notification["method"], "notifications/message");
-        assert_eq!(notification["params"]["logger"], "fileterm");
+        assert_eq!(notification["params"]["logger"], "kimiterminal");
     }
 
     #[test]
@@ -1073,7 +1072,7 @@ mod tests {
             Some(json!("progress-1")),
         );
         assert_eq!(progress.status, "input-required");
-        assert_eq!(progress.code, "FILETERM_ACTION_APPROVAL_REQUIRED");
+        assert_eq!(progress.code, "KIMITERMINAL_ACTION_APPROVAL_REQUIRED");
         assert!(progress.message.contains("main window"));
         assert_eq!(progress.progress_token, Some(json!("progress-1")));
     }
@@ -1093,8 +1092,8 @@ mod tests {
         );
         assert!(mcp_error_is_retryable("SSH_CREDENTIALS_NEEDED"));
         assert_eq!(
-            mcp_error_code("FILETERM_CONNECTION_OPERATION_NOT_FOUND: missing"),
-            "FILETERM_CONNECTION_OPERATION_NOT_FOUND"
+            mcp_error_code("KIMITERMINAL_CONNECTION_OPERATION_NOT_FOUND: missing"),
+            "KIMITERMINAL_CONNECTION_OPERATION_NOT_FOUND"
         );
         assert_eq!(
             mcp_error_code(NETWORK_DEVICE_REMOTE_EXEC_UNSUPPORTED),
@@ -1114,41 +1113,41 @@ mod tests {
         );
         assert!(!mcp_error_is_retryable(VISIBLE_TERMINAL_COMMAND_INVALID));
         assert_eq!(
-            mcp_error_code("FILETERM_REMOTE_COMMAND_NOT_FOUND: missing"),
-            FILETERM_REMOTE_COMMAND_NOT_FOUND
+            mcp_error_code("KIMITERMINAL_REMOTE_COMMAND_NOT_FOUND: missing"),
+            KIMITERMINAL_REMOTE_COMMAND_NOT_FOUND
         );
-        assert!(!mcp_error_is_retryable(FILETERM_REMOTE_COMMAND_NOT_FOUND));
+        assert!(!mcp_error_is_retryable(KIMITERMINAL_REMOTE_COMMAND_NOT_FOUND));
         assert_eq!(
-            mcp_error_code("FILETERM_REMOTE_COMMAND_SCOPE_MISMATCH: wrong tab"),
-            FILETERM_REMOTE_COMMAND_SCOPE_MISMATCH
+            mcp_error_code("KIMITERMINAL_REMOTE_COMMAND_SCOPE_MISMATCH: wrong tab"),
+            KIMITERMINAL_REMOTE_COMMAND_SCOPE_MISMATCH
         );
-        assert!(!mcp_error_is_retryable(FILETERM_REMOTE_COMMAND_SCOPE_MISMATCH));
+        assert!(!mcp_error_is_retryable(KIMITERMINAL_REMOTE_COMMAND_SCOPE_MISMATCH));
         assert_eq!(
             mcp_error_code("BACKGROUND_REMOTE_SAVE_PASSWORD_UNSUPPORTED: detached command"),
             BACKGROUND_REMOTE_SAVE_PASSWORD_UNSUPPORTED
         );
         assert!(!mcp_error_is_retryable(BACKGROUND_REMOTE_SAVE_PASSWORD_UNSUPPORTED));
-        assert!(mcp_error_is_retryable(FILETERM_REMOTE_COMMAND_LIMIT));
+        assert!(mcp_error_is_retryable(KIMITERMINAL_REMOTE_COMMAND_LIMIT));
         assert_eq!(
-            mcp_error_code("FILETERM_REMOTE_COMMAND_SESSION_LIMIT: tab is busy"),
-            FILETERM_REMOTE_COMMAND_SESSION_LIMIT
+            mcp_error_code("KIMITERMINAL_REMOTE_COMMAND_SESSION_LIMIT: tab is busy"),
+            KIMITERMINAL_REMOTE_COMMAND_SESSION_LIMIT
         );
-        assert!(mcp_error_is_retryable(FILETERM_REMOTE_COMMAND_SESSION_LIMIT));
+        assert!(mcp_error_is_retryable(KIMITERMINAL_REMOTE_COMMAND_SESSION_LIMIT));
         assert_eq!(
-            mcp_error_code("FILETERM_MCP_BRIDGE_DISCONNECTED: bridge session closed"),
-            FILETERM_MCP_BRIDGE_DISCONNECTED
+            mcp_error_code("KIMITERMINAL_MCP_BRIDGE_DISCONNECTED: bridge session closed"),
+            KIMITERMINAL_MCP_BRIDGE_DISCONNECTED
         );
-        assert!(mcp_error_is_retryable(FILETERM_MCP_BRIDGE_DISCONNECTED));
+        assert!(mcp_error_is_retryable(KIMITERMINAL_MCP_BRIDGE_DISCONNECTED));
         assert_eq!(
-            mcp_error_code("FILETERM_MCP_BRIDGE_BACKPRESSURE: queue is full"),
-            FILETERM_MCP_BRIDGE_BACKPRESSURE
+            mcp_error_code("KIMITERMINAL_MCP_BRIDGE_BACKPRESSURE: queue is full"),
+            KIMITERMINAL_MCP_BRIDGE_BACKPRESSURE
         );
-        assert!(mcp_error_is_retryable(FILETERM_MCP_BRIDGE_BACKPRESSURE));
+        assert!(mcp_error_is_retryable(KIMITERMINAL_MCP_BRIDGE_BACKPRESSURE));
         assert_eq!(
-            mcp_error_code("FILETERM_MCP_BRIDGE_UNAVAILABLE: recovery cooling down"),
-            FILETERM_MCP_BRIDGE_UNAVAILABLE
+            mcp_error_code("KIMITERMINAL_MCP_BRIDGE_UNAVAILABLE: recovery cooling down"),
+            KIMITERMINAL_MCP_BRIDGE_UNAVAILABLE
         );
-        assert!(mcp_error_is_retryable(FILETERM_MCP_BRIDGE_UNAVAILABLE));
+        assert!(mcp_error_is_retryable(KIMITERMINAL_MCP_BRIDGE_UNAVAILABLE));
     }
 
     #[test]

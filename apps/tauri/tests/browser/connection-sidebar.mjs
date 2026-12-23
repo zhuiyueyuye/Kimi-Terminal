@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, getComputedStyle */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -20,12 +19,12 @@ writeFileSync(
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {App} from '${root}apps/tauri/src/renderer/app';
-import {profiles,preferences,installPreviewApi} from '${root}apps/tauri/previews/connection-sidebar/preview-data';
+import {profiles,preferences,installPreviewApi} from '${root}apps/tauri/tests/browser/preview-data';
 import {applyThemeVariables} from '${root}apps/tauri/src/renderer/app/theme-config';
 import {setLocale} from '${root}apps/tauri/src/renderer/i18n';
 import '${root}apps/tauri/src/renderer/styles/index.css';
 installPreviewApi();
-const base=window.fileterm;
+const base=window.kimiterminal;
 const remoteFiles=[...Array.from({length:80},(_,i)=>({name:'dir-'+String(i).padStart(3,'0'),path:'/srv/dir-'+String(i).padStart(3,'0'),type:'folder',size:0,permission:'drwxr-xr-x',modified:'2026-12-08'})),{name:'logs',path:'/srv/logs',type:'folder',size:0,permission:'drwxr-xr-x',modified:'2026-12-08'}, {name:'deploy.sh',path:'/srv/deploy.sh',type:'file',size:42,permission:'-rw-r--r--',modified:'2026-12-08'}];
 const makeTab=p=>({id:p.id,profileId:p.id,title:p.name,sessionType:'ssh',layout:'terminal-file',status:'connected',source:'saved'});
 const makeSession=p=>({remoteCapabilities:{protocol:'sftp',protocolVersion:'3',extensions:[],checksumAlgorithms:[],serverCopy:true,symlink:true,hardlink:true},tabId:p.id,profileId:p.id,connected:true,remotePath:'/srv',remoteFiles,terminalTranscript:'root@fedora:~$ ',followShellCwd:true,shellCwd:'/srv',capabilities:{terminal:true,files:true,tunnels:true,resourceMonitoring:false}});
@@ -55,9 +54,9 @@ const api={
   onTerminalData:()=>()=>{},
   openRemoteDirectory:async()=>snapshot,
 };
-window.fileterm=new Proxy(api,{get(target,key){return key in target?target[key]:base[key]}});
+window.kimiterminal=new Proxy(api,{get(target,key){return key in target?target[key]:base[key]}});
 window.setTheme=theme=>applyThemeVariables(theme);
-setLocale('zhCN');applyThemeVariables('fileterm-dark');document.documentElement.dataset.platform='win32';
+setLocale('zhCN');applyThemeVariables('kimiterminal-dark');document.documentElement.dataset.platform='win32';
 createRoot(document.getElementById('root')).render(<App initialUiPreferences={preferences}/>);
 `
 )
@@ -187,7 +186,7 @@ try {
   assert.ok(await page.locator('.connection-sidebar').isHidden())
   await page.keyboard.press('Control+Shift+Enter')
   assert.equal((await box('.connection-sidebar')).width, 420)
-  for (const theme of ['fileterm-dark', 'fileterm-light', 'codex-dark', 'codex-light']) {
+  for (const theme of ['kimiterminal-dark', 'kimiterminal-light', 'codex-dark', 'codex-light']) {
     await page.evaluate((value) => window.setTheme(value), theme)
     for (const width of [1280, 920]) {
       await page.setViewportSize({ width, height: 800 })
@@ -218,7 +217,7 @@ try {
   await page.screenshot({ path: join(directory, 'narrow-280.png') })
   await page.setViewportSize({ width: 1280, height: 800 })
   for (let i = 0; i < 7; i++) await resizer.press('ArrowRight')
-  await page.evaluate(() => window.setTheme('fileterm-dark'))
+  await page.evaluate(() => window.setTheme('kimiterminal-dark'))
   await page.setViewportSize({ width: 1280, height: 800 })
   await manager.click()
   const managerRow = page.locator('.connection-manager-modal .manager-row').filter({ hasText: '数据库服务器' }).first()

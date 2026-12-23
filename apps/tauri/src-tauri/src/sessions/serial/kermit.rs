@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Classic, short-packet Kermit adapter.
 //!
 //! This intentionally implements the required stop-and-wait core (S/F/D/Z/B,
@@ -701,6 +700,6 @@ mod tests {
     }
 
     fn temporary_path(label: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("fileterm-serial-{label}-{}", uuid::Uuid::new_v4()))
+        std::env::temp_dir().join(format!("kimiterminal-serial-{label}-{}", uuid::Uuid::new_v4()))
     }
 }

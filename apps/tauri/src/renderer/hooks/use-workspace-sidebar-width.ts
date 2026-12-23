@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useState } from 'react'
 import { DEFAULT_SIDEBAR_WIDTH, retainOpenTabUiState } from '../app/app-shell-utils'
 

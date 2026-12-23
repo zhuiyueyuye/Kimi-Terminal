@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[derive(Debug, PartialEq, Eq)]
 struct RemoteUploadPlan {
     upload_path: String,

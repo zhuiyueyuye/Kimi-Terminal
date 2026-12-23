@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// A connection that survives this window is considered stable. Reconnect
 /// attempts are reset only after a stable connection has existed; a server or
 /// middlebox that accepts SSH and immediately drops it therefore cannot reset

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import {
   useCallback,
   useEffect,
@@ -21,7 +20,7 @@ export type DropdownOption = {
 // macOS 原生下拉框视觉已经足够好，且与系统语义一致；Windows / Linux 原生
 // select 样式与主题脱节，因此仅在这两个平台走自绘 DropdownSelect。需要富内容
 // 菜单的调用方可显式 forceCustomMenu，保证三端显示同一套菜单。
-const useNativeSelect = () => window.fileterm?.platform === 'darwin'
+const useNativeSelect = () => window.kimiterminal?.platform === 'darwin'
 
 export function DropdownSelect({
   id,

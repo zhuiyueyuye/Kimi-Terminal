@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::*;
 use serde_json::json;
 use std::net::TcpListener;
@@ -222,7 +221,7 @@ fn cancellation_is_routed_to_the_matching_bridge_request() {
         call.join()
             .expect("cancelled call should join")
             .unwrap_err(),
-        super::super::super::FILETERM_CLI_JSONL_REQUEST_CANCELLED
+        super::super::super::KIMITERMINAL_CLI_JSONL_REQUEST_CANCELLED
     );
     cancel_seen_receiver
         .recv_timeout(Duration::from_secs(2))
@@ -443,7 +442,7 @@ fn mcp_final_result_retains_prompt_lifecycle_when_host_ignores_notifications() {
     for status in ["input-completed", "cancelled", "timed-out"] {
         let mut ignore_notifications = |_progress: &BridgeProgress| {};
         let result = call_tool_with_cancellation(
-            &json!({"name": "fileterm_execute_remote_command", "arguments": {"tab_id": "tab-test", "command": "sudo true"}}),
+            &json!({"name": "kimiterminal_execute_remote_command", "arguments": {"tab_id": "tab-test", "command": "sudo true"}}),
             &mut ignore_notifications, None, &client,
         ).unwrap();
         let content = &result["structuredContent"];

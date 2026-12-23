@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use sha2::Digest;
 use std::{
     env, fs,
@@ -136,7 +135,7 @@ fn refresh_shortcut_icons_now(app: &AppHandle, variant: &str) -> Result<(), Stri
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
     let version = app.package_info().version.to_string();
-    let icon_path = icon_directory.join(format!("fileterm-{version}-{variant}-{digest}.ico"));
+    let icon_path = icon_directory.join(format!("kimiterminal-{version}-{variant}-{digest}.ico"));
     let icon_matches = fs::read(&icon_path).is_ok_and(|current| current == icon_bytes);
     if !icon_matches {
         fs::write(&icon_path, &icon_bytes).map_err(|error| error.to_string())?;
@@ -217,7 +216,7 @@ fn refresh_shortcuts_in_directories(
                 Err(error)
                     if path.file_stem().is_some_and(|name| {
                         name.eq_ignore_ascii_case("Kimi Terminal")
-                            || name.eq_ignore_ascii_case("FileTerm")
+                            || name.eq_ignore_ascii_case("KimiTerminal")
                     }) =>
                 {
                     crate::services::logging::warn(
@@ -446,10 +445,10 @@ mod tests {
     }
 
     #[test]
-    fn shell_link_icon_refresh_only_changes_fileterm_links_and_keeps_targets() {
+    fn shell_link_icon_refresh_only_changes_kimiterminal_links_and_keeps_targets() {
         let _apartment = ComApartment::initialize().unwrap();
         let temp_dir = env::temp_dir().join(format!(
-            "fileterm-shell-link-test-{}-{}",
+            "kimiterminal-shell-link-test-{}-{}",
             std::process::id(),
             uuid::Uuid::new_v4()
         ));
@@ -457,7 +456,7 @@ mod tests {
         let shortcut_path = temp_dir.join("Kimi Terminal.lnk");
         let icon_directory = temp_dir.join("icons");
         fs::create_dir_all(&icon_directory).unwrap();
-        let icon_path = icon_directory.join("fileterm-test.ico");
+        let icon_path = icon_directory.join("kimiterminal-test.ico");
         fs::write(&icon_path, shell_icon_bytes("classic")).unwrap();
         let executable = env::current_exe().unwrap();
 
@@ -543,7 +542,7 @@ mod tests {
         };
 
         let temp_dir = env::temp_dir().join(format!(
-            "fileterm-icon-payload-test-{}-{}",
+            "kimiterminal-icon-payload-test-{}-{}",
             std::process::id(),
             uuid::Uuid::new_v4()
         ));

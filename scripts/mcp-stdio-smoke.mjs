@@ -1,11 +1,10 @@
-// 本项目由 fileterm 二开而来
 import { spawn } from 'node:child_process'
 
-const binary = process.argv[2] || process.env.FILETERM_MCP_BINARY
+const binary = process.argv[2] || process.env.KIMITERMINAL_MCP_BINARY
 const REQUEST_TIMEOUT_MS = 10_000
 
 if (!binary) {
-  console.error('Usage: node scripts/mcp-stdio-smoke.mjs <fileterm-binary>')
+  console.error('Usage: node scripts/mcp-stdio-smoke.mjs <kimiterminal-binary>')
   process.exitCode = 2
 } else {
   await runSmoke(binary)
@@ -76,11 +75,11 @@ async function runSmoke(binaryPath) {
       params: {
         protocolVersion: '2025-03-26',
         capabilities: {},
-        clientInfo: { name: 'fileterm-package-smoke', version: '1.0.0' }
+        clientInfo: { name: 'kimiterminal-package-smoke', version: '1.0.0' }
       }
     })
     assert(initialize.result?.protocolVersion, 'initialize did not negotiate a protocol version')
-    assert(initialize.result?.serverInfo?.name === 'fileterm-mcp-server', 'unexpected MCP server name')
+    assert(initialize.result?.serverInfo?.name === 'kimiterminal-mcp-server', 'unexpected MCP server name')
 
     const toolsList = await request(child, pending, nextRequestId++, {
       jsonrpc: '2.0',
@@ -91,23 +90,23 @@ async function runSmoke(binaryPath) {
     assert(Array.isArray(tools), 'tools/list did not return a tool array')
     const byName = new Map(tools.map((tool) => [tool.name, tool]))
     const requiredTools = [
-      'fileterm_list_connections',
-      'fileterm_open_connection',
-      'fileterm_activate_session',
-      'fileterm_execute_remote_command',
-      'fileterm_start_remote_command',
-      'fileterm_read_remote_command',
-      'fileterm_terminate_remote_command',
-      'fileterm_close_remote_command',
-      'fileterm_execute_visible_command'
+      'kimiterminal_list_connections',
+      'kimiterminal_open_connection',
+      'kimiterminal_activate_session',
+      'kimiterminal_execute_remote_command',
+      'kimiterminal_start_remote_command',
+      'kimiterminal_read_remote_command',
+      'kimiterminal_terminate_remote_command',
+      'kimiterminal_close_remote_command',
+      'kimiterminal_execute_visible_command'
     ]
     for (const name of requiredTools) {
       assert(byName.has(name), `tools/list is missing ${name}`)
     }
 
-    const remoteProperties = byName.get('fileterm_execute_remote_command').inputSchema?.properties ?? {}
-    const backgroundStart = byName.get('fileterm_start_remote_command')
-    const backgroundRead = byName.get('fileterm_read_remote_command')
+    const remoteProperties = byName.get('kimiterminal_execute_remote_command').inputSchema?.properties ?? {}
+    const backgroundStart = byName.get('kimiterminal_start_remote_command')
+    const backgroundRead = byName.get('kimiterminal_read_remote_command')
     assert(
       backgroundStart.inputSchema?.properties?.timeout_ms?.maximum === 6 * 60 * 60 * 1000,
       'background start schema has an invalid timeout maximum'
@@ -121,7 +120,7 @@ async function runSmoke(binaryPath) {
       backgroundRead.inputSchema?.properties?.wait_ms?.maximum === 30_000,
       'background read schema has an invalid wait maximum'
     )
-    const openTool = byName.get('fileterm_open_connection')
+    const openTool = byName.get('kimiterminal_open_connection')
     assert(
       openTool.inputSchema?.required?.includes('execution_mode'),
       'open connection schema must require execution_mode'
@@ -150,15 +149,15 @@ async function runSmoke(binaryPath) {
     }
 
     assert(
-      /REMOTE_INTERACTIVE_INPUT_REQUIRED/i.test(byName.get('fileterm_execute_remote_command').description ?? ''),
+      /REMOTE_INTERACTIVE_INPUT_REQUIRED/i.test(byName.get('kimiterminal_execute_remote_command').description ?? ''),
       'remote exec description does not describe the fail-closed interactive-input result'
     )
     assert(
-      /NETWORK_DEVICE_REMOTE_EXEC_UNSUPPORTED/i.test(byName.get('fileterm_execute_remote_command').description ?? ''),
+      /NETWORK_DEVICE_REMOTE_EXEC_UNSUPPORTED/i.test(byName.get('kimiterminal_execute_remote_command').description ?? ''),
       'remote exec description does not describe the network-device route boundary'
     )
     assert(
-      /already-active visible SSH terminal/i.test(byName.get('fileterm_execute_visible_command').description ?? ''),
+      /already-active visible SSH terminal/i.test(byName.get('kimiterminal_execute_visible_command').description ?? ''),
       'visible exec description does not require an active terminal'
     )
 

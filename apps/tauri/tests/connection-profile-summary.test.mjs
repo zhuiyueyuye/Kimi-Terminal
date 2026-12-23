@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -7,7 +6,7 @@ import ts from 'typescript'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import * as jsxRuntime from 'react/jsx-runtime'
-import { DEFAULT_OVERVIEW_SECTION_ORDER } from '@fileterm/core'
+import { DEFAULT_OVERVIEW_SECTION_ORDER } from '@kimiterminal/core'
 
 const exports = {}
 vm.runInNewContext(
@@ -59,7 +58,7 @@ function loadComponent(path, dependencies) {
 test('recent and all-connection cards display serial framing instead of network credentials', () => {
   const tree = loadComponent('../src/renderer/features/connections/connection-tree.ts', {})
   const { OverviewPage } = loadComponent('../src/renderer/features/workspace/overview-page.tsx', {
-    '@fileterm/core': { DEFAULT_OVERVIEW_SECTION_ORDER },
+    '@kimiterminal/core': { DEFAULT_OVERVIEW_SECTION_ORDER },
     '../../i18n': { t: new Proxy({}, { get: (_target, key) => key }) },
     '../../app/connection-profile-summary': exports,
     '../connections/connection-tree': tree,

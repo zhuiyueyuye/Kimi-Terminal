@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::*;
 
 /// Follow the worker's real capture -> per-method-cache update boundary.

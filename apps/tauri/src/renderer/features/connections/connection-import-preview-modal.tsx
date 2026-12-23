@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
 import { useMemo, useRef, useState } from 'react'
-import type { ConnectionImportConflictStrategy, ConnectionImportPlan } from '@fileterm/core'
+import type { ConnectionImportConflictStrategy, ConnectionImportPlan } from '@kimiterminal/core'
 import { formatMessage, t } from '../../i18n'
 import { CloseButton } from '../common/close-button'
 import { DropdownSelect } from '../common/dropdown-select'

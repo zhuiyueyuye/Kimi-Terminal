@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Process-local Copilot mode state and mode controls.
 fn default_schema_version() -> u32 {
     CONFIG_SCHEMA_VERSION

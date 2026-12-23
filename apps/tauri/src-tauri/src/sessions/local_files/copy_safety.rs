@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn validate_local_name(name: &str) -> Result<(), AppError> {
     use std::path::Component;
 
@@ -237,7 +236,7 @@ mod copy_safety_tests {
     #[test]
     fn creating_a_file_never_truncates_an_existing_file() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-create-safety-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-create-safety-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&root).unwrap();
         let directory = root.to_string_lossy().into_owned();
         app_create_local_file(directory.clone(), "file".into()).unwrap();
@@ -263,7 +262,7 @@ mod copy_safety_tests {
     #[test]
     fn copy_rejects_self_alias_and_nested_destination() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-copy-safety-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-copy-safety-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(root.join("source")).unwrap();
         fs::write(root.join("source/file"), b"keep").unwrap();
         assert!(app_copy_local_path(
@@ -284,7 +283,7 @@ mod copy_safety_tests {
     #[test]
     fn copy_rejects_a_hard_link_to_the_source_file() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-copy-hard-link-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-copy-hard-link-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&root).unwrap();
         let source = root.join("source");
         let alias = root.join("alias");
@@ -304,7 +303,7 @@ mod copy_safety_tests {
     #[test]
     fn copy_rejects_a_nested_hard_link_destination_without_mutating_it() {
         let root = std::env::temp_dir().join(format!(
-            "fileterm-copy-nested-hard-link-{}",
+            "kimiterminal-copy-nested-hard-link-{}",
             uuid::Uuid::new_v4()
         ));
         let source = root.join("source");
@@ -330,7 +329,7 @@ mod copy_safety_tests {
     fn copy_rejects_a_symlink_destination_instead_of_following_it() {
         use std::os::unix::fs::symlink;
         let root = std::env::temp_dir().join(format!(
-            "fileterm-copy-symlink-destination-{}",
+            "kimiterminal-copy-symlink-destination-{}",
             uuid::Uuid::new_v4()
         ));
         let source = root.join("source");
@@ -355,7 +354,7 @@ mod copy_safety_tests {
         use std::ffi::CString;
         use std::os::unix::ffi::OsStrExt;
         let root = std::env::temp_dir().join(format!(
-            "fileterm-copy-special-file-{}",
+            "kimiterminal-copy-special-file-{}",
             uuid::Uuid::new_v4()
         ));
         let source = root.join("source");
@@ -380,7 +379,7 @@ mod copy_safety_tests {
         use std::os::unix::ffi::OsStrExt;
         use std::os::unix::fs::FileTypeExt;
         let root = std::env::temp_dir().join(format!(
-            "fileterm-copy-special-destination-{}",
+            "kimiterminal-copy-special-destination-{}",
             uuid::Uuid::new_v4()
         ));
         let source = root.join("source");
@@ -406,7 +405,7 @@ mod copy_safety_tests {
     fn cross_volume_copy_preserves_dangling_and_cyclic_links() {
         use std::os::unix::fs::symlink;
         let root =
-            std::env::temp_dir().join(format!("fileterm-move-links-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-move-links-{}", uuid::Uuid::new_v4()));
         let src = root.join("src");
         let dst = root.join("dst");
         fs::create_dir_all(&src).unwrap();
@@ -427,7 +426,7 @@ mod copy_safety_tests {
     #[test]
     fn mount_cleanup_never_removes_contents_of_a_remaining_share() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-mount-safety-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-mount-safety-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&root).unwrap();
         fs::write(root.join("keep"), b"remote data").unwrap();
         remove_empty_mount_directory(&root);

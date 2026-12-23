@@ -29,7 +29,7 @@
 
 ### 2.0 SSH shell 初始化回显（Refs #264）
 
-- 使用带语法高亮、长命令重绘的 bash/zsh 配置连接，确认登录 banner 和提示符正常显示，内部 `__tdcwd` / `FileTermReady` 脚本及截断的 ANSI 颜色参数不出现在终端或 transcript 中。
+- 使用带语法高亮、长命令重绘的 bash/zsh 配置连接，确认登录 banner 和提示符正常显示，内部 `__tdcwd` / `KimiTerminalReady` 脚本及截断的 ANSI 颜色参数不出现在终端或 transcript 中。
 - 在初始化期间输入命令，确认输入等待初始化完成后按顺序执行；正常输入、`cd` 目录跟随和 sudo/su 用户状态同步正常。
 - 回归覆盖累计回显超过 16 KiB、单包超限、UTF-8 多字节内容、跨包 ready marker（BEL / ST）、已显示与暂存提示符两条启动路径，以及 marker 缺失后的超时恢复。
 - 缓冲上限只限制保留的回显，不代表脚本已完成；达到上限后继续过滤，完成标记与现有超时负责结束初始化等待。
@@ -131,13 +131,13 @@ Last login: ...
 在终端里输出一些可搜索内容、URL、宽字符和 Emoji：
 
 ```bash
-printf 'FileTerm search Search\nhttps://example.com\nPowerline 字符 Emoji 😀\n'
+printf 'KimiTerminal search Search\nhttps://example.com\nPowerline 字符 Emoji 😀\n'
 ```
 
 通过标准：
 
 - `Ctrl+Shift+F`（macOS 也相同）打开终端内搜索框，不触发文件编辑器搜索。
-- `Ctrl+F` 原样交给当前 shell / 远程 CLI，不打开 FileTerm 搜索；重点验证 readline、Codex、OpenCode、Claude Code、Qwen Code、Kimi Code 等输入框。
+- `Ctrl+F` 原样交给当前 shell / 远程 CLI，不打开 KimiTerminal 搜索；重点验证 readline、Codex、OpenCode、Claude Code、Qwen Code、Kimi Code 等输入框。
 - 搜索支持上一条/下一条，`Aa` 能切换大小写，`.*` 能切换正则。
 - HTTP/HTTPS 链接悬停可识别，点击能打开链接。
 - 中文、Powerline 字符和 Emoji 不明显挤压或造成光标错位。
@@ -148,8 +148,8 @@ printf 'FileTerm search Search\nhttps://example.com\nPowerline 字符 Emoji 😀
 至少准备一个本地终端和一个 SSH 终端；在其中运行一个持续刷新或全屏 TUI（例如 Codex、OpenCode、Claude Code、Qwen Code、Kimi Code、`vim`），然后反复执行：
 
 - 在本地、SSH、分屏 pane 之间来回切换 20 次以上。
-- 切换后在普通 shell scrollback 中上滚、下滚、拖动 FileTerm 滚动条，再回到底部。
-- 在 alternate screen 中滚轮，确认由 TUI 的 mouse reporting / alternate-scroll 语义处理，不被 FileTerm 搜索或自绘滚动条截走。
+- 切换后在普通 shell scrollback 中上滚、下滚、拖动 KimiTerminal 滚动条，再回到底部。
+- 在 alternate screen 中滚轮，确认由 TUI 的 mouse reporting / alternate-scroll 语义处理，不被 KimiTerminal 搜索或自绘滚动条截走。
 - 切换期间拖动窗口、改变分屏比例，再切回原标签页。
 
 通过标准：
@@ -211,7 +211,7 @@ hydration 是“启动体验补偿”，不是实时终端同步机制
 
 ```txt
 实时 PTY 数据保持原样 -> xterm 解析
-renderer 只做 FileTerm 固定文案本地化，不做控制序列修补
+renderer 只做 KimiTerminal 固定文案本地化，不做控制序列修补
 ```
 
 ### 4.2 xterm cols 必须和后端 PTY cols 完全一致
@@ -343,7 +343,7 @@ spans、合并文本、特殊符号/CJK/组合字符混排、部分选区前景�
 同时检查 CJK/组合字符列宽、部分选区、反显、备用 buffer、字号/尺寸变化、销毁和空闲收敛。
 几何回归由 `terminal-box-drawing.test.mjs` 纳入 renderer 门禁。
 
-原生 FileTerm Dev 本地终端可运行 `node apps/tauri/tests/fixtures/terminal-box-drawing.mjs`
+原生 KimiTerminal Dev 本地终端可运行 `node apps/tauri/tests/fixtures/terminal-box-drawing.mjs`
 （从仓库根目录运行，或使用文件绝对路径）。该程序仅输出 QA 表格/ANSI/特殊符号，窗口改变
 尺寸时重绘，`Ctrl+C` 结束。通过真实鼠标拖选、终端字号与窗口大小变化复查，不能只看浏览器。
 非整数 DPI 下细线至少占一 CSS 像素，再取整到设备像素，避免小字号变成不足一 CSS 像素的发丝线。

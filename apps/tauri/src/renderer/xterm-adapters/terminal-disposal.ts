@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { WebglAddon } from '@xterm/addon-webgl'
 import type { Terminal } from '@xterm/xterm'
 

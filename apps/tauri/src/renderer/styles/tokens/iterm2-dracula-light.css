@@ -1,9 +1,8 @@
-/* 本项目由 fileterm 二开而来 */
 /* Dracula Light reference tokens.
  * Palette source and attribution: docs/quality/iterm2-color-scheme-attribution.md.
  */
 
-:root[data-theme='fileterm-light'][data-theme-preset='iterm2-dracula'] {
+:root[data-theme='kimiterminal-light'][data-theme-preset='iterm2-dracula'] {
   /* Solid tinted canvas and sections, tinted panels, controls, and input surfaces. */
   --ref-surface-canvas: #f4f4f6;
   --ref-surface-sidebar: #f2f1f5;

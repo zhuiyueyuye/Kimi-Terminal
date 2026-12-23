@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { ConnectionProfile } from '@fileterm/core'
+import type { ConnectionProfile } from '@kimiterminal/core'
 
 export function connectionProfileSummary(profile: ConnectionProfile): string {
   if (profile.type !== 'serial') return `${profile.username}@${profile.host}`

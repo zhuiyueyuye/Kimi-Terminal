@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn default_ssh_key_paths(home_directory: &Path) -> Vec<PathBuf> {
     DEFAULT_SSH_KEY_FILES
         .iter()

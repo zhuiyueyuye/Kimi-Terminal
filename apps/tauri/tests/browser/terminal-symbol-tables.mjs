@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, requestAnimationFrame, NodeFilter */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -19,7 +18,7 @@ const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'play
 const sharp = require(process.env.SHARP_MODULE_PATH || 'sharp')
 const root = new URL('../../../../', import.meta.url)
 const source = new URL('../../src/renderer/', import.meta.url)
-const artifacts = process.env.TERMINAL_TABLE_ARTIFACT_DIR || mkdtempSync(join(tmpdir(), 'fileterm-symbol-tables-'))
+const artifacts = process.env.TERMINAL_TABLE_ARTIFACT_DIR || mkdtempSync(join(tmpdir(), 'kimiterminal-symbol-tables-'))
 console.log('Table artifacts:', artifacts)
 const engine = process.env.PLAYWRIGHT_ENGINE === 'webkit' ? webkit : chromium
 const browser = await engine.launch({

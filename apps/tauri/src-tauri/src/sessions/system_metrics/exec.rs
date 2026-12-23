@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub async fn probe_remote_platform<H: Handler>(handle: &Handle<H>) -> String {
     probe_remote_platform_for_session(handle, None).await
 }
@@ -53,7 +52,7 @@ pub(crate) async fn probe_remote_platform_for_session_with_transport<H: Handler>
     let (posix_result, used_pty) = run_probe_command(
         handle,
         "posix",
-        "sh -lc 'printf \"__FILETERM_PROBE_START__\\n\"; uname -s 2>/dev/null; shell_exe=$(readlink /proc/$$/exe 2>/dev/null || readlink /bin/sh 2>/dev/null || true); case \"$shell_exe\" in *busybox*) printf \"busybox\\n\" ;; esac; if [ -f /etc/openwrt_release ]; then printf \"openwrt\\n\"; fi; if [ -r /etc/centos-release ] || [ -r /etc/redhat-release ] || [ -r /etc/fedora-release ]; then printf \"linux\\n\"; fi; printf \"__FILETERM_PROBE_END__\\n\"'",
+        "sh -lc 'printf \"__KIMITERMINAL_PROBE_START__\\n\"; uname -s 2>/dev/null; shell_exe=$(readlink /proc/$$/exe 2>/dev/null || readlink /bin/sh 2>/dev/null || true); case \"$shell_exe\" in *busybox*) printf \"busybox\\n\" ;; esac; if [ -f /etc/openwrt_release ]; then printf \"openwrt\\n\"; fi; if [ -r /etc/centos-release ] || [ -r /etc/redhat-release ] || [ -r /etc/fedora-release ]; then printf \"linux\\n\"; fi; printf \"__KIMITERMINAL_PROBE_END__\\n\"'",
         tab_id,
         request_pty,
     )
@@ -318,7 +317,7 @@ fn log_probe_result(
 }
 
 /// Classify the body of the POSIX probe (the text between
-/// `__FILETERM_PROBE_START__` and `__FILETERM_PROBE_END__`) into a platform
+/// `__KIMITERMINAL_PROBE_START__` and `__KIMITERMINAL_PROBE_END__`) into a platform
 /// label. Returns `None` when no known marker is present so the caller can
 /// fall through to the Windows probes.
 ///
@@ -945,8 +944,8 @@ pub async fn exec_command_with_stdin<H: Handler>(
 }
 
 fn extract_probe_body(raw: &str) -> Option<String> {
-    let start_marker = "__FILETERM_PROBE_START__";
-    let end_marker = "__FILETERM_PROBE_END__";
+    let start_marker = "__KIMITERMINAL_PROBE_START__";
+    let end_marker = "__KIMITERMINAL_PROBE_END__";
     let start = raw.find(start_marker)?;
     let end = raw.find(end_marker)?;
     if end <= start {

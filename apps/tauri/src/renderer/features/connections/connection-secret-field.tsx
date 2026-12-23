@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useState } from 'react'
 import { t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'

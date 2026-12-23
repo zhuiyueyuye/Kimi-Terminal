@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来。
 import { matchesShortcut } from '../app/keyboard-shortcuts'
 import { isTerminalResponseSequence, stripHydratedTerminalResponses } from '../xterm-adapters/terminal-responses'
 import { createTerminalInputCompatibility } from '../xterm-adapters/terminal-input-compat'

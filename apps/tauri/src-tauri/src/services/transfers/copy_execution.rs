@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn resolve_copy_tabs(
     app: &AppHandle,
     task: &TransferTask,
@@ -129,7 +128,7 @@ async fn scan_copy_manifest(
             files.push(TransferManifestEntry {
                 relative_path: relative,
                 source_path: path,
-                partial_path: format!("{target}.{}.fileterm-part", task.id),
+                partial_path: format!("{target}.{}.kimiterminal-part", task.id),
                 destination_path: target,
                 staging_path: None,
                 source_identity: identity,

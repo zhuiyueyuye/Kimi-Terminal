@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -113,7 +112,7 @@ test('connected and connecting tabs close immediately by mouse and shortcut', as
 })
 
 test('custom shortcuts replace defaults and reject reserved, duplicate and imported invalid chords', () => {
-  const keyboard = load('app/keyboard-shortcuts.ts', {}, { window: { fileterm: { platform: 'win32' } } })
+  const keyboard = load('app/keyboard-shortcuts.ts', {}, { window: { kimiterminal: { platform: 'win32' } } })
   const key = (key, options = {}) => ({
     key,
     code: 'Key' + key.toUpperCase(),

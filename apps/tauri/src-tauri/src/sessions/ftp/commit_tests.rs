@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::*;
 use std::collections::HashMap;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};

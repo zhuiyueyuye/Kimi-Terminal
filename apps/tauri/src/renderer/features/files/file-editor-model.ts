@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { editor } from 'monaco-editor'
-import type { FileContentSnapshot, RemoteSystemPlatform } from '@fileterm/core'
+import type { FileContentSnapshot, RemoteSystemPlatform } from '@kimiterminal/core'
 
 export function loadFileEditorModel(
   model: editor.ITextModel,

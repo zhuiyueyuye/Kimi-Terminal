@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Preference types, defaults, normalization, and profile resolution.
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -136,7 +135,7 @@ pub struct UiPreferencesInput {
     pub overview_section_order: Option<Vec<String>>,
 }
 
-const DEFAULT_UI_THEME: &str = "fileterm-dark";
+const DEFAULT_UI_THEME: &str = "kimiterminal-dark";
 const DEFAULT_UI_LOCALE: &str = "enUS";
 const DEFAULT_TERMINAL_RENDERER: &str = "webgl";
 const INVALID_TERMINAL_RENDERER_FALLBACK: &str = "dom";
@@ -172,7 +171,7 @@ fn default_terminal_renderer() -> String {
 }
 
 fn is_light_theme_mode(theme: &str) -> bool {
-    matches!(theme, "fileterm-light" | "codex-light" | "default-light")
+    matches!(theme, "kimiterminal-light" | "codex-light" | "default-light")
 }
 
 fn default_basic_logging_enabled() -> bool {
@@ -192,7 +191,7 @@ fn default_app_icon() -> String {
 }
 
 fn default_update_channel() -> String {
-    "beta".to_string()
+    "stable".to_string()
 }
 
 fn default_windows_local_terminal_shell() -> String {
@@ -547,8 +546,8 @@ fn normalize_ui_preferences(mut preferences: UiPreferences) -> UiPreferences {
     preferences.tab_bar_layout = default_tab_bar_layout();
     if !matches!(
         preferences.theme.as_str(),
-        "fileterm-dark"
-            | "fileterm-light"
+        "kimiterminal-dark"
+            | "kimiterminal-light"
             | "codex-dark"
             | "codex-light"
             | "default-dark"

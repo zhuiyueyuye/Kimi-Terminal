@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::collections::{HashMap, VecDeque};
 use std::io::ErrorKind;
 use std::sync::Arc;

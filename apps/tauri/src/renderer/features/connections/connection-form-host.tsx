@@ -1,11 +1,10 @@
-// 本项目由 fileterm 二开而来
 import type {
   ConnectionFormMode,
   ConnectionProfile,
   CreateProfileInput,
   ResourceMonitoringMetric,
   SshConnectionDefaults
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import type { FormEvent } from 'react'
 import { ConnectionModal } from './connection-modal'
 

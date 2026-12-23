@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { Terminal } from '@xterm/xterm'
 
 type UpdateCell = (x: number, y: number, code: number | undefined, bg: number, fg: number, ...rest: unknown[]) => void

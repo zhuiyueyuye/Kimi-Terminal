@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub fn default_launch() -> LocalTerminalLaunch {
     LocalTerminalLaunch {
         shell: default_shell(),
@@ -241,7 +240,7 @@ pub fn start_local_terminal_worker(
     let reader_output_tx = output_tx.clone();
     let reader_control_tx = control_tx.clone();
     thread::Builder::new()
-        .name("fileterm-local-pty-reader".to_string())
+        .name("kimiterminal-local-pty-reader".to_string())
         .spawn(move || {
             let mut reader = reader;
             let mut buffer = [0_u8; 8 * 1024];
@@ -410,7 +409,7 @@ pub fn start_local_terminal_worker(
     let worker_tab_id = tab_id.clone();
     let worker_runtime_id = runtime_id.clone();
     thread::Builder::new()
-        .name("fileterm-local-pty".to_string())
+        .name("kimiterminal-local-pty".to_string())
         .spawn(move || {
             let (summary, status) =
                 run_pty_loop(control_rx, &mut child, master, writer, &process_tree);

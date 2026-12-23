@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { getTerminalOutputProgress } from '../../bridge/events/terminal-output'
 import { observeInteractionPerformance } from './renderer-interaction-performance'
 import { DIAGNOSTIC_SCOPES, writeDiagnosticLog } from './diagnostic-log'
@@ -11,7 +10,7 @@ export function installRendererPerformanceLogging(): () => void {
   resetRendererWork()
   let diagnosticsReady = false
   const reportReady = () => {
-    if (diagnosticsReady || !window.fileterm) return
+    if (diagnosticsReady || !window.kimiterminal) return
     diagnosticsReady = true
     writeDiagnosticLog(
       'INFO',
@@ -19,8 +18,8 @@ export function installRendererPerformanceLogging(): () => void {
       JSON.stringify({
         event: 'renderer-diagnostics-ready',
         schemaVersion: 3,
-        version: window.fileterm?.appVersion,
-        platform: window.fileterm?.platform
+        version: window.kimiterminal?.appVersion,
+        platform: window.kimiterminal?.platform
       })
     )
   }
@@ -170,8 +169,8 @@ export function installRendererPerformanceLogging(): () => void {
           longTaskCount: longTasksAvailable ? longTaskCount : undefined,
           longTaskTotalMs: longTasksAvailable ? Math.round(longTaskTotalMs) : undefined,
           maxLongTaskMs: longTasksAvailable ? Math.round(maxLongTaskMs) : undefined,
-          version: window.fileterm?.appVersion,
-          platform: window.fileterm?.platform
+          version: window.kimiterminal?.appVersion,
+          platform: window.kimiterminal?.platform
         })
       )
       maxEventLoopGapMs = 0
@@ -200,8 +199,8 @@ export function installRendererPerformanceLogging(): () => void {
           timeOriginUnixMs === undefined ? undefined : Math.round(timeOriginUnixMs + lastHeartbeatAtMs + 1000),
         resumedAtUnixMs: timeOriginUnixMs === undefined ? undefined : Math.round(timeOriginUnixMs + now),
         focused: document.hasFocus(),
-        version: window.fileterm?.appVersion,
-        platform: window.fileterm?.platform
+        version: window.kimiterminal?.appVersion,
+        platform: window.kimiterminal?.platform
       })
     )
   }, 1000)

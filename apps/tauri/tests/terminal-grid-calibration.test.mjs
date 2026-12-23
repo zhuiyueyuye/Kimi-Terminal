@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { registerComparisonGridCalibration } from './browser/helpers/terminal-grid-calibration.mjs'

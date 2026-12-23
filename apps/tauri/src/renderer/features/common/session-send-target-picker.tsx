@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../../i18n'

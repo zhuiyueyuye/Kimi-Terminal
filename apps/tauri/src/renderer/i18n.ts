@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来。
 // Language selectors use each language's own name instead of translating it
 // with the currently active UI locale.
 const languageNames = {
@@ -34,7 +33,7 @@ const zhCN = {
   gistLoadFailed: '配置加载失败，请重新打开此页。',
 
   keyboardShortcuts: '快捷键',
-  keyboardShortcutsHint: '点击按键组合后按下新快捷键，Esc 取消。修改立即保存。macOS 原生菜单快捷键固定。',
+  keyboardShortcutsHint: '点击按键组合后按下新快捷键，Esc 取消。修改立即保存。',
   shortcutRecord: '修改快捷键',
   shortcutReset: '还原',
   shortcutResetAll: '还原全部快捷键',
@@ -665,7 +664,7 @@ const zhCN = {
   serialParityUnsupported: '当前平台或串口驱动不支持标记/空格校验，请选择无、奇或偶校验',
   serialParityMacRequirement: 'macOS 的标记/空格校验模拟仅支持 7 数据位，请将数据位设为 7。',
   serialParityHint:
-    '标记/空格校验：Windows 通常由系统原生支持，Linux 需要驱动支持 CMSPAR，macOS 使用 7 数据位的软件模拟。',
+    '标记和空格校验需要串口驱动支持。',
   serialFlowControlInvalid: '串口流控必须是无、软件或硬件流控',
   serialRtsHardwareManaged: '已启用硬件流控，RTS 由驱动自动管理。',
   serialRtsRs485Managed: '已启用 RS-485 半双工，RTS 由驱动或软件自动管理。',
@@ -729,7 +728,7 @@ const zhCN = {
   serialRs485DelayBefore: '发送前 RTS 延迟（毫秒）',
   serialRs485DelayAfter: '发送后 RTS 延迟（毫秒）',
   serialRs485Hint:
-    'Linux 使用串口驱动控制 RS-485 的 DE/RE；macOS 使用 RTS 软件控制外部收发器，Windows 暂不启用内置控制。',
+    'Windows 暂不启用内置 RS-485 控制。',
   serialRs485MacHint:
     'macOS 使用软件 RTS 控制外部 RS-485 收发器；请确认适配器的 DE/RE 接到 RTS，并按需设置发送前/后延迟。',
   serialRs485Invalid: '串口 RS-485 模式无效。',
@@ -995,7 +994,7 @@ const zhCN = {
   sshAgentSocketPath: 'Agent socket 路径',
   sshAgentSocketPathPlaceholder: '留空使用 SSH_AUTH_SOCK',
   sshAgentSocketPathHint:
-    '用于 agent 认证的 Unix socket（Windows 为命名管道）。留空时使用 SSH_AUTH_SOCK 环境变量（Windows 默认 \\\\.\\pipe\\openssh-ssh-agent）。从桌面启动的应用常拿不到该变量，可在此填写，例如 Bitwarden：~/.bitwarden-ssh-agent.sock（Linux）或 ~/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock（macOS）。SSH config 中的 IdentityAgent 优先生效。',
+    '可指定 SSH Agent 命名管道。留空时使用 SSH_AUTH_SOCK 或系统默认管道。SSH 配置中的 IdentityAgent 优先。',
   password: '密码',
   showPassword: '显示密码',
   hidePassword: '隐藏密码',
@@ -1538,7 +1537,7 @@ const zhCN = {
   settings: '设置',
   localTerminalSettings: '本地终端',
   localTerminalSettingsHint:
-    '配置当前设备新建本地终端使用的 Shell。设置会按 Windows、macOS 和 Linux 分开保存，切换到其他平台时使用对应配置；已打开的终端不会改变。',
+    '设置新建本地终端使用的 Shell，已打开的终端不受影响。',
   localTerminalShellWindows: 'Windows',
   localTerminalShellWindowsHint: '推荐使用 PowerShell 7（pwsh.exe）；也可以填写 powershell.exe 或 cmd.exe。',
   localTerminalShellMacos: 'macOS',
@@ -1657,7 +1656,7 @@ const zhCN = {
   interfaceSettings: '界面与概览',
   appearanceTheme: '外观与主题',
   terminalDisplaySettings: '终端显示',
-  terminalDisplaySettingsHint: '控制终端字号缩放行为，适用于 macOS、Windows 和 Linux。',
+  terminalDisplaySettingsHint: '控制终端字号缩放行为，适用于 Windows。',
   terminalFontWeight: '终端字重',
   terminalFontWeightNormal: '常规（400）',
   terminalFontWeightMedium: '中等（500）',
@@ -1718,7 +1717,7 @@ const zhCN = {
   themeCustomizationHint:
     '自定义主题会分别保存深色和浅色变体；未修改的颜色跟随所选基础主题，代码语义色和终端 ANSI 调色板按需展开。',
   themePreset: '主题预设',
-  themePresetFileTerm: 'Kimi Terminal',
+  themePresetKimiTerminal: 'Kimi Terminal',
   themePresetCodex: 'Codex',
   themePresetDracula: 'Dracula',
   themePresetNord: 'Nord',
@@ -1836,7 +1835,7 @@ const zhCN = {
   settingsLogsDescription:
     '应用程序在运行期间会产生日志。如果遇到任何连接错误或意外崩溃，你可以打开日志目录并查看具体的日志信息。',
   logsDirectory: '日志目录',
-  aboutAppInfo: '关于 Kimi Terminal（本项目由 fileterm 二开而来）',
+  aboutAppInfo: '关于 Kimi Terminal',
   versionLabel: '应用版本',
   environmentInfo: '运行环境',
   appUpdates: '应用更新',
@@ -2180,7 +2179,7 @@ const enUS: typeof zhCN = {
 
   keyboardShortcuts: 'Keyboard shortcuts',
   keyboardShortcutsHint:
-    'Click a binding and press new keys; Esc cancels. Changes save immediately. macOS native menu bindings are fixed.',
+    'Click a binding and press new keys; Esc cancels. Changes save immediately.',
   shortcutRecord: 'Change shortcut',
   shortcutReset: 'Reset',
   shortcutResetAll: 'Reset all shortcuts',
@@ -2854,7 +2853,7 @@ const enUS: typeof zhCN = {
     'This platform or serial driver does not support mark/space parity; choose none, odd, or even',
   serialParityMacRequirement: 'macOS mark/space parity emulation only supports 7 data bits; set data bits to 7.',
   serialParityHint:
-    'Mark/space parity: usually native on Windows, requires CMSPAR driver support on Linux, and uses 7-bit software emulation on macOS.',
+    'Mark and space parity require serial driver support.',
   serialFlowControlInvalid: 'Serial flow control must be none, software, or hardware',
   serialRtsHardwareManaged: 'Hardware flow control is enabled; RTS is managed by the driver.',
   serialRtsRs485Managed: 'RS-485 half duplex is enabled; RTS is managed by the driver or software.',
@@ -2920,7 +2919,7 @@ const enUS: typeof zhCN = {
   serialRs485DelayBefore: 'RTS delay before send (ms)',
   serialRs485DelayAfter: 'RTS delay after send (ms)',
   serialRs485Hint:
-    'Linux uses the serial driver for RS-485 DE/RE control; macOS uses software RTS control, while Windows has no built-in control.',
+    'Built-in RS-485 control is unavailable on Windows.',
   serialRs485MacHint:
     'macOS uses software RTS to control an external RS-485 transceiver; connect DE/RE to RTS and tune the before/after delays if needed.',
   serialRs485Invalid: 'The serial RS-485 mode is invalid.',
@@ -3190,7 +3189,7 @@ const enUS: typeof zhCN = {
   sshAgentSocketPath: 'Agent socket path',
   sshAgentSocketPathPlaceholder: 'Empty uses SSH_AUTH_SOCK',
   sshAgentSocketPathHint:
-    'Unix socket (named pipe on Windows) used for agent authentication. When empty, SSH_AUTH_SOCK is used (Windows defaults to \\\\.\\pipe\\openssh-ssh-agent). Apps started from the desktop often do not inherit that variable; set it here, e.g. Bitwarden: ~/.bitwarden-ssh-agent.sock (Linux) or ~/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock (macOS). IdentityAgent in SSH config takes precedence.',
+    'Specify an SSH agent named pipe or leave blank to use SSH_AUTH_SOCK or the default pipe. IdentityAgent takes precedence.',
   password: 'Password',
   showPassword: 'Show password',
   hidePassword: 'Hide password',
@@ -3762,7 +3761,7 @@ const enUS: typeof zhCN = {
   settings: 'Settings',
   localTerminalSettings: 'Local Terminal',
   localTerminalSettingsHint:
-    'Configure the shell used by new local terminals on this device. Preferences are stored separately for Windows, macOS, and Linux; existing terminals are unchanged.',
+    'Choose a shell for new local terminals. Existing terminals are unaffected.',
   localTerminalShellWindows: 'Windows',
   localTerminalShellWindowsHint:
     'PowerShell 7 (pwsh.exe) is recommended; powershell.exe and cmd.exe are also supported.',
@@ -3895,7 +3894,7 @@ const enUS: typeof zhCN = {
   interfaceSettings: 'Interface & Overview',
   appearanceTheme: 'Appearance & Theme',
   terminalDisplaySettings: 'Terminal Display',
-  terminalDisplaySettingsHint: 'Control terminal font-size zoom behavior on macOS, Windows, and Linux.',
+  terminalDisplaySettingsHint: 'Control terminal font-size zoom behavior on Windows.',
   terminalFontWeight: 'Terminal font weight',
   terminalFontWeightNormal: 'Regular (400)',
   terminalFontWeightMedium: 'Medium (500)',
@@ -3966,7 +3965,7 @@ const enUS: typeof zhCN = {
   themeCustomizationHint:
     'Custom themes save independent dark and light variants; unchanged colors follow the selected base theme. Expand code semantics or the terminal ANSI palette only when needed.',
   themePreset: 'Theme Preset',
-  themePresetFileTerm: 'Kimi Terminal',
+  themePresetKimiTerminal: 'Kimi Terminal',
   themePresetCodex: 'Codex',
   themePresetDracula: 'Dracula',
   themePresetNord: 'Nord',
@@ -4092,7 +4091,7 @@ const enUS: typeof zhCN = {
   settingsLogsDescription:
     'The app writes runtime logs while it is running. If you hit a connection error or unexpected crash, open the logs directory to inspect the details.',
   logsDirectory: 'Logs Directory',
-  aboutAppInfo: 'About Kimi Terminal (本项目由 fileterm 二开而来)',
+  aboutAppInfo: 'About Kimi Terminal',
   versionLabel: 'Version',
   environmentInfo: 'Environment',
   appUpdates: 'App Updates',

@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState } from 'react'
-import type { TransferTask } from '@fileterm/core'
+import type { TransferTask } from '@kimiterminal/core'
 import { CloseButton } from '../common/close-button'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'
 import { StableButtonContent, StableButtonLabel } from '../common/stable-button-content'

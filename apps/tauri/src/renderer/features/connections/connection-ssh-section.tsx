@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { ConnectionFormMode, CreateProfileInput, SerialPortInfo, SshConnectionDefaults } from '@fileterm/core'
+import type { ConnectionFormMode, CreateProfileInput, SerialPortInfo, SshConnectionDefaults } from '@kimiterminal/core'
 import { ConnectionSshAuthSection } from './connection-ssh-auth-section'
 import { ConnectionSshGeneralSection } from './connection-ssh-general-section'
 import type { ConnectionFormSetter } from './connection-modal-utils'

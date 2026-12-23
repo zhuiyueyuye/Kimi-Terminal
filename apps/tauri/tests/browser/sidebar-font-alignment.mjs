@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global document, window, createImageBitmap, requestAnimationFrame */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -53,7 +52,7 @@ try {
       .label { padding: 2px 0; overflow: hidden }
     </style><div id="root"></div>`)
       await page.evaluate((platform) => {
-        window.fileterm = { platform }
+        window.kimiterminal = { platform }
       }, platform)
       await page.addScriptTag({ content: bundle.outputFiles[0].text })
       for (const family of ['"Microsoft YaHei"', 'Inter, "Noto Sans SC"', '"Noto Sans SC"', 'ImportedTest']) {
@@ -162,7 +161,7 @@ try {
     ${workspaceCss}
     .home-sidebar { width: 240px; height: 500px }
     .sidebar-nav-link { color: blue }
-  </style><aside class="home-sidebar"><div class="sidebar-brand"><h2 class="brand-title">FileTerm</h2><span class="brand-version">v2.3.2-beta.3</span></div><nav class="sidebar-nav"><button class="sidebar-nav-link"><span class="material-symbols-outlined">●</span><span>后台会话</span></button><button class="sidebar-nav-link"><span class="material-symbols-outlined">●</span><span>设置</span></button></nav></aside>`)
+  </style><aside class="home-sidebar"><div class="sidebar-brand"><h2 class="brand-title">KimiTerminal</h2><span class="brand-version">v2.3.2-beta.3</span></div><nav class="sidebar-nav"><button class="sidebar-nav-link"><span class="material-symbols-outlined">●</span><span>后台会话</span></button><button class="sidebar-nav-link"><span class="material-symbols-outlined">●</span><span>设置</span></button></nav></aside>`)
   for (const platform of ['darwin', 'win32', 'linux']) {
     const positions = []
     for (const family of ['Inter, "Noto Sans SC"', '"Noto Sans SC"']) {

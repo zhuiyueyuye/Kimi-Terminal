@@ -1,11 +1,10 @@
-// 本项目由 fileterm 二开而来
 fn ssh_config_test_environment(
     config: &str,
 ) -> (
     std::path::PathBuf,
     crate::services::ssh_config::SshConfigEnvironment,
 ) {
-    let home = std::env::temp_dir().join(format!("fileterm-ssh-route-{}", uuid::Uuid::new_v4()));
+    let home = std::env::temp_dir().join(format!("kimiterminal-ssh-route-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(home.join(".ssh")).unwrap();
     std::fs::write(home.join(".ssh").join("config"), config).unwrap();
     let mut environment = crate::services::ssh_config::SshConfigEnvironment::for_home(home.clone());
@@ -126,7 +125,7 @@ fn agent_identities_follow_identity_files_and_identities_only() {
 #[test]
 fn identity_files_load_public_keys_and_private_key_siblings() {
     let directory =
-        std::env::temp_dir().join(format!("fileterm-ssh-ident-{}", uuid::Uuid::new_v4()));
+        std::env::temp_dir().join(format!("kimiterminal-ssh-ident-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&directory).unwrap();
     let public_line = |key: &russh::keys::PublicKey| key.to_openssh().unwrap();
     std::fs::write(

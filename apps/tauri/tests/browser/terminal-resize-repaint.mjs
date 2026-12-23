@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -13,7 +12,7 @@ import { terminalSymbolTable } from '../fixtures/terminal-symbol-table.mjs'
 const require = createRequire(import.meta.url)
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-resize-repaint-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-resize-repaint-'))
 writeFileSync(
   join(directory, 'fixture.tsx'),
   `
@@ -78,12 +77,12 @@ try {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.setContent(
-    '<html data-platform="win32" data-theme="fileterm-light"><body><div id="root"></div></body></html>'
+    '<html data-platform="win32" data-theme="kimiterminal-light"><body><div id="root"></div></body></html>'
   )
   await page.evaluate(() => {
     window.renders = 0
     window.sizes = []
-    window.fileterm = {
+    window.kimiterminal = {
       platform: 'win32',
       getUiPreferences: async () => ({ terminalZoomLocked: false }),
       getUiStateItem: async () => null,

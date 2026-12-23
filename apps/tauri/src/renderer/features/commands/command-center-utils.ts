@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { TerminalCommandHistoryEntry } from '@fileterm/core'
+import type { TerminalCommandHistoryEntry } from '@kimiterminal/core'
 
 export const TEMPORARY_EDITOR_ID = '__temporary-command-editor__'
 export const TEMPORARY_HISTORY_LIMIT = 40

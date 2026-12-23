@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::sync::{atomic::Ordering, Arc};
 
 use tauri::{AppHandle, Emitter, Manager};
@@ -254,7 +253,7 @@ async fn set_terminal_state_with_snapshot(
         crate::services::WorkspaceTabStatus::Error | crate::services::WorkspaceTabStatus::Closed
     ) {
         crate::services::connection_operations::ConnectionOperationState::Failed {
-            code: crate::services::connection_operations::FILETERM_CONNECTION_FAILED.to_string(),
+            code: crate::services::connection_operations::KIMITERMINAL_CONNECTION_FAILED.to_string(),
         }
     } else {
         crate::services::connection_operations::ConnectionOperationState::Connecting

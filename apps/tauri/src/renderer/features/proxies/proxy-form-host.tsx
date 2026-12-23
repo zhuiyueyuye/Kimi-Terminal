@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useMemo, useState } from 'react'
-import type { CreateProxyProfileInput, UpdateProxyProfileInput } from '@fileterm/core'
+import type { CreateProxyProfileInput, UpdateProxyProfileInput } from '@kimiterminal/core'
 import { useProxyLibrary } from '../../hooks/use-proxy-library'
 import { useWindowReveal } from '../../hooks/use-window-reveal'
 import { WorkspaceLoadingState } from '../common/workspace-loading-state'
@@ -21,7 +20,7 @@ export function ProxyFormHost({
 }) {
   const { proxies, loading, saveProxy, testProxy } = useProxyLibrary()
   const [isSubmitting, setIsSubmitting] = useState(false)
-  useWindowReveal(standalone && Boolean(window.fileterm) && (mode !== 'edit' || !loading))
+  useWindowReveal(standalone && Boolean(window.kimiterminal) && (mode !== 'edit' || !loading))
 
   const editingProxy = useMemo(() => {
     if (mode !== 'edit' || !proxyId) return null

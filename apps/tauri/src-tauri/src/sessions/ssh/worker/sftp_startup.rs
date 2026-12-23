@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Negotiate the optional SFTP channel and publish its initial directory state.
 ///
 /// SFTP is deliberately isolated from the shell lifecycle: a failed or slow

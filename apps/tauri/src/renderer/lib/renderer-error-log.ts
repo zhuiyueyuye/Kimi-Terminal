@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { DIAGNOSTIC_SCOPES, writeDiagnosticLog } from './diagnostic-log'
 import { getRendererWorkSnapshot } from './renderer-work-log'
 import { getTerminalResourceSnapshot } from '../xterm-adapters/terminal-diagnostics'
@@ -37,7 +36,7 @@ function describeError(error: unknown) {
 /** Best-effort local diagnostics only; never set React state or throw from an error handler. */
 export function reportRendererError(source: ErrorSource, error: unknown, componentStack?: string | null): void {
   try {
-    const api = window.fileterm
+    const api = window.kimiterminal
     const windowMode = new URLSearchParams(window.location.search).get('window') ?? 'main'
     const details = {
       source,

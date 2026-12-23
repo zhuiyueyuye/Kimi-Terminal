@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, CompositionEvent */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -14,10 +13,10 @@ import react from '@vitejs/plugin-react'
 const require = createRequire(import.meta.url)
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
 const root = fileURLToPath(new URL('../../../../', import.meta.url)).replaceAll('\\', '/')
-const renderer = process.env.FILETERM_SOAK_RENDERER || 'dom'
-assert.ok(['dom', 'webgl'].includes(renderer), 'FILETERM_SOAK_RENDERER must be dom or webgl')
-const directory = realpathSync(mkdtempSync(join(tmpdir(), 'fileterm-monitoring-depth-')))
-const baseline = process.env.FILETERM_PERF_BASELINE === '1'
+const renderer = process.env.KIMITERMINAL_SOAK_RENDERER || 'dom'
+assert.ok(['dom', 'webgl'].includes(renderer), 'KIMITERMINAL_SOAK_RENDERER must be dom or webgl')
+const directory = realpathSync(mkdtempSync(join(tmpdir(), 'kimiterminal-monitoring-depth-')))
+const baseline = process.env.KIMITERMINAL_PERF_BASELINE === '1'
 const baselineFiles = ['system-network-panel.tsx', 'system-sidebar.tsx', 'network-history.ts'].map(
   (name) => 'apps/tauri/src/renderer/features/system/' + name
 )
@@ -40,7 +39,7 @@ const noop = () => {}
 setTerminalRendererPreference(${JSON.stringify(renderer)})
 const listeners = new Set()
 window.writes = []; window.sent = 0; window.acked = 0; window.networkRenders = 0
-window.fileterm = new Proxy({
+window.kimiterminal = new Proxy({
  platform: 'win32', getUiPreferences: async () => ({terminalZoomLocked:false}),
  getUiStateItem: async () => null, setUiStateItem: async () => {},
  onTerminalData: listener => {listeners.add(listener); return () => listeners.delete(listener)},
@@ -97,7 +96,7 @@ await build({
       transform(code, id) {
         const relative = id.startsWith(root) ? id.slice(root.length) : ''
         if (baseline && baselineFiles.includes(relative)) {
-          code = execFileSync('git', ['show', `${process.env.FILETERM_PERF_BASELINE_REF || 'HEAD'}:${relative}`], {
+          code = execFileSync('git', ['show', `${process.env.KIMITERMINAL_PERF_BASELINE_REF || 'HEAD'}:${relative}`], {
             cwd: root,
             encoding: 'utf8'
           })

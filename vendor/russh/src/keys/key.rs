@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use rand::rng;
 // Copyright 2016 Pierre-Étienne Meunier
 //

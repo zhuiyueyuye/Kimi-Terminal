@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { TerminalDataPayload } from '@fileterm/core'
+import type { TerminalDataPayload } from '@kimiterminal/core'
 
 export type TerminalOutputDelivery = TerminalDataPayload & { deliveryId?: number; skippedBytesBefore?: number }
 export type TerminalOutputListener = (payload: TerminalDataPayload) => void | Promise<void>

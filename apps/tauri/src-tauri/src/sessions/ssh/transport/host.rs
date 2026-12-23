@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Compute the OpenSSH-style SHA256 fingerprint of a host key.
 ///
 /// Matches Electron's `computeHostFingerprint`:

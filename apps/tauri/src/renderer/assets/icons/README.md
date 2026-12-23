@@ -1,6 +1,5 @@
 # Kimi Terminal UI 图标资源
 
-> 本项目由 fileterm 二开而来。
 
 应用自身的静态 UI 图形统一存储为本目录中的独立 SVG，按 actions、navigation、files、network、security、system 分类。动态图表由数据生成，不属于静态图标。Dock、托盘、安装包等应用身份资产继续使用各平台的独立资源目录。
 

@@ -22,7 +22,7 @@ in the production renderer output. Monaco adds one additional `codicon-*.ttf`.
 All license files under `apps/tauri/public/licenses/` are copied unchanged into
 `apps/tauri/dist/licenses/`. No remote font request is required.
 
-`npm run build:renderer -w @fileterm/tauri` now runs
+`npm run build:renderer -w @kimiterminal/tauri` now runs
 `apps/tauri/scripts/check-bundled-fonts.mjs` after Vite. It rejects missing or
 changed font bytes, undeclared output fonts, missing CSS references, missing
 licenses, stale Monaco notices, and differences between root and packaged
@@ -39,13 +39,13 @@ in the application; they need not appear as loose files beside the executable.
 
 - The seven OFL families permit software bundling, with copyright and license
   retention. Each has a corresponding packaged `OFL.txt`; font metadata copyright
-  entries agree with the declared authors. FileTerm's MIT license explicitly
+  entries agree with the declared authors. KimiTerminal's MIT license explicitly
   excludes these third-party fonts. Noto's Reserved Font Name notice is retained.
 - Material Symbols permits redistribution under Apache 2.0. Static weight
   instances are identified in the notices, and the Apache license is packaged.
-- Codicons was present in the build but absent from FileTerm's font notices.
+- Codicons was present in the build but absent from KimiTerminal's font notices.
   Added Microsoft/contributor attribution, the upstream CC BY 4.0 text, source
-  and license links, and an explicit statement that FileTerm does not alter the
+  and license links, and an explicit statement that KimiTerminal does not alter the
   Monaco-supplied font bytes. Also included Monaco's installed MIT license and
   `ThirdPartyNotices.txt` unchanged.
 - Cascadia Code previously appeared as a preset without bundled files. Its official
@@ -53,7 +53,7 @@ in the application; they need not appear as loose files beside the executable.
   OFL and Reserved Font Name notice. The source archive and SHA-256 checksums are
   recorded beside the assets.
 - SF Mono and SF Pro Text remain system-only fonts. Apple font files are not
-  copied into FileTerm. Settings access them on
+  copied into KimiTerminal. Settings access them on
   macOS via generic system families: `ui-monospace` for SF Mono and `system-ui`
   for SF Pro Text. Apple presets remain selectable on macOS and are disabled on
   other platforms. Neither `local("SF Mono")` nor `document.fonts.check()` is a
@@ -66,7 +66,7 @@ in the application; they need not appear as loose files beside the executable.
 - User-imported fonts are outside this bundled-asset inventory. Settings exposes one shared import action; importing adds a font to both selectors without changing the current UI or code font. Users apply it explicitly from the desired selector.
 
 The checked-in static fonts do not have a complete reproducible generation
-manifest. The hash check proves that FileTerm's packaging preserves those files,
+manifest. The hash check proves that KimiTerminal's packaging preserves those files,
 not that every static instance is byte-identical to an upstream variable font.
 The identified licenses allow redistribution of static instances under the
 retained licenses; no additional font purchase or copyleft requirement was

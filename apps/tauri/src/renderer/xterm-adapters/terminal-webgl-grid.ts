@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { IDisposable, Terminal } from '@xterm/xterm'
 import { isWebglAtlasCacheFull, resetWebglAtlasCache } from './terminal-webgl-atlas-cache'
 import { registerWebglTextureSlots } from './terminal-webgl-textures'

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { createTerminalUiState } from './terminal-ui-state'
 import { trackRendererWork } from '../lib/renderer-work-log'
 import {
@@ -118,7 +117,7 @@ export function registerTerminalOutputHandlers(runtime: TerminalLifecycleRuntime
       }
       if (disposed || tabIdRef.current !== tabId) return true
       const encoded = encodeBase64Utf8(clipboardText)
-      await window.fileterm?.writeTerminal(tabId, `\u001b]52;${parsed.target || 'c'};${encoded}\u0007`)
+      await window.kimiterminal?.writeTerminal(tabId, `\u001b]52;${parsed.target || 'c'};${encoded}\u0007`)
       return true
     }
 
@@ -281,11 +280,11 @@ export function registerTerminalOutputHandlers(runtime: TerminalLifecycleRuntime
       const parsed = scheduleTerminalWrite(formatTerminalChunk(terminal, visibleChunk))
       return parsed
     })
-    const offData = window.fileterm?.onTerminalData(({ tabId: nextTabId, chunk }) => {
+    const offData = window.kimiterminal?.onTerminalData(({ tabId: nextTabId, chunk }) => {
       if (nextTabId === tabIdRef.current) return prepareOutput(chunk)
     })
 
-    const offState = window.fileterm?.onTerminalState(
+    const offState = window.kimiterminal?.onTerminalState(
       trackRendererWork('terminal-status', ({ tabId: nextTabId, summary, transcript, connected, status }) => {
         if (disposed || nextTabId !== tabIdRef.current) {
           return

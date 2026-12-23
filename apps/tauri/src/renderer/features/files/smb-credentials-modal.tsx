@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { FormDialogBody } from '../../components/common/dialog/form-dialog-body'
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
 import { useEffect, useState } from 'react'

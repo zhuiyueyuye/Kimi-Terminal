@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Phase 0 contract tests.
 //!
 //! These tests pin down the public, cross-crate invariants of the Tauri
@@ -27,8 +26,8 @@
 //!    styles, so Tauri must not add a nonce to `style-src` that disables the
 //!    configured `unsafe-inline`; script CSP modification remains enabled.
 
-use fileterm_lib::commands::OpenWindowInput;
-use fileterm_lib::services::profile_ops::{heal_profiles, strip_secret_fields_public};
+use kimiterminal_lib::commands::OpenWindowInput;
+use kimiterminal_lib::services::profile_ops::{heal_profiles, strip_secret_fields_public};
 use serde_json::{json, Value};
 
 fn folder(id: &str, name: &str) -> Value {
@@ -377,7 +376,7 @@ fn ui_preference_setter_returns_the_shared_contract_shape() {
     let source = commands_source();
     assert!(
         source.contains("Result<UiPreferences, AppError>"),
-        "app_set_ui_preferences must return the updated preferences like Electron and FileTermDesktopApi"
+        "app_set_ui_preferences must return the updated preferences like Electron and KimiTerminalDesktopApi"
     );
     assert!(
         source.contains("Ok(preferences)"),
@@ -591,11 +590,11 @@ fn tauri_bridge_forwards_file_editor_tab_id_in_camel_case() {
 fn tauri_bridge_is_structurally_checked_without_runtime_proxy_fallback() {
     let bridge = include_str!("../../src/bridge/tauri-api.ts");
     assert!(
-        bridge.contains("satisfies FileTermDesktopApi"),
+        bridge.contains("satisfies KimiTerminalDesktopApi"),
         "bridge object must be checked against the shared API at compile time"
     );
     assert!(
-        !bridge.contains("as unknown as FileTermDesktopApi"),
+        !bridge.contains("as unknown as KimiTerminalDesktopApi"),
         "bridge must not bypass the shared API type"
     );
     assert!(
@@ -613,7 +612,7 @@ fn tauri_renderer_mounts_only_after_native_metadata_is_ready() {
 
     let bootstrap = include_str!("../../src/renderer/main.tsx");
     let assign = bootstrap
-        .find("window.fileterm = api")
+        .find("window.kimiterminal = api")
         .expect("bootstrap must expose the resolved API");
     let render = bootstrap
         .find("renderRoot(")

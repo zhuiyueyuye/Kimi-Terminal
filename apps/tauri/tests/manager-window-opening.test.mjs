@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -19,7 +18,7 @@ function loadComponent(path, api, library = {}) {
     {
       exports,
       console,
-      window: { fileterm: api },
+      window: { kimiterminal: api },
       require(name) {
         if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx }
         if (name === 'react') {
@@ -92,7 +91,7 @@ test('command editor requests are guarded until the native open finishes', async
     commandTemplates: [{ id: 'command', type: 'command', name: 'Command', command: 'pwd' }],
     inline: true
   })
-  const row = find(tree, (node) => node.props?.['data-fileterm-sort-id'] === 'command')
+  const row = find(tree, (node) => node.props?.['data-kimiterminal-sort-id'] === 'command')
   row.props.onDoubleClick(event)
   row.props.onDoubleClick(event)
   assert.equal(calls, 1)

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Dispatch the SSH worker commands owned by the transfer group.
 #[allow(clippy::too_many_arguments)]
 async fn dispatch_transfer_cmd(
@@ -123,7 +122,7 @@ async fn dispatch_transfer_cmd(
                 // Root uploads are deliberately staged under /var/tmp first. The
                 // login user's SFTP channel transfers the bulk bytes there,
                 // then CommitRemoteStaging performs one short sudo/su command
-                // to create the protected .fileterm-part. This keeps su out
+                // to create the protected .kimiterminal-part. This keeps su out
                 // of the data stream; its PTY/password semantics only apply
                 // to the final privileged filesystem operation.
                 let use_login_sftp_staging =

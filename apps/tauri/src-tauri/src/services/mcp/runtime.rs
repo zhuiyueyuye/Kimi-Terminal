@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Desktop-owned loopback runtime listener and bridge response handling.
 /// Starts the desktop-owned endpoint and publishes only a per-launch,
 /// owner-readable descriptor. The descriptor deliberately contains no

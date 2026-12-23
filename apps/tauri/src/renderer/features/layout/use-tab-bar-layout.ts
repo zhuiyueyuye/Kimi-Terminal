@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useState } from 'react'
-import { DEFAULT_TAB_BAR_LAYOUT, type FileTermDesktopApi, type TabBarLayout } from '@fileterm/core'
+import { DEFAULT_TAB_BAR_LAYOUT, type KimiTerminalDesktopApi, type TabBarLayout } from '@kimiterminal/core'
 
 function normalizeTabBarLayout(value: unknown): TabBarLayout {
   return value === 'host-groups' ? 'host-groups' : DEFAULT_TAB_BAR_LAYOUT
@@ -10,7 +9,7 @@ function normalizeTabBarLayout(value: unknown): TabBarLayout {
  * The saved tab bar layout, kept current from preference events. Only the
  * settings page writes it; the setter is for its optimistic updates.
  */
-export function useTabBarLayout(desktopApi: FileTermDesktopApi | undefined, initialLayout?: TabBarLayout) {
+export function useTabBarLayout(desktopApi: KimiTerminalDesktopApi | undefined, initialLayout?: TabBarLayout) {
   const [tabBarLayout, setTabBarLayout] = useState(() => normalizeTabBarLayout(initialLayout))
   const hasInitialLayout = initialLayout !== undefined
 

@@ -1,9 +1,8 @@
-// 本项目由 fileterm 二开而来
 import {
   DEFAULT_RESOURCE_MONITORING_METRICS,
   DEFAULT_RESOURCE_MONITORING_METRIC_ORDER,
   DEFAULT_SSH_CONNECTION_DEFAULTS
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import type {
   ConnectionProfile,
   CreateProfileInput,
@@ -12,7 +11,7 @@ import type {
   SshConnectionOverrides,
   SshProfile,
   WorkspaceSnapshot
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { t } from '../i18n'
 
 export const emptyState: WorkspaceSnapshot = {

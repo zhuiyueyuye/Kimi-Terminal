@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // System metrics collection — russh async port.
 //
 // `probe_remote_platform` and `exec_command[_with_stdin]` are async and

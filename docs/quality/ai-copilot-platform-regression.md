@@ -5,8 +5,8 @@
 ## 自动化证据
 
 - Rust：`cargo check --locked --all-targets --all-features`、`cargo test --locked --no-run`，覆盖三模式、Provider tool schema、历史迁移、action approval、sudo/su 凭据和普通 exec 输入提示。
-- Renderer：`npm run typecheck -w @fileterm/tauri`；CI 继续执行 lint、Prettier、Rust tests、生产构建和协议夹具。
-- MCP stdio smoke：验证 `initialize`、`tools/list`、`fileterm_execute_remote_command` schema、sudo/su 一次性字段和 `REMOTE_INTERACTIVE_INPUT_REQUIRED` 描述；不再查找 interactive-exec。
+- Renderer：`npm run typecheck -w @kimiterminal/tauri`；CI 继续执行 lint、Prettier、Rust tests、生产构建和协议夹具。
+- MCP stdio smoke：验证 `initialize`、`tools/list`、`kimiterminal_execute_remote_command` schema、sudo/su 一次性字段和 `REMOTE_INTERACTIVE_INPUT_REQUIRED` 描述；不再查找 interactive-exec。
 - Package smoke：macOS、Windows、Linux 只运行 `mcp --help`、`exec`/`wait-transfer` 相关 CLI 检查和 MCP stdio smoke。
 
 ## Loopback Provider fixture
@@ -35,7 +35,7 @@ fixture 覆盖普通 SSE、停止/重试、Markdown、tool-call、tool-result �
 
 ```text
 platform: macOS 15 / Windows 11 / Ubuntu 24.04
-fileterm commit: <commit>
+kimiterminal commit: <commit>
 artifact: signed / unsigned package label
 provider: protocol + non-sensitive endpoint label
 target: disposable SSH target label

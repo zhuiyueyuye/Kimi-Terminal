@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { getName, getVersion } from '@tauri-apps/api/app'
 import { invoke } from '@tauri-apps/api/core'
-import type { LinuxWindowCornerStyle } from '@fileterm/core'
+import type { LinuxWindowCornerStyle } from '@kimiterminal/core'
 
 export async function getRuntimeMetadata() {
   const [nativePlatform, arch, runtimeVersion, appVersion, appName] = await Promise.all([

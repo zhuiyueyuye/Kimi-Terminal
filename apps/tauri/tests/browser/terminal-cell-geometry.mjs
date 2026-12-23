@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, Node, NodeFilter, requestAnimationFrame */
 /* Selection-geometry regression: every rendered character must sit on the cell grid.
  * Ranges are what browsers use for selection, so this covers the fitted slot/text

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, requestAnimationFrame */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -10,7 +9,7 @@ import { build } from 'esbuild'
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
-const baseline = process.env.FILETERM_PERF_BASELINE === '1'
+const baseline = process.env.KIMITERMINAL_PERF_BASELINE === '1'
 const source = await build({
   stdin: {
     resolveDir: root,
@@ -35,7 +34,7 @@ window.registerSymbol=registerTerminalSymbolGlyphRenderer;window.registerBlock=r
                 'git',
                 [
                   'show',
-                  `${process.env.FILETERM_PERF_BASELINE_REF || 'HEAD'}:apps/tauri/src/renderer/xterm-adapters/${args.path.split(/[/\\]/).at(-1)}`
+                  `${process.env.KIMITERMINAL_PERF_BASELINE_REF || 'HEAD'}:apps/tauri/src/renderer/xterm-adapters/${args.path.split(/[/\\]/).at(-1)}`
                 ],
                 { cwd: root, encoding: 'utf8' }
               ),
@@ -110,8 +109,8 @@ try {
   result.layoutCount = after.LayoutCount - before.LayoutCount
   result.layoutMs = 1000 * (after.LayoutDuration - before.LayoutDuration)
   console.log(JSON.stringify({ baseline, ...result }))
-  if (process.env.FILETERM_DOM_LAYOUT_OUTPUT)
-    writeFileSync(process.env.FILETERM_DOM_LAYOUT_OUTPUT, JSON.stringify({ baseline, ...result }, null, 2))
+  if (process.env.KIMITERMINAL_DOM_LAYOUT_OUTPUT)
+    writeFileSync(process.env.KIMITERMINAL_DOM_LAYOUT_OUTPUT, JSON.stringify({ baseline, ...result }, null, 2))
   assert.deepEqual(errors, [])
   assert.equal(result.canvases, 30)
   assert.match(result.copied, /✻─┬█ ▢⚠/)

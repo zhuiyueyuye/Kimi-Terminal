@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn schedule_auto_reconnect(
     app: &AppHandle,
     tab_id: &str,

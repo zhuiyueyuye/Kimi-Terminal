@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Guardrails for Copilot command execution in collaboration and autopilot modes.
 //!
 //! This module answers only whether a locally validated command is eligible
@@ -208,7 +207,7 @@ mod tests {
             AUTO_MODE_BLOCKED_COMMAND
         );
         assert!(authorize_command(
-            "rm -rf /tmp/fileterm",
+            "rm -rf /tmp/kimiterminal",
             AiCommandRisk::Destructive,
             true,
             None,

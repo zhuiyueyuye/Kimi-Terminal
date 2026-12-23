@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Heal `group` / `parentId` consistency on every profile.
 ///
 /// Returns `(healed_profiles, dirty)`. Callers should persist the result when

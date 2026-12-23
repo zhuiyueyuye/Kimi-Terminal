@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub mod action_review;
 pub mod background_commands;
 pub mod backup_crypto;

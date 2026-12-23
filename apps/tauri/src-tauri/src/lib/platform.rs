@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Preserve the standard app-quit accelerator on macOS and Alt+F4 elsewhere.
 /// All other window-menu accelerators are intentionally left unbound.
 fn application_quit_accelerator(platform: &str) -> &'static str {

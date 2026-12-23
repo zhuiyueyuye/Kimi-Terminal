@@ -1,11 +1,10 @@
 {
-  "name": "fileterm",
+  "name": "kimiterminal",
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Kimi Terminal — modern remote workspace for SSH, SFTP, and FTP. 本项目由 fileterm 二开而来。",
+  "description": "Kimi Terminal — modern remote workspace for SSH, SFTP, and FTP.",
   "productName": "Kimi Terminal",
-  "derivedFrom": "本项目由 fileterm 二开而来",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -24,12 +23,10 @@
     "typecheck": "npm run build:packages && node ./scripts/workspace-run.mjs typecheck packages/core packages/shared packages/storage apps/tauri",
     "test": "npm run test:tauri",
     "test:tauri": "node ./scripts/workspace-run.mjs test apps/tauri",
-    "test:local": "npm run typecheck && npm run lint && npx prettier --check apps/tauri packages/core packages/shared packages/storage && npm run test:renderer -w @fileterm/tauri && npm run test:tauri",
+    "test:local": "npm run typecheck && npm run lint && npx prettier --check apps/tauri packages/core packages/shared packages/storage && npm run test:renderer -w @kimiterminal/tauri && npm run test:tauri",
     "prepare": "husky",
     "version:bump": "node ./scripts/bump-version.mjs",
-    "release:mac": "node ./scripts/workspace-run.mjs release:mac apps/tauri",
     "release:win": "node ./scripts/workspace-run.mjs release:win apps/tauri",
-    "release:linux": "node ./scripts/workspace-run.mjs release:linux apps/tauri",
     "qa:ai-copilot-fixture": "node ./scripts/ai-copilot-fixture-provider.mjs",
     "qa:ai-copilot-fixture-smoke": "node ./scripts/ai-copilot-fixture-smoke.mjs",
     "qa:mcp-stdio-smoke": "node ./scripts/mcp-stdio-smoke.mjs"

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[allow(clippy::too_many_arguments)] // Root transfer context mirrors the resumable worker contract.
 async fn upload_root_local_file(
     handle: &Handle<ClientHandler>,

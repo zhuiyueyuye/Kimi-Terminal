@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来。
 import {
   refreshTerminalRender,
   TERMINAL_ACTIVATION_RECOVERY_ATTEMPTS
@@ -59,7 +58,7 @@ export function useTerminalView({
   onBroadcastInput
 }: TerminalViewProps) {
   const hydratedBootText =
-    sessionType === 'local' ? normalizeLocalTerminalStartupTranscript(bootText, window.fileterm?.platform) : bootText
+    sessionType === 'local' ? normalizeLocalTerminalStartupTranscript(bootText, window.kimiterminal?.platform) : bootText
   const hostRef = useRef<HTMLDivElement | null>(null)
   const [terminalScrollableElement, setTerminalScrollableElement] = useState<HTMLElement | null>(null)
   const terminalRef = useRef<Terminal | null>(null)
@@ -144,10 +143,10 @@ export function useTerminalView({
 
   useEffect(() => {
     serialTransferBusyRef.current = false
-    if (sessionType !== 'serial' || !window.fileterm?.onSerialTransferProgress) {
+    if (sessionType !== 'serial' || !window.kimiterminal?.onSerialTransferProgress) {
       return
     }
-    return window.fileterm.onSerialTransferProgress((progress) => {
+    return window.kimiterminal.onSerialTransferProgress((progress) => {
       if (progress.tabId === tabId) {
         serialTransferBusyRef.current = progress.status === 'running'
       }
@@ -168,8 +167,8 @@ export function useTerminalView({
   const [findRegex, setFindRegex] = useState(false)
   const [terminalZoomLocked, setTerminalZoomLocked] = useState(false)
   const terminalZoomLockedRef = useRef(false)
-  const isMac = window.fileterm?.platform === 'darwin'
-  const isWindowsPty = sessionType === 'local' && window.fileterm?.platform === 'win32'
+  const isMac = window.kimiterminal?.platform === 'darwin'
+  const isWindowsPty = sessionType === 'local' && window.kimiterminal?.platform === 'win32'
 
   const terminalScrollController = useMemo(
     () => (terminalScrollableElement ? createTerminalScrollController(terminalRef, terminalScrollableElement) : null),
@@ -179,7 +178,7 @@ export function useTerminalView({
   terminalZoomLockedRef.current = terminalZoomLocked
 
   useEffect(() => {
-    const desktopApi = window.fileterm
+    const desktopApi = window.kimiterminal
     if (!desktopApi) {
       return
     }
@@ -427,7 +426,7 @@ export function useTerminalView({
 
     const { width, height } = host.getBoundingClientRect()
     if (width > 0 && height > 0) {
-      void window.fileterm?.resizeTerminal(tabId, terminal.cols, terminal.rows, Math.floor(width), Math.floor(height))
+      void window.kimiterminal?.resizeTerminal(tabId, terminal.cols, terminal.rows, Math.floor(width), Math.floor(height))
     }
   }, [connected, hydratedBootText, tabId])
 

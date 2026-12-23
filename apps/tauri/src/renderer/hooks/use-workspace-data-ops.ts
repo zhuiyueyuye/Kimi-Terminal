@@ -1,14 +1,13 @@
-// 本项目由 fileterm 二开而来
 import {
   type CommandTemplateInput,
   type ConnectionFolder,
-  type FileTermDesktopApi,
+  type KimiTerminalDesktopApi,
   type WorkspaceSnapshot
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { useRef } from 'react'
 
 interface UseWorkspaceDataOpsParams {
-  desktopApi: FileTermDesktopApi | null
+  desktopApi: KimiTerminalDesktopApi | null
   isCommandFormWindow: boolean
   onApplySnapshot: (snapshot: WorkspaceSnapshot) => void
   onBusyChange: (busy: boolean) => void

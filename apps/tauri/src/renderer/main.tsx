@@ -1,8 +1,7 @@
-// 本项目由 fileterm 二开而来
 import { applyKeyboardPreferences } from './app/keyboard-shortcuts'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { DEFAULT_UI_ZOOM_PERCENT } from '@fileterm/core'
+import { DEFAULT_UI_ZOOM_PERCENT } from '@kimiterminal/core'
 import { App } from './app'
 import { ErrorBoundary } from './features/common/error-boundary'
 import { createTauriApi } from '../bridge/tauri-api'
@@ -90,7 +89,7 @@ void createTauriApi()
     // Runtime metadata is synchronous in the shared desktop contract. Mount
     // only after native metadata resolves so first-read consumers never see
     // placeholder version, architecture, or platform fields.
-    window.fileterm = api
+    window.kimiterminal = api
     api.onUiPreferencesChanged(applyKeyboardPreferences)
     document.documentElement.dataset.platform = resolveRendererPlatform(api.platform)
     if (api.platform === 'linux') {
@@ -113,8 +112,8 @@ void createTauriApi()
         const searchParams = new URLSearchParams(window.location.search)
         const queryTheme = searchParams.get('theme')
         const isThemeMode = (val: unknown): val is ThemeMode =>
-          val === 'fileterm-dark' ||
-          val === 'fileterm-light' ||
+          val === 'kimiterminal-dark' ||
+          val === 'kimiterminal-light' ||
           val === 'codex-dark' ||
           val === 'codex-light' ||
           val === 'default-dark' ||
@@ -124,7 +123,7 @@ void createTauriApi()
           ? queryTheme
           : initialUiPreferences && isThemeMode(initialUiPreferences.theme)
             ? initialUiPreferences.theme
-            : 'fileterm-dark'
+            : 'kimiterminal-dark'
         const queryLocale = searchParams.get('locale')
         const initialLocale =
           queryLocale === 'enUS' || queryLocale === 'zhCN'

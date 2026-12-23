@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 .tab-bar-layout-picker {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: 560px;

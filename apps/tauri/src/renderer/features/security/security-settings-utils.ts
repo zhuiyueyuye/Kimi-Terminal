@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { formatMessage, t } from '../../i18n'
 
 export type SecurityOperation = 'load' | null

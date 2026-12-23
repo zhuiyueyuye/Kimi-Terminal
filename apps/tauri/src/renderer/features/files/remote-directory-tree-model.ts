@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { RemoteFileItem } from '@fileterm/core'
+import type { RemoteFileItem } from '@kimiterminal/core'
 
 export function remoteDirectoryAncestors(path: string): string[] {
   const normalized = path.replace(/\/+$/, '') || '/'

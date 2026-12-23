@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useRef } from 'react'
-import type { ActionApprovalRequest } from '@fileterm/core'
+import type { ActionApprovalRequest } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
 import { CloseButton } from '../common/close-button'

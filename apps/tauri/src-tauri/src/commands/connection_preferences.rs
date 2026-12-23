@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Connection defaults, MCP preferences, and theme types.
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -92,7 +91,7 @@ pub struct McpAgentClientStatus {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpAgentSetup {
-    pub fileterm_command: String,
+    pub kimiterminal_command: String,
     pub clients: Vec<McpAgentClientStatus>,
 }
 
@@ -311,8 +310,8 @@ fn default_theme_config_for_variant(variant: &str) -> ThemeConfig {
     let is_light = variant == "light";
     ThemeConfig {
         schema_version: "codex-theme-v1".to_string(),
-        code_theme_id: "fileterm".to_string(),
-        base_theme_id: Some("fileterm".to_string()),
+        code_theme_id: "kimiterminal".to_string(),
+        base_theme_id: Some("kimiterminal".to_string()),
         variant: if is_light { "light" } else { "dark" }.to_string(),
         theme: ThemeBody {
             accent: if is_light { "#3b82f6" } else { "#1687e8" }.to_string(),
@@ -401,15 +400,15 @@ fn normalize_theme_config(mut config: ThemeConfig, variant: &str) -> ThemeConfig
     let variant = if variant == "light" { "light" } else { "dark" };
     let trimmed_id = config.code_theme_id.trim();
     let is_codex_code_theme = trimmed_id == "codex" || trimmed_id.starts_with("codex-");
-    let is_fileterm_theme = matches!(trimmed_id, "fileterm" | "fileterm-dark" | "fileterm-light");
+    let is_kimiterminal_theme = matches!(trimmed_id, "kimiterminal" | "kimiterminal-dark" | "kimiterminal-light");
     let base_theme_id = if is_codex_code_theme {
         "codex"
-    } else if is_fileterm_theme {
-        "fileterm"
+    } else if is_kimiterminal_theme {
+        "kimiterminal"
     } else if matches!(config.base_theme_id.as_deref(), Some("codex")) {
         "codex"
     } else {
-        "fileterm"
+        "kimiterminal"
     };
     let is_codex_theme = base_theme_id == "codex";
     let fallback = if is_codex_theme {
@@ -422,8 +421,8 @@ fn normalize_theme_config(mut config: ThemeConfig, variant: &str) -> ThemeConfig
     config.base_theme_id = Some(base_theme_id.to_string());
     if trimmed_id.is_empty() || config.code_theme_id.len() > 256 {
         config.code_theme_id = fallback.code_theme_id;
-    } else if is_fileterm_theme {
-        config.code_theme_id = "fileterm".to_string();
+    } else if is_kimiterminal_theme {
+        config.code_theme_id = "kimiterminal".to_string();
     } else if matches!(trimmed_id, "codex-dark" | "codex-light") {
         config.code_theme_id = "codex".to_string();
     } else {
@@ -502,7 +501,7 @@ fn normalize_theme_config(mut config: ThemeConfig, variant: &str) -> ThemeConfig
     }
     if is_theme_hex_color(config.theme.semantic_colors.ftp.trim()) {
         config.theme.semantic_colors.ftp = config.theme.semantic_colors.ftp.trim().to_uppercase();
-    } else if !is_fileterm_theme && is_theme_hex_color(config.theme.semantic_colors.skill.trim()) {
+    } else if !is_kimiterminal_theme && is_theme_hex_color(config.theme.semantic_colors.skill.trim()) {
         // Preserve the old behavior for saved themes created before FTP had
         // its own persisted semantic color.
         config.theme.semantic_colors.ftp = config.theme.semantic_colors.skill.trim().to_uppercase();

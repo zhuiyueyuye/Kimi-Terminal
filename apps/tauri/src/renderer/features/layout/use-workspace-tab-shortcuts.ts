@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { matchesShortcut } from '../../app/keyboard-shortcuts'
 import { useEffect } from 'react'
 import type { OrderedTabEntry } from './tab-bar'
@@ -45,7 +44,7 @@ export function useWorkspaceTabShortcuts({
 }) {
   useEffect(() => {
     if (!tabs.length) return
-    const isMac = window.fileterm?.platform === 'darwin'
+    const isMac = window.kimiterminal?.platform === 'darwin'
     let activeIndex = tabs.findIndex((entry) => entry.key === activeKey)
     const onKeyDown = (event: KeyboardEvent) => {
       if (

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Local session security and the shared remote-backup password.
 //!
 //! The renderer only receives status flags. Passwords are kept in this
@@ -479,7 +478,7 @@ mod tests {
 
     fn fixture_path() -> PathBuf {
         let directory =
-            std::env::temp_dir().join(format!("fileterm-security-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-security-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&directory).expect("fixture directory should be created");
         directory.join(SECURITY_FILE)
     }

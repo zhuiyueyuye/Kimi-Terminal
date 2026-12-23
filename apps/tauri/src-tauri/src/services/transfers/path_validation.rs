@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Names are single path components. Remote paths use POSIX separators even
 // when the client runs on Windows; local downloads must also obey host rules.
 fn validate_transfer_name(name: &str, windows: bool) -> Result<(), AppError> {

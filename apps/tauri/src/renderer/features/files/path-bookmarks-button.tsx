@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { PathBookmark, RemoteFileItem } from '@fileterm/core'
+import type { PathBookmark, RemoteFileItem } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { Button } from '../../components/common/button/button'
 import { Dialog } from '../../components/common/dialog/dialog'
@@ -32,11 +31,11 @@ export function PathBookmarksButton({
   const dialogRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    if (!open || !window.fileterm) return
+    if (!open || !window.kimiterminal) return
     let cancelled = false
     setBusy(true)
     setError(null)
-    void window.fileterm
+    void window.kimiterminal
       .getPathBookmarks(scope)
       .then((next) => {
         if (!cancelled) setItems(next)
@@ -57,11 +56,11 @@ export function PathBookmarksButton({
     return () => trigger?.focus()
   }, [open])
   const update = async (action: 'add' | 'remove' | 'up' | 'down', item: PathBookmark) => {
-    if (busy || !window.fileterm) return
+    if (busy || !window.kimiterminal) return
     setBusy(true)
     setError(null)
     try {
-      setItems(await window.fileterm.updatePathBookmark(scope, action, item))
+      setItems(await window.kimiterminal.updatePathBookmark(scope, action, item))
       setRemoving(null)
     } catch (cause) {
       setError(String(cause))
@@ -76,7 +75,7 @@ export function PathBookmarksButton({
   })
   const isCurrentBookmarked = items.some((item) => item.path === path)
   const canBookmarkCurrent = Boolean(
-    !disabled && !busy && path && !path.startsWith('fileterm:') && !isCurrentBookmarked
+    !disabled && !busy && path && !path.startsWith('kimiterminal:') && !isCurrentBookmarked
   )
 
   return (
@@ -95,7 +94,7 @@ export function PathBookmarksButton({
         className="path-bookmarks-trigger"
         variant="ghost"
         size="compact"
-        disabled={disabled || !window.fileterm?.getPathBookmarks}
+        disabled={disabled || !window.kimiterminal?.getPathBookmarks}
         title={t.pathBookmarks}
         aria-label={t.pathBookmarks}
         aria-haspopup="dialog"

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Public AI contracts and private persisted model types.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "kebab-case")]

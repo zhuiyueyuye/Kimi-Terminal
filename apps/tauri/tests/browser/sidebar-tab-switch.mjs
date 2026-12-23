@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Run with Playwright installed, or set PLAYWRIGHT_MODULE_PATH.
 /* global document, getComputedStyle, requestAnimationFrame */
 import assert from 'node:assert/strict'
@@ -28,7 +27,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1150, height: 820 } })
   await page.setContent(`
     <div class="fs-shell" style="--sidebar-width:220px;--brand-width:220px">
-      <div class="fs-tabbar"><div class="titlebar-brand">FileTerm</div><div></div></div>
+      <div class="fs-tabbar"><div class="titlebar-brand">KimiTerminal</div><div></div></div>
       <aside class="fs-sidebar"></aside>
       <main class="fs-main no-status"><div class="workspace-stage"></div></main>
       <div class="workspace-left-frame"></div>
@@ -37,7 +36,7 @@ try {
     </div>`)
   await page.addStyleTag({ content: css })
   for (const platform of ['darwin', 'win32', 'linux']) {
-    for (const theme of ['fileterm-light', 'fileterm-dark', 'codex-light', 'codex-dark']) {
+    for (const theme of ['kimiterminal-light', 'kimiterminal-dark', 'codex-light', 'codex-dark']) {
       await page.evaluate(
         ({ platform, theme }) => {
           document.documentElement.dataset.platform = platform
@@ -172,12 +171,12 @@ try {
           assert.equal(geometry.innerRightDisplay, 'none', 'the shared edge must replace the inner right edge')
         }
         if (
-          process.env.FILETERM_UI_ARTIFACT_DIR &&
+          process.env.KIMITERMINAL_UI_ARTIFACT_DIR &&
           platform === 'darwin' &&
-          theme === 'fileterm-dark' &&
+          theme === 'kimiterminal-dark' &&
           view !== 'remote'
         ) {
-          await page.screenshot({ path: join(process.env.FILETERM_UI_ARTIFACT_DIR, `workspace-frame-${view}.png`) })
+          await page.screenshot({ path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, `workspace-frame-${view}.png`) })
         }
       }
       for (const fromHome of [false, true]) {

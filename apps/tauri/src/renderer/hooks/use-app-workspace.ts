@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import {
   useCallback,
   useEffect,
@@ -11,12 +10,12 @@ import {
 } from 'react'
 import type {
   FileContentSnapshot,
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   ResourceMonitoringMetric,
   SshConnectionDefaults,
   WorkspaceSnapshot,
   TabBarLayout
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { DEFAULT_COMMAND_LIST_WIDTH, DEFAULT_FILE_PANEL_RATIO, retainOpenTabUiState } from '../app/app-shell-utils'
 import type { ErrorDetails } from '../app/app-error-utils'
 import { useWorkspaceTabs } from './use-workspace-tabs'
@@ -38,7 +37,7 @@ type ErrorFormatter = (scope: string, error: unknown, details?: ErrorDetails) =>
 type ErrorReporter = (scope: string, error: unknown, details?: ErrorDetails) => void
 
 export type AppWorkspaceOptions = {
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   workspace: WorkspaceSnapshot
   tabBarLayout: TabBarLayout
   isMainWorkspaceWindow: boolean
@@ -76,9 +75,9 @@ export type AppWorkspaceOptions = {
   isBusy: boolean
   setIsBusy(value: boolean): void
   localPath: string
-  localItems: import('@fileterm/core').LocalFileItem[]
+  localItems: import('@kimiterminal/core').LocalFileItem[]
   setLocalPath: import('react').Dispatch<import('react').SetStateAction<string>>
-  setLocalItems: import('react').Dispatch<import('react').SetStateAction<import('@fileterm/core').LocalFileItem[]>>
+  setLocalItems: import('react').Dispatch<import('react').SetStateAction<import('@kimiterminal/core').LocalFileItem[]>>
   setIsLocalDirectoryLoading: import('react').Dispatch<import('react').SetStateAction<boolean>>
   closeActiveRequestVersion: number
   newTabRequestVersion: number

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use crate::{storage, AppError};
 use serde::{Deserialize, Serialize};
 use std::sync::Mutex;

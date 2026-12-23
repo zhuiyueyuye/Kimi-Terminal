@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // One-shot and JSONL CLI argument parsing, secrets, and help.
 fn write_cli_jsonl_value(
     stdout: &Arc<Mutex<io::BufWriter<io::Stdout>>>,
@@ -22,7 +21,7 @@ fn write_cli_jsonl_value(
 /// Entry point for the small Kimi Terminal CLI. The CLI intentionally
 /// shares the MCP bridge and returns JSON so user-run shell scripts can use
 /// the same capability boundary without duplicating authorization logic.
-/// External Agents should use `fileterm cli --jsonl` instead of spawning this
+/// External Agents should use `kimiterminal cli --jsonl` instead of spawning this
 /// one-shot entry point for every request.
 pub fn run_cli(arguments: &[String]) -> Result<(), String> {
     if arguments.first().is_some_and(|argument| argument == "cli")
@@ -315,7 +314,7 @@ pub fn run_cli(arguments: &[String]) -> Result<(), String> {
         ),
         "call" => cli_call_action(options),
         _ => Err(format!(
-            "Unknown Kimi Terminal CLI command: {command}. Run `fileterm --help` for usage."
+            "Unknown Kimi Terminal CLI command: {command}. Run `kimiterminal --help` for usage."
         )),
     }
 }
@@ -635,10 +634,10 @@ fn print_cli_result(result: Value) -> Result<(), String> {
 
 fn print_cli_help() {
     println!(
-        "Persistent external-Agent mode: `fileterm cli --jsonl` keeps one JSONL stdin/stdout process alive. Kimi Terminal must already be running; send one JSON request per line and reuse this process. Run `fileterm cli agent-contract` for the machine-readable workflow contract."
+        "Persistent external-Agent mode: `kimiterminal cli --jsonl` keeps one JSONL stdin/stdout process alive. Kimi Terminal must already be running; send one JSON request per line and reuse this process. Run `kimiterminal cli agent-contract` for the machine-readable workflow contract."
     );
     println!(
-        "Kimi Terminal CLI {}\n\nUsage:\n  fileterm connections [--limit N] [--offset N]\n  fileterm sessions [--profile-id PROFILE_ID]\n  fileterm directory --tab-id TAB_ID [--path REMOTE_PATH] [--limit N] [--offset N]\n  fileterm read --tab-id TAB_ID --path REMOTE_PATH [--encoding utf-8]\n  fileterm exec --tab-id TAB_ID --command COMMAND [--cwd PATH] [--timeout-ms N]\n  fileterm write --tab-id TAB_ID --path REMOTE_PATH --content TEXT\n  fileterm upload --tab-id TAB_ID --local-path PATH --remote-directory PATH\n  fileterm download --tab-id TAB_ID --remote-path REMOTE_PATH --local-directory PATH\n  fileterm transfers [--limit N] [--offset N]\n  fileterm wait-transfer --transfer-id ID [--timeout-ms N]\n  fileterm mkdir|touch|copy|move|rename|delete|chmod|access ...\n  fileterm tunnels|create-tunnel|start-tunnel|stop-tunnel|delete-tunnel ...\n  fileterm call ACTION --params-json JSON\n  fileterm mcp\n\n`exec` uses a dedicated non-interactive SSH channel for ordinary servers. A network-device session instead sends one single-line native CLI command through the visible raw terminal and returns `rawTerminal=true` with `exitCode=null`; its output can include the command echo and prompt. If a command needs generic input such as MFA, a confirmation, or a REPL answer, it returns REMOTE_INTERACTIVE_INPUT_REQUIRED. The isolated background call has ended; no prompt is waiting in the visible terminal. Inspect partial effects before any retry. For sudo/su, submit separate commands beginning with sudo or su so Kimi Terminal can use saved credentials or its secure prompt. For other interactive input, ask the user to choose visible-terminal before starting a new operation there. For saved sudo/su credentials or a secure password prompt, submit a separate command beginning with sudo or su. Only the leading sudo/su is prepared; later sudo/su invocations in a compound command or script do not receive credentials. Approval authorizes execution; it does not authenticate sudo/su. Sudo/su credentials use explicit trusted parameters, encrypted profiles, or the Kimi Terminal main-window secure prompt, and apply only to ordinary server sessions. CLI operations are explicit user-invoked JSON commands and require a running Kimi Terminal desktop app. The shared policy runs queries and ordinary safe commands automatically; dangerous, privileged, mutating or unrecognized commands, session changes, file or transfer changes, tunnels, sudo/su and unknown actions use the Kimi Terminal main-window approval unless Full access is selected.\nUse `fileterm cli <command>` as an equivalent spelling.",
+        "Kimi Terminal CLI {}\n\nUsage:\n  kimiterminal connections [--limit N] [--offset N]\n  kimiterminal sessions [--profile-id PROFILE_ID]\n  kimiterminal directory --tab-id TAB_ID [--path REMOTE_PATH] [--limit N] [--offset N]\n  kimiterminal read --tab-id TAB_ID --path REMOTE_PATH [--encoding utf-8]\n  kimiterminal exec --tab-id TAB_ID --command COMMAND [--cwd PATH] [--timeout-ms N]\n  kimiterminal write --tab-id TAB_ID --path REMOTE_PATH --content TEXT\n  kimiterminal upload --tab-id TAB_ID --local-path PATH --remote-directory PATH\n  kimiterminal download --tab-id TAB_ID --remote-path REMOTE_PATH --local-directory PATH\n  kimiterminal transfers [--limit N] [--offset N]\n  kimiterminal wait-transfer --transfer-id ID [--timeout-ms N]\n  kimiterminal mkdir|touch|copy|move|rename|delete|chmod|access ...\n  kimiterminal tunnels|create-tunnel|start-tunnel|stop-tunnel|delete-tunnel ...\n  kimiterminal call ACTION --params-json JSON\n  kimiterminal mcp\n\n`exec` uses a dedicated non-interactive SSH channel for ordinary servers. A network-device session instead sends one single-line native CLI command through the visible raw terminal and returns `rawTerminal=true` with `exitCode=null`; its output can include the command echo and prompt. If a command needs generic input such as MFA, a confirmation, or a REPL answer, it returns REMOTE_INTERACTIVE_INPUT_REQUIRED. The isolated background call has ended; no prompt is waiting in the visible terminal. Inspect partial effects before any retry. For sudo/su, submit separate commands beginning with sudo or su so Kimi Terminal can use saved credentials or its secure prompt. For other interactive input, ask the user to choose visible-terminal before starting a new operation there. For saved sudo/su credentials or a secure password prompt, submit a separate command beginning with sudo or su. Only the leading sudo/su is prepared; later sudo/su invocations in a compound command or script do not receive credentials. Approval authorizes execution; it does not authenticate sudo/su. Sudo/su credentials use explicit trusted parameters, encrypted profiles, or the Kimi Terminal main-window secure prompt, and apply only to ordinary server sessions. CLI operations are explicit user-invoked JSON commands and require a running Kimi Terminal desktop app. The shared policy runs queries and ordinary safe commands automatically; dangerous, privileged, mutating or unrecognized commands, session changes, file or transfer changes, tunnels, sudo/su and unknown actions use the Kimi Terminal main-window approval unless Full access is selected.\nUse `kimiterminal cli <command>` as an equivalent spelling.",
         env!("CARGO_PKG_VERSION")
     );
     println!(
@@ -648,40 +647,40 @@ fn print_cli_help() {
         "Long command aliases: `start-remote-command`, `remote-commands`, `read-remote-command`, `terminate-remote-command`, and `close-remote-command`; all use the same approval and cancellation policy as MCP."
     );
     println!(
-        "Connection lifecycle: `fileterm open --profile-id ID [--execution-mode background|visible-terminal] [--wait-for-ready true|false] [--timeout-ms N]`; resume with `fileterm wait-connection --operation-id ID [--timeout-ms N]`."
+        "Connection lifecycle: `kimiterminal open --profile-id ID [--execution-mode background|visible-terminal] [--wait-for-ready true|false] [--timeout-ms N]`; resume with `kimiterminal wait-connection --operation-id ID [--timeout-ms N]`."
     );
     println!(
-        "Long jobs: use `fileterm call start_remote_command --params-json JSON`, then poll `read_remote_command` with the returned commandId and nextOffset; terminate/close explicitly when finished. Never start the same job again after a read or bridge timeout; inspect the existing command first."
+        "Long jobs: use `kimiterminal call start_remote_command --params-json JSON`, then poll `read_remote_command` with the returned commandId and nextOffset; terminate/close explicitly when finished. Never start the same job again after a read or bridge timeout; inspect the existing command first."
     );
 }
 
 fn print_cli_command_help(command: &str) {
     match command {
         "get_agent_contract" => println!(
-            "Usage: fileterm cli agent-contract\n       fileterm cli capabilities\n\nRead the machine-readable Agent workflow contract without opening a connection."
+            "Usage: kimiterminal cli agent-contract\n       kimiterminal cli capabilities\n\nRead the machine-readable Agent workflow contract without opening a connection."
         ),
-        "connections" => println!("Usage: fileterm connections [--limit N] [--offset N]"),
-        "sessions" => println!("Usage: fileterm sessions [--profile-id PROFILE_ID]"),
+        "connections" => println!("Usage: kimiterminal connections [--limit N] [--offset N]"),
+        "sessions" => println!("Usage: kimiterminal sessions [--profile-id PROFILE_ID]"),
         "directory" => println!(
-            "Usage: fileterm directory --tab-id TAB_ID [--path REMOTE_PATH] [--limit N] [--offset N]\n       fileterm ls --tab-id TAB_ID [--path REMOTE_PATH] [--limit N] [--offset N]"
+            "Usage: kimiterminal directory --tab-id TAB_ID [--path REMOTE_PATH] [--limit N] [--offset N]\n       kimiterminal ls --tab-id TAB_ID [--path REMOTE_PATH] [--limit N] [--offset N]"
         ),
-        "read_remote_file" => println!("Usage: fileterm read --tab-id TAB_ID --path REMOTE_PATH [--encoding utf-8]"),
-        "execute_remote_command" => println!("Usage: fileterm exec --tab-id TAB_ID --command COMMAND [--cwd PATH] [--timeout-ms N] [--sudo-password PASSWORD | --sudo-password-stdin] [--save-sudo-password true] [--su-password PASSWORD | --su-password-stdin] [--save-su-password true]\n       --*-password-stdin reads one password line from stdin; prefer it for manual scripts. Agents must use the Kimi Terminal secure prompt and must never collect passwords in chat."),
-        "start_remote_command" => println!("Usage: fileterm start-remote-command --tab-id TAB_ID --command COMMAND [--cwd PATH] [--timeout-ms N] [--sudo-password PASSWORD | --sudo-password-stdin] [--su-password PASSWORD | --su-password-stdin]\n       Poll with fileterm read-remote-command using the returned commandId and nextOffset."),
-        "read_remote_command" => println!("Usage: fileterm read-remote-command --tab-id TAB_ID --command-id ID [--offset N] [--max-bytes N] [--wait-ms N]"),
-        "terminate_remote_command" => println!("Usage: fileterm terminate-remote-command --tab-id TAB_ID --command-id ID"),
-        "close_remote_command" => println!("Usage: fileterm close-remote-command --tab-id TAB_ID --command-id ID"),
-        "list_remote_commands" => println!("Usage: fileterm remote-commands --tab-id TAB_ID [--limit N] [--offset N]"),
-        "wait_for_transfer" => println!("Usage: fileterm wait-transfer --transfer-id ID [--timeout-ms N]"),
-        "wait_for_connection" => println!("Usage: fileterm wait-connection --operation-id ID [--timeout-ms N]"),
-        "open_connection" => println!("Usage: fileterm open --profile-id PROFILE_ID [--execution-mode background|visible-terminal] [--wait-for-ready true|false] [--timeout-ms N]"),
-        "write_remote_file" => println!("Usage: fileterm write --tab-id TAB_ID --path REMOTE_PATH --content TEXT [--encoding utf-8]"),
-        "upload_file" => println!("Usage: fileterm upload --tab-id TAB_ID --local-path PATH --remote-directory PATH [--target-name NAME]"),
-        "download_file" => println!("Usage: fileterm download --tab-id TAB_ID --remote-path PATH --local-directory PATH [--target-name NAME]"),
-        "download_remote_directory" => println!("Usage: fileterm download-directory --tab-id TAB_ID --remote-path PATH --local-directory PATH [--target-name NAME]"),
-        "clear_transfers" => println!("Usage: fileterm clear-transfers --transfer-ids ID1,ID2"),
-        "create_ssh_tunnel" => println!("Usage: fileterm create-tunnel --tab-id TAB_ID --rule-json JSON"),
-        "call" => println!("Usage: fileterm call ACTION --params-json JSON"),
+        "read_remote_file" => println!("Usage: kimiterminal read --tab-id TAB_ID --path REMOTE_PATH [--encoding utf-8]"),
+        "execute_remote_command" => println!("Usage: kimiterminal exec --tab-id TAB_ID --command COMMAND [--cwd PATH] [--timeout-ms N] [--sudo-password PASSWORD | --sudo-password-stdin] [--save-sudo-password true] [--su-password PASSWORD | --su-password-stdin] [--save-su-password true]\n       --*-password-stdin reads one password line from stdin; prefer it for manual scripts. Agents must use the Kimi Terminal secure prompt and must never collect passwords in chat."),
+        "start_remote_command" => println!("Usage: kimiterminal start-remote-command --tab-id TAB_ID --command COMMAND [--cwd PATH] [--timeout-ms N] [--sudo-password PASSWORD | --sudo-password-stdin] [--su-password PASSWORD | --su-password-stdin]\n       Poll with kimiterminal read-remote-command using the returned commandId and nextOffset."),
+        "read_remote_command" => println!("Usage: kimiterminal read-remote-command --tab-id TAB_ID --command-id ID [--offset N] [--max-bytes N] [--wait-ms N]"),
+        "terminate_remote_command" => println!("Usage: kimiterminal terminate-remote-command --tab-id TAB_ID --command-id ID"),
+        "close_remote_command" => println!("Usage: kimiterminal close-remote-command --tab-id TAB_ID --command-id ID"),
+        "list_remote_commands" => println!("Usage: kimiterminal remote-commands --tab-id TAB_ID [--limit N] [--offset N]"),
+        "wait_for_transfer" => println!("Usage: kimiterminal wait-transfer --transfer-id ID [--timeout-ms N]"),
+        "wait_for_connection" => println!("Usage: kimiterminal wait-connection --operation-id ID [--timeout-ms N]"),
+        "open_connection" => println!("Usage: kimiterminal open --profile-id PROFILE_ID [--execution-mode background|visible-terminal] [--wait-for-ready true|false] [--timeout-ms N]"),
+        "write_remote_file" => println!("Usage: kimiterminal write --tab-id TAB_ID --path REMOTE_PATH --content TEXT [--encoding utf-8]"),
+        "upload_file" => println!("Usage: kimiterminal upload --tab-id TAB_ID --local-path PATH --remote-directory PATH [--target-name NAME]"),
+        "download_file" => println!("Usage: kimiterminal download --tab-id TAB_ID --remote-path PATH --local-directory PATH [--target-name NAME]"),
+        "download_remote_directory" => println!("Usage: kimiterminal download-directory --tab-id TAB_ID --remote-path PATH --local-directory PATH [--target-name NAME]"),
+        "clear_transfers" => println!("Usage: kimiterminal clear-transfers --transfer-ids ID1,ID2"),
+        "create_ssh_tunnel" => println!("Usage: kimiterminal create-tunnel --tab-id TAB_ID --rule-json JSON"),
+        "call" => println!("Usage: kimiterminal call ACTION --params-json JSON"),
         _ => print_cli_help(),
     }
 }

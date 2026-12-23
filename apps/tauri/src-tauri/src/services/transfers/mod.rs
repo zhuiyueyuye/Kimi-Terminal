@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Durable transfer service facade.
 //!
 //! The implementation is kept in responsibility-oriented fragments while

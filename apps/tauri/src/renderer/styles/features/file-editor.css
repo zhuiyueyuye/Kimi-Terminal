@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 .file-editor-modal {
   width: min(1280px, calc(100vw - 36px));
   height: min(860px, calc(100vh - 28px));

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[allow(clippy::too_many_arguments)]
 fn stage_json_file(
     current_dir: &Path,

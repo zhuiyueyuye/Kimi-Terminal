@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // SSH shell state facade. The fragments retain the existing private session
 // namespace while keeping CWD, root access, setup suppression, and encoding separate.
 

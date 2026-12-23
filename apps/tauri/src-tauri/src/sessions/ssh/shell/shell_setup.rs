@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Buffered output produced while injecting the internal CWD hook.
 ///
 /// A POSIX PTY is allowed to split the command echo, the generated OSC marker
@@ -113,7 +112,7 @@ fn finish_shell_setup_suppression(pending: &mut Option<ShellSetupEchoSuppression
 // Pre-compiled private ready marker used by `suppress_shell_setup_echo` while
 // it inspects buffered shell-setup output. Compiled once instead of per chunk.
 static SHELL_SETUP_READY_RE: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(r"\x1b\]7777;FileTermReady(?:\x07|\x1b\\)")
+    regex::Regex::new(r"\x1b\]7777;KimiTerminalReady(?:\x07|\x1b\\)")
         .expect("constant shell setup ready regex")
 });
 
@@ -254,37 +253,37 @@ fn interactive_shell_setup_command(setup: &str) -> Vec<u8> {
 const SHELL_CWD_SETUP: &str = concat!(
     "test -z \"$FISH_VERSION\" && eval '",
     "__tdcwd() { printf \"\\033]7;file://%s\\007\\033]1337;RemoteUser=%s\\007\" \"$(pwd -P 2>/dev/null)\" \"$(id -un 2>/dev/null)\"; }; ",
-    "__ftcommand() { printf \"\\033]7777;FileTermCommand\\007\"; }; ",
-    "printf \"\\033]7777;FileTermCommandTracking=0\\007\"; ",
+    "__ftcommand() { printf \"\\033]7777;KimiTerminalCommand\\007\"; }; ",
+    "printf \"\\033]7777;KimiTerminalCommandTracking=0\\007\"; ",
     "if [ -n \"${ZSH_VERSION-}\" ]; then autoload -Uz add-zsh-hook 2>/dev/null; add-zsh-hook -D precmd __tdcwd 2>/dev/null; add-zsh-hook precmd __tdcwd 2>/dev/null; ",
-    "add-zsh-hook -D preexec __ftcommand 2>/dev/null; if add-zsh-hook preexec __ftcommand 2>/dev/null; then printf \"\\033]7777;FileTermCommandTracking=1\\007\"; fi; ",
+    "add-zsh-hook -D preexec __ftcommand 2>/dev/null; if add-zsh-hook preexec __ftcommand 2>/dev/null; then printf \"\\033]7777;KimiTerminalCommandTracking=1\\007\"; fi; ",
     "elif [ -n \"${BASH_VERSION-}\" ]; then case \"${PROMPT_COMMAND-}\" in *\"__tdcwd\"*) ;; *) PROMPT_COMMAND=\"__tdcwd${PROMPT_COMMAND:+;$PROMPT_COMMAND}\" ;; esac; ",
     // PS0 is available from Bash 4.4. Preserve user PS0 and do not install
     // DEBUG traps (which can interfere with debuggers and shell frameworks).
     "if [ \"${BASH_VERSINFO[0]}\" -gt 4 ] || { [ \"${BASH_VERSINFO[0]}\" -eq 4 ] && [ \"${BASH_VERSINFO[1]}\" -ge 4 ]; }; then ",
-    "case \"${PS0-}\" in *\"FileTermCommand\"*) ;; *) PS0=\"$(printf \"\\033]7777;FileTermCommand\\007\")${PS0-}\" ;; esac; ",
-    "printf \"\\033]7777;FileTermCommandTracking=1\\007\"; fi; ",
+    "case \"${PS0-}\" in *\"KimiTerminalCommand\"*) ;; *) PS0=\"$(printf \"\\033]7777;KimiTerminalCommand\\007\")${PS0-}\" ;; esac; ",
+    "printf \"\\033]7777;KimiTerminalCommandTracking=1\\007\"; fi; ",
     "else case \"${PS1-}\" in *\"__tdcwd\"*) ;; *) PS1=\"\\$(__tdcwd)${PS1-}\" ;; esac; fi; ",
     "__tdcwd; ",
     // A leading space is only a best-effort history guard. Bash users may
     // have HISTCONTROL disabled, so remove this exact internal line by its
     // marker after it has executed.
     "if [ -n \"${BASH_VERSION-}\" ]; then ",
-    "__ft_hist_marker=\"__FILETERM_INTERNAL_SETUP_1\"; ",
+    "__ft_hist_marker=\"__KIMITERMINAL_INTERNAL_SETUP_1\"; ",
     "__ft_hist_line=$(HISTTIMEFORMAT= builtin history 1 2>/dev/null); ",
-    "case \"$__ft_hist_line\" in *\"__FILETERM_INTERNAL_SETUP_1\"*) ",
+    "case \"$__ft_hist_line\" in *\"__KIMITERMINAL_INTERNAL_SETUP_1\"*) ",
     "__ft_hist_number=$(printf \"%s\\n\" \"$__ft_hist_line\" | sed -n \"s/^ *\\([0-9][0-9]*\\).*/\\1/p\"); ",
     "case \"$__ft_hist_number\" in \"\"|*[!0-9]*) ;; *) builtin history -d \"$__ft_hist_number\" 2>/dev/null ;; esac; ",
     ";; esac; ",
     "unset __ft_hist_marker __ft_hist_line __ft_hist_number; ",
     "fi; ",
-    "printf \"\\033]7777;FileTermReady\\007\"' || printf \"\\033]7777;FileTermReady\\007\"",
+    "printf \"\\033]7777;KimiTerminalReady\\007\"' || printf \"\\033]7777;KimiTerminalReady\\007\"",
 );
 
 /// BusyBox ash CWD hook. Kept under 256 bytes to avoid truncation in the
 /// small interactive line-editing buffer. Mirrors Electron's
 /// `BUSYBOX_SHELL_CWD_SETUP` constant.
-const BUSYBOX_SHELL_CWD_SETUP: &str = "__tdcwd(){ printf '\\033]7;file://%s\\007\\033]1337;RemoteUser=%s\\007' \"$(pwd -P 2>/dev/null)\" \"$(id -un 2>/dev/null)\";};PS1='$(__tdcwd)'\"${PS1-}\";__tdcwd;printf '\\033]7777;FileTermReady\\007'";
+const BUSYBOX_SHELL_CWD_SETUP: &str = "__tdcwd(){ printf '\\033]7;file://%s\\007\\033]1337;RemoteUser=%s\\007' \"$(pwd -P 2>/dev/null)\" \"$(id -un 2>/dev/null)\";};PS1='$(__tdcwd)'\"${PS1-}\";__tdcwd;printf '\\033]7777;KimiTerminalReady\\007'";
 
 #[cfg(test)]
 mod shell_setup_echo_tests {

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::collections::{HashMap, HashSet};
 use std::fs;
 
@@ -304,7 +303,7 @@ mod tests {
     #[test]
     fn restores_validated_private_key_and_encrypts_its_saved_passphrase_locally() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-ssh-key-backup-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-ssh-key-backup-{}", uuid::Uuid::new_v4()));
         let keys_dir = root.join("ssh-keys");
         fs::create_dir_all(&keys_dir).unwrap();
         let paths = KeyPaths {

@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useAddPathBookmark } from './path-bookmark-provider'
-import type { LocalFileItem, RemoteFileItem } from '@fileterm/core'
+import type { LocalFileItem, RemoteFileItem } from '@kimiterminal/core'
 import type { FileContextMenuState } from './file-manager-types'
 import { FileContextMenu } from './file-context-menu'
 

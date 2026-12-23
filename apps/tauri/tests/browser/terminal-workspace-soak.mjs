@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -14,20 +13,20 @@ import { summarizeGpu } from './helpers/terminal-renderer-environment.mjs'
 
 const require = createRequire(import.meta.url)
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const duration = Number(process.env.FILETERM_SOAK_MS || 60000)
-const renderer = process.env.FILETERM_SOAK_RENDERER || 'dom'
+const duration = Number(process.env.KIMITERMINAL_SOAK_MS || 60000)
+const renderer = process.env.KIMITERMINAL_SOAK_RENDERER || 'dom'
 assert.ok(Number.isFinite(duration) && duration >= 1000)
-assert.ok(['dom', 'webgl'].includes(renderer), 'FILETERM_SOAK_RENDERER must be dom or webgl')
-const directory = realpathSync(mkdtempSync(join(tmpdir(), 'fileterm-workspace-soak-')))
+assert.ok(['dom', 'webgl'].includes(renderer), 'KIMITERMINAL_SOAK_RENDERER must be dom or webgl')
+const directory = realpathSync(mkdtempSync(join(tmpdir(), 'kimiterminal-workspace-soak-')))
 const root = fileURLToPath(new URL('../../../../', import.meta.url)).replaceAll('\\', '/')
 const hookPath = root + 'apps/tauri/src/renderer/hooks/use-workspace-ipc-sync.ts'
 const baselineSource =
-  process.env.FILETERM_PERF_BASELINE === '1'
+  process.env.KIMITERMINAL_PERF_BASELINE === '1'
     ? execFileSync(
         'git',
         [
           'show',
-          `${process.env.FILETERM_PERF_BASELINE_REF || 'HEAD'}:apps/tauri/src/renderer/hooks/use-workspace-ipc-sync.ts`
+          `${process.env.KIMITERMINAL_PERF_BASELINE_REF || 'HEAD'}:apps/tauri/src/renderer/hooks/use-workspace-ipc-sync.ts`
         ],
         { cwd: root, encoding: 'utf8' }
       )
@@ -105,7 +104,7 @@ const metrics = {cpuPercent:8,memoryPercent:10,swapPercent:0,networkInterfaces:[
 const ids = Array.from({length:10},(_,index)=>'tab-'+index)
 const snapshot = {...emptyState,activeTabId:ids[0],tabs:ids.map(id=>({id,profileId:id,title:id,sessionType:'ssh',status:'connected',layout:'terminal-file'})),sessions:Object.fromEntries(ids.map(id=>[id,{profileId:id,connected:true,remotePath:'/',remoteFiles:[],capabilities:{resourceMonitoring:true},monitoring,systemMetrics:metrics}]))}
 window.rendererEvents=[]
-window.fileterm = new Proxy({
+window.kimiterminal = new Proxy({
  platform:'win32',appVersion:'soak',getSnapshot:()=>new Promise(resolve=>{window.releaseSnapshot=()=>resolve(snapshot)}),
  getUiStateItem:async()=>null,setUiStateItem:async()=>{},setUiPreferences:async()=>{},
  getUiPreferences:async()=>({terminalZoomLocked:false}),getSecuritySettings:async()=>({lockEnabled:false,idleLockMinutes:0}),
@@ -127,12 +126,12 @@ const appRoot = createRoot(document.getElementById('root'))
 window.mount = () => appRoot.render(<Fixture/>)
 window.unmount = () => {appRoot.render(null);window.replaceTerminals=null;window.currentHistory=null}
 function Fixture() {
- const shell=useAppShellState({searchParams:new URLSearchParams(),initialUiPreferences:{},desktopApi:window.fileterm,isConnectionFormWindow:false,isMainWorkspaceWindow:true,isConnectionManagerWindow:false,rendererPlatform:'win32'})
+ const shell=useAppShellState({searchParams:new URLSearchParams(),initialUiPreferences:{},desktopApi:window.kimiterminal,isConnectionFormWindow:false,isMainWorkspaceWindow:true,isConnectionManagerWindow:false,rendererPlatform:'win32'})
  const [generation,setGeneration]=useState(0)
  window.replaceTerminals = () => setGeneration(n=>n+1)
  window.currentHistory = shell.workspace.transfers
  window.currentFiles = shell.workspace.sessions[ids[0]]?.remoteFiles
- return <><input id="input"/><button id="button" onClick={()=>window.clicks++}>click</button><output id="history">{shell.workspace.transfers.length}</output><main style={{display:'grid',gridTemplateColumns:'repeat(2,1fr)'}}>{ids.map((id,index)=><div key={generation+id} style={{height:160,minWidth:0}}><TerminalView profileId={id} tabId={id} sessionType="ssh" connected isActive={index<4} bootText="" onActivate={noop} onStatus={noop}/></div>)}</main><TransferCenter activeProfileId={ids[0]} activeTabId={ids[0]} activeTabStatus="connected" desktopApi={window.fileterm} fullWidth isPending={false} onApplySnapshot={shell.applySnapshot} onError={noop} sessionTabs={snapshot.tabs} transfers={shell.workspace.transfers} visible/></>
+ return <><input id="input"/><button id="button" onClick={()=>window.clicks++}>click</button><output id="history">{shell.workspace.transfers.length}</output><main style={{display:'grid',gridTemplateColumns:'repeat(2,1fr)'}}>{ids.map((id,index)=><div key={generation+id} style={{height:160,minWidth:0}}><TerminalView profileId={id} tabId={id} sessionType="ssh" connected isActive={index<4} bootText="" onActivate={noop} onStatus={noop}/></div>)}</main><TransferCenter activeProfileId={ids[0]} activeTabId={ids[0]} activeTabStatus="connected" desktopApi={window.kimiterminal} fullWidth isPending={false} onApplySnapshot={shell.applySnapshot} onError={noop} sessionTabs={snapshot.tabs} transfers={shell.workspace.transfers} visible/></>
 }
 window.clicks=0;window.sent=0;window.acked=0;window.maxPending=0;window.maxHistory=0
 window.completeHydration = () => {
@@ -208,7 +207,7 @@ await build({
   logLevel: 'error',
   define: {
     'import.meta.env.DEV': 'true',
-    'import.meta.env.VITE_FILETERM_TERMINAL_RENDERER': JSON.stringify(renderer)
+    'import.meta.env.VITE_KIMITERMINAL_TERMINAL_RENDERER': JSON.stringify(renderer)
   },
   resolve: {
     alias: [

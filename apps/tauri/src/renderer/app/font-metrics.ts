@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /**
  * xterm and Monaco cache glyph dimensions in their canvas renderers. In a
  * packaged webview a local font can finish loading, or the window can move to
@@ -20,12 +19,12 @@ export function setTerminalFontWeight(weight: number) {
   document.documentElement.style.setProperty('--terminal-font-weight', String(weight))
 }
 
-export const FILETERM_MONO_FONT_FAMILY = MONO_FONT_FALLBACK
+export const KIMITERMINAL_MONO_FONT_FAMILY = MONO_FONT_FALLBACK
 
 export function getConfiguredMonoFontFamily() {
-  if (typeof document === 'undefined') return FILETERM_MONO_FONT_FAMILY
+  if (typeof document === 'undefined') return KIMITERMINAL_MONO_FONT_FAMILY
   const configured = getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim()
-  return configured ? `${configured}, ${FILETERM_MONO_FONT_FAMILY}` : FILETERM_MONO_FONT_FAMILY
+  return configured ? `${configured}, ${KIMITERMINAL_MONO_FONT_FAMILY}` : KIMITERMINAL_MONO_FONT_FAMILY
 }
 
 function nextPaint(callback: () => void) {

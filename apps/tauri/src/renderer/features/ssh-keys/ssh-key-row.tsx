@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import type { DragEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react'
-import type { SshKeyMetadata } from '@fileterm/core'
+import type { SshKeyMetadata } from '@kimiterminal/core'
 import { AppIcon } from '../common/app-icon'
 import { t } from '../../i18n'
 import { shortFingerprint } from './ssh-key-manager-utils'
@@ -36,8 +35,8 @@ export function SshKeyRow({
     <div
       className={`manager-row ssh-key-manager-row${className ? ` ${className}` : ''}`}
       draggable={draggable}
-      data-fileterm-sort-id={item.id}
-      data-fileterm-sort-kind="key"
+      data-kimiterminal-sort-id={item.id}
+      data-kimiterminal-sort-kind="key"
       onContextMenu={onContextMenu}
       onPointerDown={onPointerDown}
       onDragStart={onDragStart}

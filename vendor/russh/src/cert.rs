@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use ssh_key::{Certificate, HashAlg, PublicKey};
 #[cfg(not(target_arch = "wasm32"))]
 use {

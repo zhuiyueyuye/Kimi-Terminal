@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global getComputedStyle */
 // Serializable browser probe: measure the actual painted focus surface against every clipping ancestor.
 export function inspectFocusShadow(control) {

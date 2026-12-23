@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -10,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-monitoring-stream-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-monitoring-stream-'))
 await build({
   stdin: {
     resolveDir: fileURLToPath(new URL('../../../../', import.meta.url)),
@@ -34,7 +33,7 @@ Terminal.prototype.write=function(data,callback){
   return write.call(this,data,()=>{window.parsed+=data.length;callback?.()})
 }
 const noop=()=>()=>{}
-window.fileterm={platform:'darwin',getSnapshot:async()=>snapshot,
+window.kimiterminal={platform:'darwin',getSnapshot:async()=>snapshot,
  getUiStateItem:async()=>null,setUiStateItem:async()=>{},setUiPreferences:async()=>{},
  getUiPreferences:async()=>({terminalZoomLocked:false}),
  getSecuritySettings:async()=>({lockEnabled:false,idleLockMinutes:0}),
@@ -54,7 +53,7 @@ window.emitSample=(revision)=>{
  window.listeners.metrics({tabId:'tab',monitoring:{...monitoring,revision},mode:'append',systemMetrics:{...metrics,cpuPercent:revision%100,networkSamples:[{rx:revision,tx:revision,sampledAt:revision}]}})
 }
 function Fixture(){
- const shell=useAppShellState({searchParams:new URLSearchParams(),initialUiPreferences:{},desktopApi:window.fileterm,isConnectionFormWindow:false,isMainWorkspaceWindow:true,isConnectionManagerWindow:false,rendererPlatform:'darwin'})
+ const shell=useAppShellState({searchParams:new URLSearchParams(),initialUiPreferences:{},desktopApi:window.kimiterminal,isConnectionFormWindow:false,isMainWorkspaceWindow:true,isConnectionManagerWindow:false,rendererPlatform:'darwin'})
  window.currentWorkspace=shell.workspace
  const current=shell.workspace.sessions.tab
  if(!current)return null
@@ -89,7 +88,7 @@ try {
     console.error(error.message)
   })
   await page.setContent(
-    '<html data-platform="darwin" data-theme="fileterm-dark"><body><div id="root"></div></body></html>'
+    '<html data-platform="darwin" data-theme="kimiterminal-dark"><body><div id="root"></div></body></html>'
   )
   await page.addStyleTag({ content: readFileSync(join(directory, 'bundle.css'), 'utf8') })
   await page.addScriptTag({ content: readFileSync(join(directory, 'bundle.js'), 'utf8') })

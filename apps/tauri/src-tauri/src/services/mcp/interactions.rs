@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Keep UI interaction facts in the final response: MCP hosts may hide progress.
 fn record_interaction(history: &mut Vec<Value>, progress: &BridgeProgress) {
     if !progress.is_interaction() {
@@ -157,11 +156,11 @@ mod interaction_delivery_tests {
         assert!(!storage.contains("secret-path"));
         assert_eq!(
             mcp_error_code(&storage),
-            "FILETERM_STORAGE_OPERATION_FAILED"
+            "KIMITERMINAL_STORAGE_OPERATION_FAILED"
         );
         let response = public_app_error(AppError::Serialization("secret-value".to_string()));
         assert!(!response.contains("secret-value"));
-        for error in [&storage, &response, FILETERM_CLI_JSONL_REQUEST_CANCELLED] {
+        for error in [&storage, &response, KIMITERMINAL_CLI_JSONL_REQUEST_CANCELLED] {
             let metadata =
                 agent_error_metadata("write_remote_file", &json!({"tab_id": "tab-1"}), error);
             assert_eq!(metadata["outcome"], "unknown");
@@ -169,8 +168,8 @@ mod interaction_delivery_tests {
             assert_eq!(metadata["recovery"]["type"], "inspect-before-retry");
         }
         assert_eq!(
-            mcp_error_code(FILETERM_CONNECTION_FAILED),
-            FILETERM_CONNECTION_FAILED
+            mcp_error_code(KIMITERMINAL_CONNECTION_FAILED),
+            KIMITERMINAL_CONNECTION_FAILED
         );
     }
 

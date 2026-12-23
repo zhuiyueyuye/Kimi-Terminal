@@ -1,10 +1,9 @@
-// 本项目由 fileterm 二开而来
 /// <reference types="vite/client" />
-import type { FileTermDesktopApi } from '@fileterm/core'
+import type { KimiTerminalDesktopApi } from '@kimiterminal/core'
 
 declare global {
   interface Window {
-    fileterm?: FileTermDesktopApi
+    kimiterminal?: KimiTerminalDesktopApi
   }
 }
 

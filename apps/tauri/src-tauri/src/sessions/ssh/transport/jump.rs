@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn connect_target_through_jump(
     jump_handle: &Handle<ClientHandler>,
     config: Arc<russh::client::Config>,

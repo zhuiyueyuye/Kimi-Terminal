@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn read_metrics_channel(
     runtime: &mut MetricsRuntime,
     prepared: PreparedMetrics,

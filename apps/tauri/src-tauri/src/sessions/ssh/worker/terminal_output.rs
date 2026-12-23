@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Start the bounded terminal output pump used by the SSH worker loop.
 ///
 /// The worker only performs a non-blocking `try_send`; this task owns the

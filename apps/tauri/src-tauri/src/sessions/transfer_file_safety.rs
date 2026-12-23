@@ -1,10 +1,9 @@
-// 本项目由 fileterm 二开而来
 use std::path::Path;
 
 use tokio::fs::{self, File, OpenOptions};
 
 /// A download checkpoint is application-owned state. Never follow a link or
-/// write a special file here: a sibling `.fileterm-part` can otherwise redirect
+/// write a special file here: a sibling `.kimiterminal-part` can otherwise redirect
 /// an SSH/FTP download outside the selected directory or block on a FIFO.
 pub(crate) async fn existing_regular_local_transfer_file(
     path: &Path,
@@ -106,14 +105,14 @@ mod tests {
         use std::os::unix::fs::symlink;
 
         let root = std::env::temp_dir().join(format!(
-            "fileterm-download-checkpoint-safety-{}",
+            "kimiterminal-download-checkpoint-safety-{}",
             uuid::Uuid::new_v4()
         ));
         fs::create_dir_all(&root).await.unwrap();
         let outside = root.join("outside");
-        let link = root.join("link.fileterm-part");
-        let fifo = root.join("pipe.fileterm-part");
-        let hard_link = root.join("hard-link.fileterm-part");
+        let link = root.join("link.kimiterminal-part");
+        let fifo = root.join("pipe.kimiterminal-part");
+        let hard_link = root.join("hard-link.kimiterminal-part");
         fs::write(&outside, b"outside data").await.unwrap();
         symlink(&outside, &link).unwrap();
         let fifo_c = CString::new(fifo.as_os_str().as_bytes()).unwrap();

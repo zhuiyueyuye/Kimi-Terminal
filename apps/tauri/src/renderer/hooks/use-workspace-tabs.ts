@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { DIAGNOSTIC_SCOPES, writeDiagnosticLog } from '../lib/diagnostic-log'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ConnectionProfile, PaneFocusDirection, SessionSnapshot } from '@fileterm/core'
+import type { ConnectionProfile, PaneFocusDirection, SessionSnapshot } from '@kimiterminal/core'
 import { homeTabKey, sessionTabKey } from '../app/app-utils'
 import type { SessionSendTarget } from '../features/common/session-send-targets'
 import { setLocale, t } from '../i18n'

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useEffect } from 'react'
 import { showCurrentWindow } from '../../bridge/tauri-api'
 

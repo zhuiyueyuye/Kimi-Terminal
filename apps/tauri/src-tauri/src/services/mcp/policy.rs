@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Bridge dispatch, access policy, approval policy, and tool risk rules.
 async fn dispatch_bridge_request(
     app: &AppHandle,
@@ -358,7 +357,7 @@ async fn request_mcp_approval(
             kind: "progress".to_string(),
             event: "action-approval-resolved".to_string(),
             status: status.to_string(),
-            code: "FILETERM_ACTION_APPROVAL_RESOLVED".to_string(),
+            code: "KIMITERMINAL_ACTION_APPROVAL_RESOLVED".to_string(),
             message: format!("Kimi Terminal external-operation approval: {status}. Approval does not authenticate sudo/su."),
             progress_token,
         });

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
@@ -42,7 +41,7 @@ for (const directory of bundleDirectories) {
     if (linuxBundles.length !== 3) throw new Error(`Expected one AppImage, DEB and RPM in ${bundleDirectory}.`)
     const architectures = new Set()
     for (const artifact of linuxBundles) {
-      const match = path.basename(artifact).match(/^FileTerm-(.+)-linux-(x86_64|arm64)\.(AppImage|deb|rpm)$/)
+      const match = path.basename(artifact).match(/^KimiTerminal-(.+)-linux-(x86_64|arm64)\.(AppImage|deb|rpm)$/)
       if (!match || match[1] !== version) throw new Error(`Invalid Linux updater asset: ${artifact}`)
       const [, , architecture, format] = match
       architectures.add(architecture)
@@ -86,7 +85,7 @@ for (const directory of bundleDirectories) {
 
 const manifest = {
   version,
-  notes: process.env.FILETERM_UPDATE_NOTES ?? `FileTerm ${version}`,
+  notes: process.env.KIMITERMINAL_UPDATE_NOTES ?? `KimiTerminal ${version}`,
   pub_date: new Date().toISOString(),
   platforms
 }
@@ -95,4 +94,4 @@ const outputPath = mergeManifests
   ? path.resolve('latest.json')
   : path.join(path.resolve(bundleDirectories[0]), 'latest.json')
 await fs.writeFile(outputPath, `${JSON.stringify(manifest, null, 2)}\n`)
-console.log(`[FileTerm] created signed updater manifest${mergeManifests ? 's' : ''}: ${outputPath}`)
+console.log(`[KimiTerminal] created signed updater manifest${mergeManifests ? 's' : ''}: ${outputPath}`)

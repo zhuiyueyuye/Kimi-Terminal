@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Bounded, cancellable IO for file transfers relayed through this client.
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};

@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useState, useSyncExternalStore, type SetStateAction } from 'react'
-import type { WorkspaceSnapshot } from '@fileterm/core'
+import type { WorkspaceSnapshot } from '@kimiterminal/core'
 
 /** Reduce ordered IPC events once, even when React retries an interrupted render. */
 export function useWorkspaceState(initial: WorkspaceSnapshot) {

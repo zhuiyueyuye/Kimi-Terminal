@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Kimi Terminal desktop capabilities; 本项目由 fileterm 二开而来",
+  "description": "Kimi Terminal desktop capabilities",
   "windows": ["*"],
   "permissions": [
     "core:app:allow-name",

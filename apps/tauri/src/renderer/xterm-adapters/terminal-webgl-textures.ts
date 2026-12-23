@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { IDisposable } from '@xterm/xterm'
 
 type TextureSlot = { texture: WebGLTexture; version: number }

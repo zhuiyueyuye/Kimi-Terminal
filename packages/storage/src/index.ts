@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type {
   CommandSendPreferences,
   CommandFolder,
@@ -9,7 +8,7 @@ import type {
   CreateProfileInput,
   SshKeyMetadata,
   TerminalCommandHistoryEntry
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 
 export type StoredSshKey = Omit<SshKeyMetadata, 'usageCount'>
 

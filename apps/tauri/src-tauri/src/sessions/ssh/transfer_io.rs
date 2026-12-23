@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 const TRANSFER_CANCELED: &str = "transfer canceled";
 
 async fn ensure_transfer_parent_dir(sftp: &SftpSession, path: &str) -> Result<(), String> {
@@ -288,7 +287,7 @@ async fn replace_remote_file_with_policy(
     }
 
     let backup_path = format!(
-        "{destination_path}.fileterm-backup-{}",
+        "{destination_path}.kimiterminal-backup-{}",
         uuid::Uuid::new_v4()
     );
     let moved_destination = if destination_metadata.is_some() {

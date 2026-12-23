@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use sha2::{Digest, Sha256};
 use tokio::io::AsyncReadExt;
 

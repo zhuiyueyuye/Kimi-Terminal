@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { createPortal } from 'react-dom'
 import { WorkspaceFileHostContext } from '../layout/workspace-file-host'
 import { use, useState, type CSSProperties, type Dispatch, type DragEvent, type SetStateAction } from 'react'
@@ -12,7 +11,7 @@ import type {
   FilePaneMode,
   SessionSnapshot,
   WorkspaceTab
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { TerminalView } from '../../components/terminal-view'
 import type { SendScope, SessionSendTarget } from '../common/session-send-targets'
 import { AppIcon } from '../common/app-icon'
@@ -204,7 +203,7 @@ export function SessionWorkspace({
   const reconnectOnEnter =
     reconnectMode === 'enter' || reconnectMode === 'auto'
       ? async () => {
-          await window.fileterm?.reconnectTab(terminalActiveTab.id)
+          await window.kimiterminal?.reconnectTab(terminalActiveTab.id)
         }
       : undefined
   const canSplitTerminal = terminalActiveTab.sessionType === 'ssh'

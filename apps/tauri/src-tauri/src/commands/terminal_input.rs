@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Terminal input enqueue and active-pane safety guards.
 
 pub(crate) async fn send_terminal_input(

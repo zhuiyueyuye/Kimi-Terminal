@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Provider normalization, default repair, secret patching, and provider CRUD.
 fn read_normalized_store(
     app: &AppHandle,

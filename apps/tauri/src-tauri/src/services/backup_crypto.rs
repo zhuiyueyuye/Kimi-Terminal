@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Cross-device encryption for WebDAV/S3 connection backups.
 //!
 //! This format is deliberately separate from `secret_crypto`: the latter is
@@ -23,7 +22,7 @@ use zeroize::{Zeroize, Zeroizing};
 type HmacSha256 = Hmac<Sha256>;
 
 pub(crate) const SCHEMA_VERSION: u8 = 3;
-const AAD_PREFIX: &[u8] = b"fileterm-remote-backup-v3";
+const AAD_PREFIX: &[u8] = b"kimiterminal-remote-backup-v3";
 const KEY_BYTES: usize = 32;
 const SALT_BYTES: usize = 16;
 const NONCE_BYTES: usize = 12;

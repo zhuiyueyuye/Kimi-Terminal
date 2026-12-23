@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use base64::Engine;
 use serde_json::Value;
 use std::time::Instant;

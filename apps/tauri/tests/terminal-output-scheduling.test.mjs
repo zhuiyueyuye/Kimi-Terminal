@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -22,7 +21,7 @@ vm.runInNewContext(
     document: { documentElement: {} },
     getComputedStyle: () => ({ getPropertyValue: () => '' }),
     window: {
-      fileterm: { resizeTerminal: (...args) => terminalResizes.push(args) },
+      kimiterminal: { resizeTerminal: (...args) => terminalResizes.push(args) },
       requestAnimationFrame: () => {
         throw new Error('Output must drain even when animation frames are suspended')
       }
@@ -46,7 +45,7 @@ vm.runInNewContext(
         }
       if (
         [
-          '@fileterm/core',
+          '@kimiterminal/core',
           '../app/app-utils',
           '../xterm-adapters/terminal-log-colorizer',
           '../xterm-adapters/terminal-vim-selection',

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { Dispatch, RefObject, SetStateAction } from 'react'
 import { AppIcon } from '../features/common/app-icon'
 import { CloseButton } from '../features/common/close-button'

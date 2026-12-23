@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { forwardRetargetedTerminalWheel, type PinchGestureEvent } from '../xterm-adapters/terminal-wheel-compat'
 import { getVimVisualSelection } from '../xterm-adapters/terminal-vim-selection'
 import { APP_EVENT, onAppEvent } from '../lib/app-events'
@@ -16,7 +15,7 @@ import type {
   TerminalLifecycleResizeHandlers,
   TerminalLifecycleRuntime
 } from './terminal-lifecycle-types'
-import type { TerminalZoomOperation } from '@fileterm/core'
+import type { TerminalZoomOperation } from '@kimiterminal/core'
 
 export function registerTerminalInteractionHandlers(
   runtime: TerminalLifecycleRuntime,
@@ -521,8 +520,8 @@ export function registerTerminalInteractionHandlers(
   const offTerminalPaste = onAppEvent(APP_EVENT.terminalPaste, handleTerminalPaste)
   const offTerminalFind = onAppEvent(APP_EVENT.terminalFind, handleTerminalFind)
   const offTerminalZoom = onAppEvent(APP_EVENT.terminalZoom, handleTerminalZoom)
-  const offNativeTerminalZoom = window.fileterm?.onTerminalZoomRequest(handleTerminalZoom)
-  const offNativeTerminalGestureZoom = window.fileterm?.onTerminalGestureZoomRequest(handleTerminalGestureZoom)
+  const offNativeTerminalZoom = window.kimiterminal?.onTerminalZoomRequest(handleTerminalZoom)
+  const offNativeTerminalGestureZoom = window.kimiterminal?.onTerminalGestureZoomRequest(handleTerminalGestureZoom)
 
   return {
     dispose: () => {

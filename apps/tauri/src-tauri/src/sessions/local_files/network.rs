@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn home_dir() -> Option<PathBuf> {
     std::env::var_os("HOME")
         .or_else(|| std::env::var_os("USERPROFILE"))
@@ -385,7 +384,7 @@ fn connect_macos_smb(
     }
 
     let host = &components[0];
-    let mount_root = std::env::temp_dir().join(format!("fileterm-smb-{}", uuid::Uuid::new_v4()));
+    let mount_root = std::env::temp_dir().join(format!("kimiterminal-smb-{}", uuid::Uuid::new_v4()));
     let share = components
         .get(1)
         .map(String::as_str)

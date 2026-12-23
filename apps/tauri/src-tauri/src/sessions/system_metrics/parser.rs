@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn megabytes_to_bytes(val: &str) -> f64 {
     val.parse::<f64>().unwrap_or(0.0) * 1024.0 * 1024.0
 }

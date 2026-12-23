@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Conversation validation, CRUD, summaries, and title generation.
 fn review_target_label(target: &AiContextTarget) -> String {
     match target.user.as_deref() {

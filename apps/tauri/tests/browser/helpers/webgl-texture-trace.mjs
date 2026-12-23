@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, WebGL2RenderingContext */
 /** Test-only accounting of requested RGBA texture levels, not native/driver memory. */
 export function installWebglTextureTrace() {

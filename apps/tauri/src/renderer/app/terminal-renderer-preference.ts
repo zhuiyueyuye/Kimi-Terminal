@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { TerminalRenderer } from '@fileterm/core'
+import type { TerminalRenderer } from '@kimiterminal/core'
 
 let terminalRenderer: TerminalRenderer = 'webgl'
 

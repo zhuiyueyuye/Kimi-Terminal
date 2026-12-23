@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, requestAnimationFrame */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -10,13 +9,13 @@ import { summarizeGpu } from './helpers/terminal-renderer-environment.mjs'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const archive = resolve(
-  process.env.FILETERM_VALIDATION_ARCHIVE || join(root, '..', 'renderer-validation-archive', 'webgl-glyph-layouts')
+  process.env.KIMITERMINAL_VALIDATION_ARCHIVE || join(root, '..', 'renderer-validation-archive', 'webgl-glyph-layouts')
 )
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const dprs = process.env.FILETERM_WEBGL_DPR
-  ? [Number(process.env.FILETERM_WEBGL_DPR)]
+const dprs = process.env.KIMITERMINAL_WEBGL_DPR
+  ? [Number(process.env.KIMITERMINAL_WEBGL_DPR)]
   : [1, 1.1, 1.2, 1.25, 1.3, 1.5, 1.75, 2, 2.5, 3]
 assert.ok(dprs.every((dpr) => Number.isFinite(dpr) && dpr >= 1 && dpr <= 3))
 const fonts = ['Consolas, monospace', '"JetBrains Mono", monospace', '"Courier New", monospace', 'Outfit, monospace']
@@ -30,7 +29,7 @@ const layouts = [
   { name: 'quad', width: 1439, height: 899, columns: '1fr 1fr', rows: '1fr 1fr', panes: 4 },
   { name: 'six', width: 1643, height: 917, columns: '1fr 1.2fr 0.8fr', rows: '1fr 1fr', panes: 6 }
 ]
-const temporary = mkdtempSync(join(tmpdir(), 'fileterm-webgl-layouts-'))
+const temporary = mkdtempSync(join(tmpdir(), 'kimiterminal-webgl-layouts-'))
 const results = []
 mkdirSync(archive, { recursive: true })
 const save = () => writeFileSync(join(archive, 'matrix.json'), JSON.stringify(results, null, 2) + '\n')
@@ -83,7 +82,7 @@ window.createRuntime = (host, renderer) => {
       page.on('pageerror', (error) => pageErrors.push(error.message))
       await page.setContent('<main id="layout"></main>')
       await page.evaluate(() => {
-        window.fileterm = { platform: 'win32', writeDiagnosticLog: () => Promise.resolve() }
+        window.kimiterminal = { platform: 'win32', writeDiagnosticLog: () => Promise.resolve() }
       })
       await page.addStyleTag({ path: join(temporary, 'bundle.css') })
       await page.addScriptTag({ path: join(temporary, 'bundle.js') })
@@ -114,7 +113,7 @@ window.createRuntime = (host, renderer) => {
         window.scene = async (fixture) => {
           const terminal = fixture.runtime.terminal
           const lines = [
-            'FileTerm',
+            'KimiTerminal',
             '中文 e\u0301 🧪 ✻',
             '\x1b[1mBold\x1b[0m \x1b[3mItalic\x1b[0m \x1b[2mDim\x1b[0m',
             '█'.repeat(Math.min(12, terminal.cols - 1)),
@@ -185,7 +184,7 @@ window.createRuntime = (host, renderer) => {
           await window.settle()
           const selectionLength = Math.min(8, terminal.cols)
           terminal.select(0, 0, selectionLength)
-          if (terminal.getSelection() !== 'FileTerm'.slice(0, selectionLength)) issues.push({ kind: 'selection' })
+          if (terminal.getSelection() !== 'KimiTerminal'.slice(0, selectionLength)) issues.push({ kind: 'selection' })
           terminal.clearSelection()
           const screen = terminal.element.querySelector('.xterm-screen')
           const rect = screen.getBoundingClientRect()

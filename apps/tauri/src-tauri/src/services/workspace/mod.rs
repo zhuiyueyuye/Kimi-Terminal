@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use crate::services::connection_operations::ConnectionOperationRegistry;
 use crate::services::transfers::TransferTask;
 use crate::sessions::WorkerCmd;

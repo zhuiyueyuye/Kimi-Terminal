@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { ConnectionFolder, ConnectionProfile } from '@fileterm/core'
+import type { ConnectionFolder, ConnectionProfile } from '@kimiterminal/core'
 
 export type ConnectionTreeNode =
   (ConnectionFolder & { children: ConnectionTreeNode[] }) | (ConnectionProfile & { children?: never })

@@ -10,7 +10,7 @@
 
 ## 复现一：大量 RGB 字形变体
 
-上一轮测试仅循环七种 ANSI 前景色，不能覆盖持续变化的 RGB 颜色。现有生产生命周期夹具增加 `FILETERM_RUNTIME_TRUECOLOR=1`，每批改变 RGB 颜色并混排 CJK、emoji 和块字。修复前记录 6,000 批；最终修复后记录同批回放并继续输出五分钟（额外 11,425 批）：
+上一轮测试仅循环七种 ANSI 前景色，不能覆盖持续变化的 RGB 颜色。现有生产生命周期夹具增加 `KIMITERMINAL_RUNTIME_TRUECOLOR=1`，每批改变 RGB 颜色并混排 CJK、emoji 和块字。修复前记录 6,000 批；最终修复后记录同批回放并继续输出五分钟（额外 11,425 批）：
 
 | 指标                       |    修复前 |   修复后 |
 | -------------------------- | --------: | -------: |
@@ -65,7 +65,7 @@ Chromium 进程组 RSS 求和从回放完成的 889.83 MiB 增至持续输出结
 - `terminal-webgl-grid.ts`：绘制前的缓存复用、共享终端同步失效与释放。
 - `terminal-diagnostics.ts`：增加 `uniqueWebglAtlasGlyphs`，同图集只计一次；私有计数不可读时为 `null`。仍沿用最多 64 页统计与截断标记，不新增周期任务。
 - `terminal-webgl-grid.test.mjs`：重复清理、合并页复用、不同视口共享预算、释放恢复，以及避免对已保留的空页面逐帧清理。
-- 生产生命周期夹具增加 `FILETERM_RUNTIME_CLEAR_CYCLES=100`；断言旧字形不会随清理次数累积。RGB 固定尺寸夹具断言图集不超过宽松的 96 MiB 回归阈值，并要求持续轮后半段变化不超过 4 MiB；这些数值不是产品全局限制。
+- 生产生命周期夹具增加 `KIMITERMINAL_RUNTIME_CLEAR_CYCLES=100`；断言旧字形不会随清理次数累积。RGB 固定尺寸夹具断言图集不超过宽松的 96 MiB 回归阈值，并要求持续轮后半段变化不超过 4 MiB；这些数值不是产品全局限制。
 
 ## 现场后续
 
@@ -73,4 +73,4 @@ Chromium 进程组 RSS 求和从回放完成的 889.83 MiB 增至持续输出结
 
 如果图集与 GC 后 heap 都稳定，但进程 private bytes 持续增长，下一步应检查 GPU/native 对象；如果 heap、监听或未解析队列持续增长，则继续沿引用和交付路径检查。真实 Windows Claude Code 长会话、交互延迟、文件区刷新和整夜负载尚未验收，不宣称 React #185 或所有卡死已解决。
 
-原始数据归档在本任务输出目录 `terminal-webgl-cache-growth/`：`fileterm-webgl-truecolor-before.json`、`fileterm-webgl-truecolor-final.json`、`fileterm-webgl-clear-before.json`、`fileterm-webgl-clear-final.json`、三个倍率的 `fileterm-atlas-final-dpr*.json` 和 `fileterm-workspace-atlas-final.log`。前序提交为 `ae67e84f`；本轮新的缓存修复仍在工作区，尚未提交。
+原始数据归档在本任务输出目录 `terminal-webgl-cache-growth/`：`kimiterminal-webgl-truecolor-before.json`、`kimiterminal-webgl-truecolor-final.json`、`kimiterminal-webgl-clear-before.json`、`kimiterminal-webgl-clear-final.json`、三个倍率的 `kimiterminal-atlas-final-dpr*.json` 和 `kimiterminal-workspace-atlas-final.log`。前序提交为 `ae67e84f`；本轮新的缓存修复仍在工作区，尚未提交。

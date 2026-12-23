@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[tauri::command]
 pub async fn app_select_local_files(
     _app: AppHandle,

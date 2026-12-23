@@ -1,8 +1,7 @@
-// 本项目由 fileterm 二开而来
-import type { FileTermDesktopApi } from '@fileterm/core'
+import type { KimiTerminalDesktopApi } from '@kimiterminal/core'
 import { useCallback, useRef, useState } from 'react'
 
-export function useExternalUrl(api: FileTermDesktopApi | undefined, failureLabel: string) {
+export function useExternalUrl(api: KimiTerminalDesktopApi | undefined, failureLabel: string) {
   const [externalUrlError, setExternalUrlError] = useState<string | null>(null)
   const opening = useRef(false)
   const openExternalUrl = useCallback(

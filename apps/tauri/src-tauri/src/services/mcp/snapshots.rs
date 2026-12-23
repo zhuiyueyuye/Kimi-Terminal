@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Snapshot compaction, pagination, parameter validation, and public errors.
 fn compact_session(tab: &Value, session: &Value, tab_id: &str) -> Value {
     json!({
@@ -240,11 +239,11 @@ fn truncate_text_with_flag(value: &str, maximum: usize) -> (String, bool) {
 fn public_app_error(error: AppError) -> String {
     match error {
         AppError::Storage(_) => {
-            "FILETERM_STORAGE_OPERATION_FAILED: Kimi Terminal could not complete a storage or file operation. This does not establish that SSH disconnected; inspect session and target state before retrying."
+            "KIMITERMINAL_STORAGE_OPERATION_FAILED: Kimi Terminal could not complete a storage or file operation. This does not establish that SSH disconnected; inspect session and target state before retrying."
                 .to_string()
         }
         AppError::Serialization(_) => {
-            "FILETERM_RESPONSE_INVALID: Kimi Terminal could not validate the operation response. The operation may already have executed; inspect state before retrying.".to_string()
+            "KIMITERMINAL_RESPONSE_INVALID: Kimi Terminal could not validate the operation response. The operation may already have executed; inspect state before retrying.".to_string()
         }
         AppError::Command(message) => message,
         AppError::Clipboard(_) | AppError::Window(_) => {

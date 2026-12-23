@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { CloseButton } from '../../../features/common/close-button'
 import './dialog.css'

@@ -33,7 +33,7 @@
 - 实际 WebView2 155、125% DPI 的 1502 行、12/14/16px 中文/符号/英文/数字混排、选择/搜索、context loss DOM 回退、三次创建/销毁通过；独立临时终端不发送 PTY 命令。
 - Windows Chromium 的一对 1000 批对照完成，解析及模拟 ACK 全完成，最终积压为零，无着色失败或 context loss。原生 DOM/WebGL 网格分别 fit；只是自动合成负载，不是实际 WebView2/Claude Code 长任务，也不是修补前后 A/B。
 - 定向 ESLint / Prettier、CSS contract 通过。全仓 lint 仍有 77340 条 `prettier/prettier` 历史格式错误；全范围 Prettier 有 482 个文件未通过，不重写无关文件。
-- 严格 all-targets/all-features clippy 通过。`npm run test:tauri` 因运行中的 `target/debug/fileterm.exe` 被 Windows 锁定，无法覆盖该文件而失败；保留当前开发进程，改跑 `cargo test --locked --lib`：801 通过、1 忽略；直接执行本轮生成的 CLI/contract 测试程序：10/23 通过，既有 scheduler 测试程序：3 通过。主门禁命令仍标记受进程锁限制。
+- 严格 all-targets/all-features clippy 通过。`npm run test:tauri` 因运行中的 `target/debug/kimiterminal.exe` 被 Windows 锁定，无法覆盖该文件而失败；保留当前开发进程，改跑 `cargo test --locked --lib`：801 通过、1 忽略；直接执行本轮生成的 CLI/contract 测试程序：10/23 通过，既有 scheduler 测试程序：3 通过。主门禁命令仍标记受进程锁限制。
 
 开发进程为当前工作目录的 PID 21628，Vite 5188、调试端口仅本机 9223，源码为 PR 分支 HEAD 加未提交修改。完整类型门禁本轮没有重启原生进程；Vite 源码/共享包构建期间可能刷新 renderer。
 
@@ -56,17 +56,17 @@
 
 ## 2026-10-21：轮转日志卡顿时间线复核
 
-在 FileTerm 的“设置 → 系统与日志”中打开日志目录，检查 `app.log` 与 `app.log.1`。旧日志的一次 WebGL 双终端运行留下了清楚的卡顿窗口：新加坡时间 03:06:38.228–03:06:50.815，连续三个 WebView Long Animation Frame 分别约 3.879、4.407、4.256 秒。其 `scriptCount=0`、`blockingMs=0`、渲染/布局阶段约 0–1ms；同一健康样本显示两个 WebGL 终端，终端解析/ACK 队列为零、无失败、交互样本为零。这里的 frame 起点可用 `work.timeOriginUnixMs + longFrames.slowest[].startedAtMs` 还原。
+在 KimiTerminal 的“设置 → 系统与日志”中打开日志目录，检查 `app.log` 与 `app.log.1`。旧日志的一次 WebGL 双终端运行留下了清楚的卡顿窗口：新加坡时间 03:06:38.228–03:06:50.815，连续三个 WebView Long Animation Frame 分别约 3.879、4.407、4.256 秒。其 `scriptCount=0`、`blockingMs=0`、渲染/布局阶段约 0–1ms；同一健康样本显示两个 WebGL 终端，终端解析/ACK 队列为零、无失败、交互样本为零。这里的 frame 起点可用 `work.timeOriginUnixMs + longFrames.slowest[].startedAtMs` 还原。
 
 `renderer-long-frame` 的 30 秒限频只留下首条 WARN，后续两帧保存在下一条分钟健康汇总中。旧原生采集白名单也没有接收这个 WARN，因此没有与卡顿重合的 ETW 窗口。
 
 卡顿前约 22 秒及后约 44 秒的进程树样本（每次覆盖约 60 秒）合计单核 CPU 约 1.5–1.8%，private bytes 约 519 MiB、working set 约 701 MiB；这些采样粒度无法代表 12.6 秒卡顿窗口。Windows scheduler ETW 为 `status=unavailable`、`errorCode=1300`、`requiresElevation=true`，所以本次没有线程调度证据。现有数据能证明 WebView 帧停顿发生的时间，不能判定 GPU、合成器或系统调度中的根因。
 
-当前 `app.log` 的 213 条健康采样没有对应的卡顿 WARN：最大长帧 138ms、最长 Long Task 84ms、输入派发延迟 12ms、ACK 最长 73ms；心跳最大间隔 1052ms（包含正常的一秒间隔）。最新健康样本为 DOM。检查时没有发现 FileTerm 主进程，因此这只是历史日志分析，不能确认当前打开窗口的构建。
+当前 `app.log` 的 213 条健康采样没有对应的卡顿 WARN：最大长帧 138ms、最长 Long Task 84ms、输入派发延迟 12ms、ACK 最长 73ms；心跳最大间隔 1052ms（包含正常的一秒间隔）。最新健康样本为 DOM。检查时没有发现 KimiTerminal 主进程，因此这只是历史日志分析，不能确认当前打开窗口的构建。
 
 已补充后续采集：Event Timing 汇总键盘、指针按下/抬起、文本输入、IME 和粘贴事件的最大事件类型及开始时间；输入派发延迟达到 250ms 即由现有心跳触发限频 WARN；可见页面心跳间隔阈值从 4 秒降至 2 秒，告警同时给出最后心跳、预期心跳和恢复时间锚点。Windows 调度采集现也接受 `renderer-long-frame` 和 `renderer-progress-slow`，因此后续同类帧停顿会触发短时 ETW 尝试。仍不记录输入文本，也不增加高频日志。
 
-本轮验证：Tauri 类型检查、173 个 renderer 测试、802 个 Rust 单测（1 个忽略）、10 个 CLI 测试、23 个 contract 测试和 3 个 Windows scheduler 测试通过；改动文件的 ESLint、Prettier、rustfmt 与 `git diff --check` 通过。全仓 lint / Prettier 仍被大量无关 CRLF 格式问题阻塞；严格 Clippy 在当前机器因 AWS-LC 缺少 NASM / CMake 依赖无法构建。检查时 FileTerm 未运行，因此尚未在新构建的真实 WebView2 中观察这些字段。
+本轮验证：Tauri 类型检查、173 个 renderer 测试、802 个 Rust 单测（1 个忽略）、10 个 CLI 测试、23 个 contract 测试和 3 个 Windows scheduler 测试通过；改动文件的 ESLint、Prettier、rustfmt 与 `git diff --check` 通过。全仓 lint / Prettier 仍被大量无关 CRLF 格式问题阻塞；严格 Clippy 在当前机器因 AWS-LC 缺少 NASM / CMake 依赖无法构建。检查时 KimiTerminal 未运行，因此尚未在新构建的真实 WebView2 中观察这些字段。
 
 ## 2026-10-21：beta10 与本机 beta11 日志交叉复核
 

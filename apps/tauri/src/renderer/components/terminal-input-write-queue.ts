@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 export type TerminalInputWriteFailureHandler = (error: unknown) => void
 
 const MAX_PENDING_BYTES = 1024 * 1024

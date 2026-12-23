@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, location, requestAnimationFrame */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -8,20 +7,20 @@ import { fileURLToPath } from 'node:url'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const cdpUrl = process.env.FILETERM_WEBVIEW2_CDP_URL || 'http://127.0.0.1:9223'
-const expectedRenderer = process.env.FILETERM_EXPECTED_RENDERER || 'webgl'
-assert.ok(['dom', 'webgl'].includes(expectedRenderer), 'FILETERM_EXPECTED_RENDERER must be dom or webgl')
+const cdpUrl = process.env.KIMITERMINAL_WEBVIEW2_CDP_URL || 'http://127.0.0.1:9223'
+const expectedRenderer = process.env.KIMITERMINAL_EXPECTED_RENDERER || 'webgl'
+assert.ok(['dom', 'webgl'].includes(expectedRenderer), 'KIMITERMINAL_EXPECTED_RENDERER must be dom or webgl')
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const archiveRoot = resolve(
-  process.env.FILETERM_VALIDATION_ARCHIVE ||
+  process.env.KIMITERMINAL_VALIDATION_ARCHIVE ||
     resolve(projectRoot, '..', 'renderer-validation-archive', 'windows-2026-10-20')
 )
-const resultsDirectory = resolve(process.env.FILETERM_VALIDATION_RESULTS || join(archiveRoot, 'results'))
+const resultsDirectory = resolve(process.env.KIMITERMINAL_VALIDATION_RESULTS || join(archiveRoot, 'results'))
 const outputPath = resolve(
-  process.env.FILETERM_WEBVIEW2_OUTPUT || join(resultsDirectory, `tauri-webview2-${expectedRenderer}.json`)
+  process.env.KIMITERMINAL_WEBVIEW2_OUTPUT || join(resultsDirectory, `tauri-webview2-${expectedRenderer}.json`)
 )
-const screenshotDirectory = resolve(process.env.FILETERM_RENDERER_SCREENSHOT_DIR || join(archiveRoot, 'screenshots'))
+const screenshotDirectory = resolve(process.env.KIMITERMINAL_RENDERER_SCREENSHOT_DIR || join(archiveRoot, 'screenshots'))
 const outputName = basename(outputPath).replace(/\.json$/i, '')
 const screenshotPath = join(screenshotDirectory, `${outputName}-render.png`)
 const mixedScreenshotPath = (suffix) => join(screenshotDirectory, `${outputName}${suffix}.png`)
@@ -35,7 +34,7 @@ try {
   const pages = browser.contexts().flatMap((context) => context.pages())
   page = pages.find((candidate) => candidate.url().startsWith('http://localhost:5188/'))
   assert.ok(page, `No Tauri dev page at http://localhost:5188/; found ${pages.map((p) => p.url()).join(', ')}`)
-  await page.waitForFunction(() => window.fileterm?.platform === 'win32', undefined, { timeout: 10000 })
+  await page.waitForFunction(() => window.kimiterminal?.platform === 'win32', undefined, { timeout: 10000 })
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
@@ -60,7 +59,7 @@ try {
       `/src/renderer/components/terminal-lifecycle-core.ts?smoke=${Date.now()}`
     )
     const host = document.createElement('main')
-    host.id = 'fileterm-webview2-smoke-host'
+    host.id = 'kimiterminal-webview2-smoke-host'
     host.className = 'terminal-host'
     host.style.cssText =
       'position:fixed;left:12px;top:72px;width:calc(100vw - 24px);height:calc(100vh - 84px);z-index:2147483647;background:#111;'
@@ -88,12 +87,12 @@ try {
       })
     }
 
-    window.__filetermWebView2Smoke = { host, createRuntime, runtime: createRuntime(host) }
+    window.__kimiterminalWebView2Smoke = { host, createRuntime, runtime: createRuntime(host) }
   })
 
   await page.waitForFunction(
     (renderer) => {
-      const terminal = window.__filetermWebView2Smoke?.runtime?.terminal
+      const terminal = window.__kimiterminalWebView2Smoke?.runtime?.terminal
       const activeRenderer = terminal?._core?._renderService?._renderer?.value
       return renderer === 'webgl'
         ? Boolean(activeRenderer?._gl && !activeRenderer._gl.isContextLost())
@@ -104,7 +103,7 @@ try {
   )
 
   const active = await page.evaluate(async (renderer) => {
-    const { runtime, host } = window.__filetermWebView2Smoke
+    const { runtime, host } = window.__kimiterminalWebView2Smoke
     const terminal = runtime.terminal
     const startedAt = performance.now()
     const rows = Array.from({ length: 1500 }, (_, index) => {
@@ -198,7 +197,7 @@ try {
         reference.loadAddon(fit)
         reference.open(referenceInner)
         domReference = { terminal: reference, fit, host: referenceHost }
-        window.__filetermWebView2Smoke.domReference = domReference
+        window.__kimiterminalWebView2Smoke.domReference = domReference
       }
       domReference.terminal.options.fontFamily = terminal.options.fontFamily
       domReference.terminal.options.fontSize = terminal.options.fontSize
@@ -250,12 +249,12 @@ try {
     const restoredFontDomGrid = await measureDomReference()
     domReference.terminal.dispose()
     domReference.host.remove()
-    window.__filetermWebView2Smoke.domReference = null
+    window.__kimiterminalWebView2Smoke.domReference = null
     const debug = gl?.getExtension('WEBGL_debug_renderer_info') ?? null
     const gpuRenderer = debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : null
     const gpuVendor = debug ? String(gl.getParameter(debug.UNMASKED_VENDOR_WEBGL)) : null
     const software = /swiftshader|llvmpipe|software|warp|basic render driver/i.test(gpuRenderer ?? '')
-    window.__filetermWebView2Smoke.webglRenderer = activeRenderer
+    window.__kimiterminalWebView2Smoke.webglRenderer = activeRenderer
 
     return {
       requestedRenderer: renderer,
@@ -320,12 +319,12 @@ try {
     assert.equal(active.webglCanvas, false)
   }
 
-  await page.locator('#fileterm-webview2-smoke-host').screenshot({ path: screenshotPath })
+  await page.locator('#kimiterminal-webview2-smoke-host').screenshot({ path: screenshotPath })
 
   const mixedText = []
   for (const fontSize of [12, 14, 16]) {
     const sample = await page.evaluate(async (fontSize) => {
-      const { runtime } = window.__filetermWebView2Smoke
+      const { runtime } = window.__kimiterminalWebView2Smoke
       const { terminal, fitAddon } = runtime
       terminal.options.fontSize = fontSize
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
@@ -334,7 +333,7 @@ try {
       const lines = [
         '中文 + Symbols + English + 0123456789 / WebGL 字形验证',
         '连接主机... ABCabc 0123456789 !@#$%^&*()_+-=[]{};:,.<>/?',
-        '连接主机成功 中文测试：你好，世界！ FileTerm Windows WebView2',
+        '连接主机成功 中文测试：你好，世界！ KimiTerminal Windows WebView2',
         '中文夹英文 English夹中文 abc中文XYZ 123中文456 中文123ABC',
         '数字 0123456789 12312312312333333333123123123123123 0O1Il',
         '半角 [] {} () <> | \\ / ~ ` ^ _ + - = : ; , . ! ? @ # $ % & *',
@@ -386,14 +385,14 @@ try {
     assert.equal(sample.webgl, expectedRenderer === 'webgl')
     if (sample.webgl) assert.equal(sample.nonIntegerGlyphs, 0)
     const mixedScreenshot = mixedScreenshotPath(`-mixed-${fontSize}px`)
-    await page.locator('#fileterm-webview2-smoke-host').screenshot({ path: mixedScreenshot })
+    await page.locator('#kimiterminal-webview2-smoke-host').screenshot({ path: mixedScreenshot })
     mixedText.push({
       ...sample,
       screenshot: relative(dirname(outputPath), mixedScreenshot).replaceAll('\\', '/')
     })
   }
   await page.evaluate(async (fontSize) => {
-    const { runtime } = window.__filetermWebView2Smoke
+    const { runtime } = window.__kimiterminalWebView2Smoke
     runtime.terminal.options.fontSize = fontSize
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     runtime.fitAddon.fit()
@@ -402,13 +401,13 @@ try {
   let contextLossFallback = null
   if (expectedRenderer === 'webgl') {
     await page.evaluate(() => {
-      const terminal = window.__filetermWebView2Smoke.runtime.terminal
+      const terminal = window.__kimiterminalWebView2Smoke.runtime.terminal
       const canvas = [...terminal.element.querySelectorAll('canvas')].find((item) => item.getContext('webgl2'))
       canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()
     })
     await page.waitForFunction(
       () => {
-        const test = window.__filetermWebView2Smoke
+        const test = window.__kimiterminalWebView2Smoke
         const renderer = test.runtime.terminal._core._renderService._renderer.value
         return renderer !== test.webglRenderer && Boolean(test.runtime.terminal.element.querySelector('.xterm-rows'))
       },
@@ -417,10 +416,10 @@ try {
     )
     contextLossFallback = await page.evaluate(() => ({
       rendererName:
-        window.__filetermWebView2Smoke.runtime.terminal._core._renderService._renderer.value.constructor.name,
-      domRows: Boolean(window.__filetermWebView2Smoke.runtime.terminal.element.querySelector('.xterm-rows')),
-      cols: window.__filetermWebView2Smoke.runtime.terminal.cols,
-      rows: window.__filetermWebView2Smoke.runtime.terminal.rows
+        window.__kimiterminalWebView2Smoke.runtime.terminal._core._renderService._renderer.value.constructor.name,
+      domRows: Boolean(window.__kimiterminalWebView2Smoke.runtime.terminal.element.querySelector('.xterm-rows')),
+      cols: window.__kimiterminalWebView2Smoke.runtime.terminal.cols,
+      rows: window.__kimiterminalWebView2Smoke.runtime.terminal.rows
     }))
     assert.equal(contextLossFallback.domRows, true)
     assert.ok(
@@ -428,14 +427,14 @@ try {
       'native FitAddon rounding may differ by one column after renderer switch'
     )
     assert.equal(contextLossFallback.rows, active.restoredFontDomGrid.rows)
-    await page.locator('#fileterm-webview2-smoke-host').screenshot({
+    await page.locator('#kimiterminal-webview2-smoke-host').screenshot({
       path: mixedScreenshotPath('-mixed-dom-fallback')
     })
   }
 
   await page.evaluate(() => {
-    window.__filetermWebView2Smoke.runtime.disposeCore()
-    window.__filetermWebView2Smoke.host.remove()
+    window.__kimiterminalWebView2Smoke.runtime.disposeCore()
+    window.__kimiterminalWebView2Smoke.host.remove()
   })
 
   const normalDisposals = []
@@ -445,12 +444,12 @@ try {
       host.className = 'terminal-host'
       host.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:600px;'
       document.body.append(host)
-      const runtime = window.__filetermWebView2Smoke.createRuntime(host)
-      window.__filetermWebView2Smoke.cycle = { host, runtime, cycle }
+      const runtime = window.__kimiterminalWebView2Smoke.createRuntime(host)
+      window.__kimiterminalWebView2Smoke.cycle = { host, runtime, cycle }
     }, index)
     await page.waitForFunction(
       (renderer) => {
-        const terminal = window.__filetermWebView2Smoke.cycle.runtime.terminal
+        const terminal = window.__kimiterminalWebView2Smoke.cycle.runtime.terminal
         const activeRenderer = terminal._core._renderService._renderer.value
         return renderer === 'webgl'
           ? Boolean(activeRenderer?._gl && !activeRenderer._gl.isContextLost())
@@ -461,7 +460,7 @@ try {
     )
     normalDisposals.push(
       await page.evaluate(() => {
-        const { host, runtime } = window.__filetermWebView2Smoke.cycle
+        const { host, runtime } = window.__kimiterminalWebView2Smoke.cycle
         const activeRenderer = runtime.terminal._core._renderService._renderer.value
         const canvas = [...runtime.terminal.element.querySelectorAll('canvas')].find((item) =>
           item.getContext('webgl2')
@@ -510,7 +509,7 @@ try {
       devicePixelRatio: window.devicePixelRatio,
       viewport: { width: window.innerWidth, height: window.innerHeight },
       hardwareConcurrency: navigator.hardwareConcurrency,
-      appPlatform: window.fileterm?.platform
+      appPlatform: window.kimiterminal?.platform
     })),
     expectedRenderer,
     active,
@@ -521,7 +520,7 @@ try {
     unavailable: ['native terminal input latency', 'PTY parse/ACK backlog', 'native WebView2 IME composition'],
     pageErrors: errors,
     screenshotPath: relative(dirname(outputPath), screenshotPath).replaceAll('\\', '/'),
-    appLog: 'FileTerm app.log; filter event=terminal-renderer'
+    appLog: 'KimiTerminal app.log; filter event=terminal-renderer'
   }
   writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`)
   console.log(
@@ -540,7 +539,7 @@ try {
   if (page) {
     await page
       .evaluate(() => {
-        const test = window.__filetermWebView2Smoke
+        const test = window.__kimiterminalWebView2Smoke
         test?.domReference?.terminal.dispose()
         test?.domReference?.host.remove()
         try {

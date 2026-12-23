@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// FreeBSD metrics collector.
 ///
 /// FreeBSD does not expose the Linux /proc/stat and /proc/meminfo contract.
@@ -612,7 +611,7 @@ printf '%s\n' "__PROCS_START__"
 __SELECT_PROCESS_ROWS__
 printf '%s\n' "$procs"
 printf '%s\n' "__PROCS_END__"
-printf '%s\n' "__FILETERM_METRICS_COMPLETE__"
+printf '%s\n' "__KIMITERMINAL_METRICS_COMPLETE__"
 
 
 "#.replace("__SELECT_PROCESS_ROWS__", select_posix_process_rows_script())

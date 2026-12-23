@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { OverviewSectionId, UiPreferences } from '@fileterm/core'
+import type { OverviewSectionId, UiPreferences } from '@kimiterminal/core'
 import { usePointerSortFallback, type PointerSortTarget } from '../../../../hooks/use-pointer-sort-fallback'
 import { t } from '../../../../i18n'
 import { resolveManagerDropPosition, type ManagerDropPosition } from '../../../common/manager-drag'

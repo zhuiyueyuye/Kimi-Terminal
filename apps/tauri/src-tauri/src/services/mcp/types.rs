@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // MCP bridge envelopes, requests, responses, and progress types.
 #[derive(Clone, Debug)]
 struct McpAccessPolicy {
@@ -239,7 +238,7 @@ impl BridgeProgress {
             kind: "progress".to_string(),
             event: "action-approval-waiting".to_string(),
             status: "input-required".to_string(),
-            code: "FILETERM_ACTION_APPROVAL_REQUIRED".to_string(),
+            code: "KIMITERMINAL_ACTION_APPROVAL_REQUIRED".to_string(),
             message: format!(
                 "Kimi Terminal is waiting for confirmation before running the external operation: {action}. Confirm it in the main window; the MCP request remains pending."
             ),

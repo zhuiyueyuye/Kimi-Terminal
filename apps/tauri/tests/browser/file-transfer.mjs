@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, getComputedStyle */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -11,7 +10,7 @@ import { build } from 'vite'
 import react from '@vitejs/plugin-react'
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = realpathSync(mkdtempSync(join(tmpdir(), 'fileterm-transfer-ui-')))
+const directory = realpathSync(mkdtempSync(join(tmpdir(), 'kimiterminal-transfer-ui-')))
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 writeFileSync(
   join(directory, 'index.html'),
@@ -26,9 +25,9 @@ import {ConfirmActionDialog} from '${root}apps/tauri/src/renderer/components/com
 import {FileTransferWorkspace} from '${root}apps/tauri/src/renderer/features/file-transfer/file-transfer-workspace.tsx';
 import {applyThemeVariables} from '${root}apps/tauri/src/renderer/app/theme-config.ts';
 import '${root}apps/tauri/src/renderer/styles/index.css';
-applyThemeVariables('fileterm-dark');
+applyThemeVariables('kimiterminal-dark');
 window.setTheme=applyThemeVariables;
-window.fileterm={platform:'browser'};
+window.kimiterminal={platform:'browser'};
 window.calls=[];
 const file={path:'/srv/config.json',name:'config.json',type:'file',size:'128 B',modified:'2026-10-25 12:00',permission:'-rw-r--r--'};
 const folder={path:'/srv/data',name:'data',type:'folder',size:'',modified:'2026-10-25 12:00'};
@@ -48,7 +47,7 @@ uploadFile:async(...args)=>window.calls.push(['upload',...args]),downloadRemoteP
 const tabs=[{id:'a',profileId:'A',sessionType:'ssh',title:'Production'},{id:'b',profileId:'B',sessionType:'ftp',title:'Backup'}];
 const sessions={a:{connected:true,remotePath:'/srv',fileAccessMode:'user'},b:{connected:true,remotePath:'/backup',fileAccessMode:'user'}};
 const fixtureRoot=createRoot(document.getElementById('root'));
-window.showQuitDialog=(busy=false)=>fixtureRoot.render(React.createElement(ConfirmActionDialog,{title:'退出确认',description:'确定要退出 FileTerm 吗？',confirmLabel:'直接退出',cancelLabel:'取消',isSubmitting:busy,onClose:()=>{},onConfirm:()=>{}}));
+window.showQuitDialog=(busy=false)=>fixtureRoot.render(React.createElement(ConfirmActionDialog,{title:'退出确认',description:'确定要退出 KimiTerminal 吗？',confirmLabel:'直接退出',cancelLabel:'取消',isSubmitting:busy,onClose:()=>{},onConfirm:()=>{}}));
 fixtureRoot.render(React.createElement(FileTransferWorkspace,{api,tabs,sessions,initialTabId:'a',initialPath:'/srv',isActive:true}));
 
 `
@@ -225,8 +224,8 @@ try {
     }
   })
   assert.deepEqual(typography, { font: '12px', buttonFont: '11px', buttonWeight: '600', heights: [28, 28, 28] })
-  if (process.env.FILETERM_UI_ARTIFACT_DIR)
-    await page.screenshot({ path: join(process.env.FILETERM_UI_ARTIFACT_DIR, 'fileterm-transfer-dark.png') })
+  if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
+    await page.screenshot({ path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, 'kimiterminal-transfer-dark.png') })
   console.log(
     'bounds',
     await page.locator('.file-transfer-workspace').evaluate((el) => ({
@@ -236,7 +235,7 @@ try {
       scrollHeight: el.scrollHeight
     }))
   )
-  await page.evaluate(() => window.setTheme('fileterm-light'))
+  await page.evaluate(() => window.setTheme('kimiterminal-light'))
   assert.equal(
     await page
       .locator('.dropdown-select-trigger')
@@ -245,8 +244,8 @@ try {
     'rgb(255, 255, 255)'
   )
   await page.setViewportSize({ width: 900, height: 650 })
-  if (process.env.FILETERM_UI_ARTIFACT_DIR)
-    await page.screenshot({ path: join(process.env.FILETERM_UI_ARTIFACT_DIR, 'fileterm-transfer-light.png') })
+  if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
+    await page.screenshot({ path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, 'kimiterminal-transfer-light.png') })
   assert.equal(await page.locator('.file-transfer-workspace').evaluate((el) => el.scrollWidth > el.clientWidth), false)
 
   await page.getByText('config.json', { exact: true }).click()
@@ -352,8 +351,8 @@ try {
     assert.ok(Math.abs(alignment.gap) < 0.5)
     assert.ok(alignment.columns.every((delta) => Math.abs(delta) < 0.5))
   }
-  if (process.env.FILETERM_UI_ARTIFACT_DIR)
-    await page.screenshot({ path: join(process.env.FILETERM_UI_ARTIFACT_DIR, 'fileterm-transfer-scroll.png') })
+  if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
+    await page.screenshot({ path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, 'kimiterminal-transfer-scroll.png') })
   await page.getByRole('button', { name: '左侧连接', exact: true }).click()
   await page.getByRole('menuitem', { name: '本地', exact: true }).click()
   await page.getByText('local.txt', { exact: true }).click()
@@ -408,11 +407,11 @@ try {
   ]) {
     await page.getByRole('menuitem', { name: label, exact: true }).waitFor()
   }
-  if (process.env.FILETERM_UI_ARTIFACT_DIR) {
-    await page.screenshot({ path: join(process.env.FILETERM_UI_ARTIFACT_DIR, 'fileterm-transfer-menu-light.png') })
-    await page.evaluate(() => window.setTheme('fileterm-dark'))
-    await page.screenshot({ path: join(process.env.FILETERM_UI_ARTIFACT_DIR, 'fileterm-transfer-menu-dark.png') })
-    await page.evaluate(() => window.setTheme('fileterm-light'))
+  if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR) {
+    await page.screenshot({ path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, 'kimiterminal-transfer-menu-light.png') })
+    await page.evaluate(() => window.setTheme('kimiterminal-dark'))
+    await page.screenshot({ path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, 'kimiterminal-transfer-menu-dark.png') })
+    await page.evaluate(() => window.setTheme('kimiterminal-light'))
   }
   await page.getByRole('menuitem', { name: '复制路径', exact: true }).click()
   await page.waitForFunction(() => window.calls.some((call) => call[0] === 'path'))
@@ -566,7 +565,7 @@ try {
   await page.setViewportSize({ width: 760, height: 650 })
   await page.reload()
   await page.waitForLoadState('networkidle')
-  await page.evaluate(() => window.setTheme('fileterm-light'))
+  await page.evaluate(() => window.setTheme('kimiterminal-light'))
   await page.evaluate(() => {
     window.holdNextBrowse = true
     window.releaseBrowse = null
@@ -589,7 +588,7 @@ try {
   await page.getByText('已加入传输队列: 1', { exact: true }).waitFor()
   assert.deepEqual(await page.locator('.file-transfer-workspace__panes').boundingBox(), narrowPanes)
   await page.setViewportSize({ width: 1280, height: 800 })
-  for (const theme of ['fileterm-dark', 'fileterm-light']) {
+  for (const theme of ['kimiterminal-dark', 'kimiterminal-light']) {
     await page.evaluate((value) => {
       window.setTheme(value)
       window.showQuitDialog()

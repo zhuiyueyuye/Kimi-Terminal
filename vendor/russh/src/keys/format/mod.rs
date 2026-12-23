@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::io::Write;
 
 use data_encoding::{BASE64_MIME, HEXLOWER_PERMISSIVE};

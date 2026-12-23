@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
-import type { CommandTemplate, WorkspaceTab } from '@fileterm/core'
+import type { CommandTemplate, WorkspaceTab } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
 import { handleHorizontalWheelScroll } from '../common/horizontal-scroll'

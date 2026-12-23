@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useEffect } from 'react'
-import { DEFAULT_LOCAL_TERMINAL_SHELLS, DEFAULT_SSH_CONNECTION_DEFAULTS, type UiPreferences } from '@fileterm/core'
+import { DEFAULT_LOCAL_TERMINAL_SHELLS, DEFAULT_SSH_CONNECTION_DEFAULTS, type UiPreferences } from '@kimiterminal/core'
 import { sameOverviewSectionOrder, SETTINGS_SIDEBAR_ITEMS, type SettingsTab } from '../constants'
 import { registerImportedFonts } from '../../../../app/imported-fonts'
 import { t } from '../../../../i18n'

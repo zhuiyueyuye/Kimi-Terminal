@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useMemo, useState } from 'react'
-import type { CreateTunnelProfileInput, TunnelProfileType, UpdateTunnelProfileInput } from '@fileterm/core'
+import type { CreateTunnelProfileInput, TunnelProfileType, UpdateTunnelProfileInput } from '@kimiterminal/core'
 import { useTunnelLibrary } from '../../hooks/use-tunnel-library'
 import { useWindowReveal } from '../../hooks/use-window-reveal'
 import { WorkspaceLoadingState } from '../common/workspace-loading-state'
@@ -22,7 +21,7 @@ export function TunnelFormHost({
 }) {
   const { tunnels, loading, saveTunnel } = useTunnelLibrary()
   const [isSubmitting, setIsSubmitting] = useState(false)
-  useWindowReveal(standalone && Boolean(window.fileterm) && (mode !== 'edit' || !loading))
+  useWindowReveal(standalone && Boolean(window.kimiterminal) && (mode !== 'edit' || !loading))
   const initialTunnel = useMemo(
     () => (mode === 'edit' && tunnelId ? (tunnels.find((tunnel) => tunnel.id === tunnelId) ?? null) : null),
     [mode, tunnelId, tunnels]

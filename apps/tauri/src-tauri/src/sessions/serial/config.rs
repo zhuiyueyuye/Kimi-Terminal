@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use tokio_serial::{DataBits, FlowControl, Parity, StopBits};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

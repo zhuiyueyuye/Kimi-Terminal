@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::*;
 
 #[test]
@@ -17,7 +16,7 @@ fn highlighted_setup_redraws_stay_hidden_after_buffer_limit() {
             assert!(pending.as_ref().unwrap().buffer.len() <= MAX_SHELL_SETUP_BUFFER_BYTES);
         }
         assert_eq!(
-            suppress_shell_setup_echo(&mut pending, "\r\n\x1b]7777;FileTerm"),
+            suppress_shell_setup_echo(&mut pending, "\r\n\x1b]7777;KimiTerminal"),
             ""
         );
         let prompt = "\x1b[32muser@host\x1b[0m:~$ ";
@@ -37,7 +36,7 @@ fn highlighted_setup_redraws_stay_hidden_after_buffer_limit() {
 fn oversized_setup_chunk_keeps_fragmented_ready_marker_and_utf8_safe_bound() {
     for terminator in ["\x07", "\x1b\\"] {
         let mut pending = Some(ShellSetupEchoSuppression::new(false));
-        let oversized = format!("{}\x1b]7777;FileTermReady", "目录\x1b[33m".repeat(8192));
+        let oversized = format!("{}\x1b]7777;KimiTerminalReady", "目录\x1b[33m".repeat(8192));
         assert_eq!(suppress_shell_setup_echo(&mut pending, &oversized), "");
         assert!(pending.as_ref().unwrap().buffer.len() <= MAX_SHELL_SETUP_BUFFER_BYTES);
         assert_eq!(
@@ -54,7 +53,7 @@ fn oversized_setup_echo_preserves_banner_and_timeout_fallback() {
     let echo = format!("Welcome\r\nuser$ {SHELL_CWD_SETUP}{}", "x".repeat(32768));
     assert_eq!(suppress_shell_setup_echo(&mut pending, &echo), "");
     assert_eq!(
-        suppress_shell_setup_echo(&mut pending, "\x1b]7777;FileTermReady\x07user$ "),
+        suppress_shell_setup_echo(&mut pending, "\x1b]7777;KimiTerminalReady\x07user$ "),
         ""
     );
     assert_eq!(
@@ -82,7 +81,7 @@ fn completed_setup_preserves_custom_prompt_and_fragmented_escape_on_timeout() {
         assert_eq!(
             suppress_shell_setup_echo(
                 &mut pending,
-                &format!("hidden setup echo\r\n\x1b]7777;FileTermReady\x07{prompt}")
+                &format!("hidden setup echo\r\n\x1b]7777;KimiTerminalReady\x07{prompt}")
             ),
             ""
         );
@@ -102,7 +101,7 @@ fn output_after_ready_is_not_trimmed_with_the_hidden_echo() {
     assert_eq!(
         suppress_shell_setup_echo(
             &mut pending,
-            &format!("hidden echo\x1b]7777;FileTermReady\x07{prompt}")
+            &format!("hidden echo\x1b]7777;KimiTerminalReady\x07{prompt}")
         ),
         prompt
     );
@@ -116,7 +115,7 @@ fn setup_output_from_either_stream_releases_queued_input_once() {
     let (tx, mut rx) = mpsc::unbounded_channel();
     // Exercise the shared Data/ExtendedData filter, including stderr echo or
     // diagnostics followed by a ready marker split across deliveries.
-    for chunk in ["stdout echo", "stderr echo", "\x1b]7777;FileTerm"] {
+    for chunk in ["stdout echo", "stderr echo", "\x1b]7777;KimiTerminal"] {
         assert_eq!(
             filter_shell_setup_output(&mut pending, &mut deferred, &tx, chunk).unwrap(),
             ""

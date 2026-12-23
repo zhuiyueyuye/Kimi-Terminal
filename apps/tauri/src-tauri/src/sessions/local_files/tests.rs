@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod permission_tests {
     #[cfg(unix)]
@@ -45,7 +44,7 @@ mod permission_tests {
         use std::os::unix::fs::PermissionsExt;
 
         let root = std::env::temp_dir().join(format!(
-            "fileterm-local-permissions-{}",
+            "kimiterminal-local-permissions-{}",
             uuid::Uuid::new_v4()
         ));
         let nested = root.join("nested");
@@ -81,11 +80,11 @@ mod permission_tests {
         use std::os::unix::fs::{symlink, PermissionsExt};
 
         let root = std::env::temp_dir().join(format!(
-            "fileterm-local-permission-symlink-{}",
+            "kimiterminal-local-permission-symlink-{}",
             uuid::Uuid::new_v4()
         ));
         let outside = std::env::temp_dir().join(format!(
-            "fileterm-local-permission-outside-{}",
+            "kimiterminal-local-permission-outside-{}",
             uuid::Uuid::new_v4()
         ));
         std::fs::create_dir_all(&root).unwrap();
@@ -125,7 +124,7 @@ mod copy_tests {
 
     fn scratch_dir(label: &str) -> std::path::PathBuf {
         let path = std::env::temp_dir().join(format!(
-            "fileterm-copy-test-{}-{}-{}",
+            "kimiterminal-copy-test-{}-{}-{}",
             std::process::id(),
             label,
             uuid::Uuid::new_v4()
@@ -248,8 +247,8 @@ mod smb_tests {
     fn host_only_smb_path_keeps_the_mount_root() {
         let components = vec!["100.100.10.2".to_string()];
         assert_eq!(
-            super::local_macos_smb_path(PathBuf::from("/tmp/fileterm-smb"), &components),
-            PathBuf::from("/tmp/fileterm-smb")
+            super::local_macos_smb_path(PathBuf::from("/tmp/kimiterminal-smb"), &components),
+            PathBuf::from("/tmp/kimiterminal-smb")
         );
     }
 
@@ -258,10 +257,10 @@ mod smb_tests {
     fn reuses_existing_mount_for_a_selected_share() {
         assert_eq!(
             super::parse_existing_mac_smb_mount(
-                "//Stoffel@100.100.10.2/fnOSNAS_CN on /private/var/tmp/fileterm-smb (smbfs, nodev)",
+                "//Stoffel@100.100.10.2/fnOSNAS_CN on /private/var/tmp/kimiterminal-smb (smbfs, nodev)",
                 r"\\100.100.10.2\fnOSNAS_CN"
             ),
-            Some(PathBuf::from("/private/var/tmp/fileterm-smb"))
+            Some(PathBuf::from("/private/var/tmp/kimiterminal-smb"))
         );
     }
 }

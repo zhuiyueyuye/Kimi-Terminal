@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // SSH agent connection and OpenSSH-config (`sshConfig`) public-key
 // authentication. Keys referenced by `IdentityFile` may be public keys only:
 // the matching private key stays in the agent (for example Bitwarden, 1Password

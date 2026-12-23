@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
 import { useEffect, useMemo, useState, useRef } from 'react'
 import type {
@@ -7,7 +6,7 @@ import type {
   CommandTemplate,
   CommandTemplateInput,
   WorkspaceTab
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { CloseButton } from '../common/close-button'
 import { handleHorizontalWheelScroll } from '../common/horizontal-scroll'
@@ -190,11 +189,11 @@ export function CommandCenter({
     setAppendCarriageReturn(true)
     setIsEditingTemporary(true)
 
-    if (!activeTab?.profileId || !window.fileterm?.getTerminalCommandHistory) {
+    if (!activeTab?.profileId || !window.kimiterminal?.getTerminalCommandHistory) {
       return
     }
 
-    void window.fileterm
+    void window.kimiterminal
       .getTerminalCommandHistory(activeTab.profileId)
       .then((entries) => {
         if (canceled) {
@@ -222,7 +221,7 @@ export function CommandCenter({
     let canceled = false
 
     async function loadPreferences() {
-      const desktopApi = window.fileterm
+      const desktopApi = window.kimiterminal
       if (!desktopApi?.getCommandSendPreferences) {
         setPreferencesLoaded(true)
         return
@@ -252,11 +251,11 @@ export function CommandCenter({
   }, [])
 
   useEffect(() => {
-    if (!preferencesLoaded || !window.fileterm?.setCommandSendPreferences) {
+    if (!preferencesLoaded || !window.kimiterminal?.setCommandSendPreferences) {
       return
     }
 
-    void window.fileterm.setCommandSendPreferences({
+    void window.kimiterminal.setCommandSendPreferences({
       rememberSelection,
       sendScope: rememberSelection ? sendScope : 'current',
       selectedTabIds: rememberSelection ? selectedTabIds : []
@@ -264,8 +263,8 @@ export function CommandCenter({
   }, [preferencesLoaded, rememberSelection, sendScope, selectedTabIds])
 
   const persistTemporaryHistory = (entries: TemporaryHistoryEntry[]) => {
-    if (activeTab?.profileId && window.fileterm?.setTerminalCommandHistory) {
-      void window.fileterm.setTerminalCommandHistory(
+    if (activeTab?.profileId && window.kimiterminal?.setTerminalCommandHistory) {
+      void window.kimiterminal.setTerminalCommandHistory(
         activeTab.profileId,
         entries.map(({ command: historyCommand, createdAt }) => ({
           command: historyCommand,

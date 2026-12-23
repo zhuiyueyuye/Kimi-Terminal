@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 
 export type PointerSortTarget = {
@@ -20,7 +19,7 @@ type PointerSortState<T> = {
   active: boolean
 } | null
 
-const TARGET_SELECTOR = '[data-fileterm-sort-id]'
+const TARGET_SELECTOR = '[data-kimiterminal-sort-id]'
 const INTERACTIVE_SELECTOR = 'button, input, textarea, select, a, [contenteditable="true"]'
 
 /**
@@ -48,15 +47,15 @@ export function usePointerSortFallback<T>({
     const resolveTarget = (clientX: number, clientY: number): PointerSortTarget | null => {
       const element = document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>(TARGET_SELECTOR)
       if (!element) return null
-      const id = element.dataset.filetermSortId
-      const kind = element.dataset.filetermSortKind
+      const id = element.dataset.kimiterminalSortId
+      const kind = element.dataset.kimiterminalSortKind
       return id && kind ? { id, kind, element } : null
     }
 
     const removeGhost = () => {
       ghostRef.current?.remove()
       ghostRef.current = null
-      document.documentElement.classList.remove('fileterm-pointer-sorting')
+      document.documentElement.classList.remove('kimiterminal-pointer-sorting')
     }
 
     const moveGhost = (state: NonNullable<PointerSortState<T>>, clientX: number, clientY: number) => {
@@ -70,7 +69,7 @@ export function usePointerSortFallback<T>({
       const rect = sourceElement.getBoundingClientRect()
       const computed = window.getComputedStyle(sourceElement)
       const ghost = sourceElement.cloneNode(true) as HTMLElement
-      ghost.classList.add('fileterm-pointer-sort-ghost')
+      ghost.classList.add('kimiterminal-pointer-sort-ghost')
       ghost.setAttribute('aria-hidden', 'true')
       Object.assign(ghost.style, {
         position: 'fixed',
@@ -121,7 +120,7 @@ export function usePointerSortFallback<T>({
         state.dragStartY = event.clientY
         event.preventDefault()
         createGhost(state.sourceElement, event.clientX, event.clientY)
-        document.documentElement.classList.add('fileterm-pointer-sorting')
+        document.documentElement.classList.add('kimiterminal-pointer-sorting')
         callbacksRef.current.onStart(state.source)
       }
 

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -14,7 +13,7 @@ const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const home = join(root, 'apps/tauri/src/renderer/features/workspace/home-workspace.tsx')
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-home-entrance-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-home-entrance-'))
 let browser
 try {
   writeFileSync(
@@ -104,7 +103,7 @@ ${[
     await page.addStyleTag({ path: join(root, 'apps/tauri/src/renderer/styles/features', name) })
   }
   await page.evaluate(() => {
-    window.fileterm = { platform: 'darwin', getUpdateStatus: async () => null, onUpdateStatus: () => () => {} }
+    window.kimiterminal = { platform: 'darwin', getUpdateStatus: async () => null, onUpdateStatus: () => () => {} }
     window.entrances = []
     document.addEventListener('animationstart', (event) => window.entrances.push(event.animationName))
   })

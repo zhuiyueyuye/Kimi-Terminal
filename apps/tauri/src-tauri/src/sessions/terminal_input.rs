@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Keep input charged while it moves through ingress, setup and native writer queues.
 use std::{ops::Deref, sync::Arc};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};

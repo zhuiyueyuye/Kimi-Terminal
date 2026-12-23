@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import {
   createCodexThemeConfig,
   createDefaultThemeConfig,
@@ -6,7 +5,7 @@ import {
   type SavedTheme,
   type ThemeConfig,
   type ThemeVariant
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 
 function baseThemeConfigFor(config: ThemeConfig, variant: ThemeVariant): ThemeConfig {
   return config.baseThemeId === 'codex' || config.codeThemeId === 'codex'

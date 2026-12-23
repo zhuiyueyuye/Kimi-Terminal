@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::*;
 
 struct SourceFile(std::path::PathBuf);
@@ -6,7 +5,7 @@ struct SourceFile(std::path::PathBuf);
 impl SourceFile {
     fn new(bytes: &[u8]) -> Self {
         let file = Self(
-            std::env::temp_dir().join(format!("fileterm-upload-test-{}", uuid::Uuid::new_v4())),
+            std::env::temp_dir().join(format!("kimiterminal-upload-test-{}", uuid::Uuid::new_v4())),
         );
         std::fs::write(&file.0, bytes).unwrap();
         file

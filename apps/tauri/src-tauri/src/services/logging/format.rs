@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 

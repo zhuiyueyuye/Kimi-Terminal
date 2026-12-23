@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
 import { useState, useMemo, useRef, useEffect, type DragEvent } from 'react'
-import type { CommandFolder, CommandTemplate, CommandTemplateInput } from '@fileterm/core'
+import type { CommandFolder, CommandTemplate, CommandTemplateInput } from '@kimiterminal/core'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'
 import { ContextMenu } from '../common/context-menu'
 import { t } from '../../i18n'
@@ -72,7 +71,7 @@ export function CommandManagerModal({
     position: 'top' | 'bottom' | 'inside' | null
   }>({ draggingId: null, targetId: null, position: null })
 
-  const desktopApi = window.fileterm
+  const desktopApi = window.kimiterminal
 
   const stopInteractiveEvent = (event: React.SyntheticEvent) => {
     event.stopPropagation()
@@ -418,8 +417,8 @@ export function CommandManagerModal({
       <div key={node.id}>
         <div
           className={`manager-row ${isFolder ? 'folder-row' : ''} ${dropClass} ${isDragging ? 'dragging' : ''}`}
-          data-fileterm-sort-id={node.id}
-          data-fileterm-sort-kind={isFolder ? 'folder' : 'command'}
+          data-kimiterminal-sort-id={node.id}
+          data-kimiterminal-sort-kind={isFolder ? 'folder' : 'command'}
           draggable={false}
           onPointerDown={(event) => {
             if (!targetsNestedManagerControl(event)) {
@@ -621,8 +620,8 @@ export function CommandManagerModal({
                 item.id === 'all' ? 'root-drop-target' : ''
               } ${item.id === 'all' && dragOverId === 'all' ? 'drag-over' : ''}`}
               type="button"
-              data-fileterm-sort-id={item.id}
-              data-fileterm-sort-kind={item.id === 'all' ? 'root' : 'folder'}
+              data-kimiterminal-sort-id={item.id}
+              data-kimiterminal-sort-kind={item.id === 'all' ? 'root' : 'folder'}
               onClick={() => setActiveFolderId(item.id)}
               onContextMenu={item.id === 'all' ? undefined : (event) => openContextMenu(event, item.id)}
               onDragOver={item.id === 'all' ? handleRootDragOver : undefined}

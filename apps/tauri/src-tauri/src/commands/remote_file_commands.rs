@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Remote path and permission commands.
 
 fn validate_remote_name(name: &str) -> Result<(), AppError> {

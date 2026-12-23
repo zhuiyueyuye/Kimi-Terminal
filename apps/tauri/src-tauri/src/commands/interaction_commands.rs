@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // SSH interaction, password, approval, and AI handoff commands.
 fn summarize_ssh_interaction_response(response: &serde_json::Value) -> String {
     let kind = response

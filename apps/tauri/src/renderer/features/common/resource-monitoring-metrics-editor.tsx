@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useRef, useState } from 'react'
-import { DEFAULT_RESOURCE_MONITORING_METRIC_ORDER, type ResourceMonitoringMetric } from '@fileterm/core'
+import { DEFAULT_RESOURCE_MONITORING_METRIC_ORDER, type ResourceMonitoringMetric } from '@kimiterminal/core'
 import { usePointerSortFallback, type PointerSortTarget } from '../../hooks/use-pointer-sort-fallback'
 import { t, type LocaleMessages } from '../../i18n'
 import { AppIcon } from './app-icon'
@@ -212,8 +211,8 @@ export function ResourceMonitoringMetricsEditor({
               <div
                 aria-hidden="true"
                 className="resource-monitoring-top-drop-zone"
-                data-fileterm-sort-id={meterOrder[0]}
-                data-fileterm-sort-kind="resource-monitoring-metric-top"
+                data-kimiterminal-sort-id={meterOrder[0]}
+                data-kimiterminal-sort-kind="resource-monitoring-metric-top"
               />
             ) : null}
             {meterOrder.map((key) => {
@@ -225,8 +224,8 @@ export function ResourceMonitoringMetricsEditor({
               return (
                 <div
                   className={`resource-monitoring-item-card ${isDragging ? 'dragging' : ''} ${managerDropClass(isDragOver, dragPosition)}`}
-                  data-fileterm-sort-id={key}
-                  data-fileterm-sort-kind="resource-monitoring-metric"
+                  data-kimiterminal-sort-id={key}
+                  data-kimiterminal-sort-kind="resource-monitoring-metric"
                   draggable={false}
                   key={key}
                   onClick={(event) => {

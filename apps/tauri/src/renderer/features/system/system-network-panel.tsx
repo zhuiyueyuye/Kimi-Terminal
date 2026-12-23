@@ -1,8 +1,7 @@
-// 本项目由 fileterm 二开而来
 import './system-network-panel.css'
 import { buildLinePath, buildScrollingWindow } from './network-history'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { SystemMetrics } from '@fileterm/core'
+import type { SystemMetrics } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
 import { DropdownSelect } from '../common/dropdown-select'

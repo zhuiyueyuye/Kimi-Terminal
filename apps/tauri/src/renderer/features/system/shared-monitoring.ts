@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { SessionSnapshot } from '@fileterm/core'
+import type { SessionSnapshot } from '@kimiterminal/core'
 
 export interface MonitoringTarget {
   tabId: string

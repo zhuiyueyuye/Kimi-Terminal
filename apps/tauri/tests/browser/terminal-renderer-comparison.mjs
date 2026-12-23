@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, requestAnimationFrame */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -16,24 +15,24 @@ import { registerComparisonGridCalibration, readComparisonGridMetrics } from './
 // The application only bundles this dev dependency when the Windows renderer test flag is set.
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const archiveRoot = resolve(
-  process.env.FILETERM_VALIDATION_ARCHIVE || join(root, '..', 'renderer-validation-archive', 'windows-2026-10-20')
+  process.env.KIMITERMINAL_VALIDATION_ARCHIVE || join(root, '..', 'renderer-validation-archive', 'windows-2026-10-20')
 )
-const gridMode = process.env.FILETERM_GRID_MODE || 'comparison'
-assert.ok(['comparison', 'production'].includes(gridMode), 'FILETERM_GRID_MODE must be comparison or production')
+const gridMode = process.env.KIMITERMINAL_GRID_MODE || 'comparison'
+assert.ok(['comparison', 'production'].includes(gridMode), 'KIMITERMINAL_GRID_MODE must be comparison or production')
 const webglBundle = resolve(root + 'node_modules/@xterm/addon-webgl/lib/addon-webgl.js')
 const addonVersion = JSON.parse(readFileSync(resolve(dirname(webglBundle), '../package.json'))).version
 assert.equal(addonVersion, '0.19.0')
 const output = resolve(
-  process.env.FILETERM_COMPARISON_OUTPUT || join(archiveRoot, 'results', 'terminal-renderer-comparison.json')
+  process.env.KIMITERMINAL_COMPARISON_OUTPUT || join(archiveRoot, 'results', 'terminal-renderer-comparison.json')
 )
-const screenshotDirectory = resolve(process.env.FILETERM_RENDERER_SCREENSHOT_DIR || join(archiveRoot, 'screenshots'))
+const screenshotDirectory = resolve(process.env.KIMITERMINAL_RENDERER_SCREENSHOT_DIR || join(archiveRoot, 'screenshots'))
 mkdirSync(screenshotDirectory, { recursive: true })
 mkdirSync(dirname(output), { recursive: true })
-const normalBatchCount = Number(process.env.FILETERM_BATCH_COUNT || 4000)
+const normalBatchCount = Number(process.env.KIMITERMINAL_BATCH_COUNT || 4000)
 // shortcut: keep the 6x Windows probe under its 180s browser timeout; raise it with the timeout if it completes faster.
-const throttledBatchCount = Number(process.env.FILETERM_THROTTLED_BATCH_COUNT || 200)
-const repeats = Number(process.env.FILETERM_COMPARISON_REPEATS || 3)
-const slowdowns = (process.env.FILETERM_COMPARISON_SLOWDOWNS || '1,6').split(',').map(Number)
+const throttledBatchCount = Number(process.env.KIMITERMINAL_THROTTLED_BATCH_COUNT || 200)
+const repeats = Number(process.env.KIMITERMINAL_COMPARISON_REPEATS || 3)
+const slowdowns = (process.env.KIMITERMINAL_COMPARISON_SLOWDOWNS || '1,6').split(',').map(Number)
 assert.ok(Number.isInteger(normalBatchCount) && normalBatchCount >= 200)
 assert.ok(Number.isInteger(throttledBatchCount) && throttledBatchCount >= 200)
 assert.ok(Number.isInteger(repeats) && repeats > 0)
@@ -56,13 +55,13 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-public sealed class FileTermProcessEntry {
+public sealed class KimiTerminalProcessEntry {
   public int ProcessId;
   public int ParentProcessId;
   public string Name;
 }
 
-public static class FileTermProcessSnapshot {
+public static class KimiTerminalProcessSnapshot {
   private const uint SnapshotProcesses = 0x00000002;
   private static readonly IntPtr InvalidHandle = new IntPtr(-1);
 
@@ -89,15 +88,15 @@ public static class FileTermProcessSnapshot {
   [DllImport("kernel32.dll", SetLastError = true)]
   private static extern bool CloseHandle(IntPtr handle);
 
-  public static List<FileTermProcessEntry> GetEntries() {
+  public static List<KimiTerminalProcessEntry> GetEntries() {
     IntPtr snapshot = CreateToolhelp32Snapshot(SnapshotProcesses, 0);
     if (snapshot == InvalidHandle) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
     try {
-      var entries = new List<FileTermProcessEntry>();
+      var entries = new List<KimiTerminalProcessEntry>();
       var entry = new ProcessEntry32 { Size = (uint)Marshal.SizeOf(typeof(ProcessEntry32)) };
       if (!Process32First(snapshot, ref entry)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
       do {
-        entries.Add(new FileTermProcessEntry {
+        entries.Add(new KimiTerminalProcessEntry {
           ProcessId = (int)entry.ProcessId,
           ParentProcessId = (int)entry.ParentProcessId,
           Name = entry.Name
@@ -118,7 +117,7 @@ while (($line = [Console]::In.ReadLine()) -ne $null) {
     $rootPid = [int]$request.rootPid
     $cdpTypes = @{}
     foreach ($item in $request.cdpProcesses) { $cdpTypes[[int]$item.id] = [string]$item.type }
-    $all = [FileTermProcessSnapshot]::GetEntries()
+    $all = [KimiTerminalProcessSnapshot]::GetEntries()
     $children = @{}
     foreach ($item in $all) {
       $parent = [int]$item.ParentProcessId

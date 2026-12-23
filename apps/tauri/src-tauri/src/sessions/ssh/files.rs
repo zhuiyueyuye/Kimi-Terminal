@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // SSH file operations facade. Implementation stays in responsibility fragments
 // so the session assembly can preserve its private API without widening visibility.
 

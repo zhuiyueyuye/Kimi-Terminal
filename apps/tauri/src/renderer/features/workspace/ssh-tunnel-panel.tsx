@@ -1,8 +1,7 @@
-// 本项目由 fileterm 二开而来
 import './ssh-tunnel-panel.css'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import type { SshForwardRule, SshTunnelSnapshot } from '@fileterm/core'
+import type { SshForwardRule, SshTunnelSnapshot } from '@kimiterminal/core'
 import { AppIcon } from '../common/app-icon'
 import { CloseButton } from '../common/close-button'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'
@@ -37,7 +36,7 @@ export function SshTunnelPanel({ tabId }: { tabId: string }) {
     isLoadingRef.current = true
     setIsLoading(true)
     try {
-      setTunnels((await window.fileterm?.listSshTunnels(tabId)) ?? [])
+      setTunnels((await window.kimiterminal?.listSshTunnels(tabId)) ?? [])
       setError(null)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause))
@@ -66,7 +65,7 @@ export function SshTunnelPanel({ tabId }: { tabId: string }) {
     setIsCreating(true)
     setError(null)
     try {
-      setTunnels(await window.fileterm!.createSshTunnel(tabId, rule))
+      setTunnels(await window.kimiterminal!.createSshTunnel(tabId, rule))
       setDraft(initialDraft())
       setIsAdding(false)
     } catch (cause) {
@@ -348,7 +347,7 @@ function TunnelRow({
     setPendingAction('delete')
     setDeleteError(null)
     try {
-      onChange(await window.fileterm!.deleteSshTunnel(tabId, tunnel.id))
+      onChange(await window.kimiterminal!.deleteSshTunnel(tabId, tunnel.id))
       onError(null)
       setIsDeleteConfirmOpen(false)
     } catch (cause) {
@@ -381,8 +380,8 @@ function TunnelRow({
             onClick={() =>
               void update(running ? 'stop' : 'start', () =>
                 running
-                  ? window.fileterm!.stopSshTunnel(tabId, tunnel.id)
-                  : window.fileterm!.startSshTunnel(tabId, tunnel.id)
+                  ? window.kimiterminal!.stopSshTunnel(tabId, tunnel.id)
+                  : window.kimiterminal!.startSshTunnel(tabId, tunnel.id)
               )
             }
           >

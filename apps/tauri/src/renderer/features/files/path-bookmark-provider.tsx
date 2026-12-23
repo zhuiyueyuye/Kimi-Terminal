@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { createContext, use, useState, type ReactNode } from 'react'
-import type { PathBookmark, RemoteFileItem } from '@fileterm/core'
+import type { PathBookmark, RemoteFileItem } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'
 
@@ -15,8 +14,8 @@ export function PathBookmarkProvider({ profileId, children }: { profileId: strin
   const [error, setError] = useState<string | null>(null)
   const add = (pane: 'local' | 'remote', item: RemoteFileItem) => {
     const scope = pane === 'local' ? 'local' : `remote:${profileId}`
-    if (!window.fileterm) return
-    void window.fileterm.updatePathBookmark(scope, 'add', toPathBookmark(scope, item)).catch((cause: unknown) => {
+    if (!window.kimiterminal) return
+    void window.kimiterminal.updatePathBookmark(scope, 'add', toPathBookmark(scope, item)).catch((cause: unknown) => {
       setError(String(cause))
     })
   }

@@ -1,10 +1,9 @@
-// 本项目由 fileterm 二开而来
 import './file-tables.css'
 import '../workspace/workspace-list-rows.css'
 import { useCallback, useState, useEffect, FormEvent, MouseEvent, PointerEvent, ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import type { LocalFileItem, RemoteFileItem } from '@fileterm/core'
+import type { LocalFileItem, RemoteFileItem } from '@kimiterminal/core'
 import { formatMessage, t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
 import { getDisplayFileIconName, getDisplayFileTypeLabel } from './file-kind'

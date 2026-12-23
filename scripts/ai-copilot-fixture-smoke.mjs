@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import http from 'node:http'
@@ -6,7 +5,7 @@ import process from 'node:process'
 
 const repoRoot = new URL('../', import.meta.url)
 const fixtureScript = new URL('./ai-copilot-fixture-provider.mjs', import.meta.url)
-const apiKey = 'fileterm-fixture-key'
+const apiKey = 'kimiterminal-fixture-key'
 
 async function reserveLoopbackPort() {
   const server = http.createServer()
@@ -72,7 +71,7 @@ async function sendChat(url, messages, stream = true, extra = {}) {
       'Content-Type': 'application/json'
     },
     method: 'POST',
-    body: JSON.stringify({ messages, model: 'fileterm-fixture', stream, ...extra })
+    body: JSON.stringify({ messages, model: 'kimiterminal-fixture', stream, ...extra })
   })
   const body = stream && response.ok ? await readSseText(response) : await response.text()
   return { body, response }
@@ -87,7 +86,7 @@ const port = await reserveLoopbackPort()
 const baseUrl = `http://127.0.0.1:${port}`
 const child = spawn(process.execPath, [fixtureScript.pathname], {
   cwd: repoRoot,
-  env: { ...process.env, FILETERM_AI_FIXTURE_PORT: String(port) },
+  env: { ...process.env, KIMITERMINAL_AI_FIXTURE_PORT: String(port) },
   stdio: ['ignore', 'pipe', 'pipe']
 })
 let stderr = ''
@@ -107,7 +106,7 @@ try {
   assert.match(recovered.body, /Fixture response received/)
 
   const toolMessages = [
-    { content: 'The current request uses the FileTerm tool contract.', role: 'system' },
+    { content: 'The current request uses the KimiTerminal tool contract.', role: 'system' },
     { content: 'fixture:tool-compat', role: 'user' }
   ]
   const toolCallResponse = await fetch(`${baseUrl}/v1/chat/completions`, {
@@ -118,14 +117,14 @@ try {
     method: 'POST',
     body: JSON.stringify({
       messages: toolMessages,
-      model: 'fileterm-fixture',
+      model: 'kimiterminal-fixture',
       stream: true,
       tools: [{ type: 'function' }]
     })
   })
   const toolCallBody = await toolCallResponse.text()
   assert.equal(toolCallResponse.status, 200, 'tool-call fixture 请求失败')
-  assert.match(toolCallBody, /fileterm_execute_remote_command/, 'tool-call fixture 没有返回 FileTerm tool')
+  assert.match(toolCallBody, /kimiterminal_execute_remote_command/, 'tool-call fixture 没有返回 KimiTerminal tool')
   assert.doesNotMatch(toolCallBody, /commands/, 'tool-call 请求不应退回旧命令卡 envelope')
 
   const toolResult = await sendChat(
@@ -137,13 +136,13 @@ try {
         role: 'assistant',
         tool_calls: [
           {
-            id: 'call-fileterm-fixture',
+            id: 'call-kimiterminal-fixture',
             type: 'function',
-            function: { name: 'fileterm_execute_remote_command', arguments: '{"command":"id -u"}' }
+            function: { name: 'kimiterminal_execute_remote_command', arguments: '{"command":"id -u"}' }
           }
         ]
       },
-      { content: '0\\n', role: 'tool', tool_call_id: 'call-fileterm-fixture' }
+      { content: '0\\n', role: 'tool', tool_call_id: 'call-kimiterminal-fixture' }
     ],
     true,
     { tools: [{ type: 'function' }] }
@@ -159,7 +158,7 @@ try {
     method: 'POST',
     body: JSON.stringify({
       messages: [{ content: 'fixture:tool-sudo', role: 'user' }],
-      model: 'fileterm-fixture',
+      model: 'kimiterminal-fixture',
       stream: true
     })
   })

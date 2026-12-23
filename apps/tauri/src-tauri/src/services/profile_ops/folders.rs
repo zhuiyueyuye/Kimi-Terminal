@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Update a folder. If `name` is changed, cascade to children profiles' `group`.
 pub fn update_folder(app: &AppHandle, folder_id: &str, updates: Value) -> Result<Value, AppError> {
     let (profiles, mut folders) = read_and_heal_profiles(app)?;

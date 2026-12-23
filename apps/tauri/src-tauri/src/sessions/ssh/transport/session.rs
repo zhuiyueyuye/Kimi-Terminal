@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[allow(clippy::too_many_arguments)] // Each hop keeps its own transport and authentication identity.
 async fn open_session_hop(
     profile: &Value,

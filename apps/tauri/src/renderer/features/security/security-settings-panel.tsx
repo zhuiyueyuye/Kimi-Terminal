@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState } from 'react'
-import type { FileTermDesktopApi, SecuritySettings } from '@fileterm/core'
+import type { KimiTerminalDesktopApi, SecuritySettings } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'
@@ -25,7 +24,7 @@ export function SecuritySettingsPanel({
   onBackupPasswordFocusHandled,
   onBackupPasswordSaved
 }: {
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   notice?: string | null
   focusBackupPasswordRequest?: number
   onBackupPasswordFocusHandled?: () => void

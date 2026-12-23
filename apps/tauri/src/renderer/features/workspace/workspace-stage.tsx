@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type {
   CommandExecutionOptions,
   CommandFolder,
@@ -7,7 +6,7 @@ import type {
   ConnectionFolder,
   ConnectionProfile,
   FilePaneMode,
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   LocalFileItem,
   OverviewSectionId,
   RemoteFileItem,
@@ -16,7 +15,7 @@ import type {
   ThemeConfig,
   WorkspaceTab,
   WorkspaceSnapshot
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { useEffect, useState, type Dispatch, type DragEvent, type SetStateAction } from 'react'
 import type { SendScope, SessionSendTarget } from '../common/session-send-targets'
 import { peekHomeTabTransition } from './home-transition'
@@ -168,7 +167,7 @@ export function WorkspaceStage({
 }: {
   activeLocalTab: ActiveLocalTab
   fileTransferTab?: Extract<LocalTab, { kind: 'transfers' }>
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   onApplySnapshot?(snapshot: WorkspaceSnapshot): void
   activeHomeTabId: string | null
   activeProfile: ConnectionProfile | null

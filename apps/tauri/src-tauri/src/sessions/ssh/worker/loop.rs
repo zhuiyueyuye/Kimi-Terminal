@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn run_worker_loop(
     tab_id: &str,
     profile: &Value,

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useMemo } from 'react'
 import { t } from '../../../../i18n'
 import { SETTINGS_SIDEBAR_ITEMS, SETTINGS_TAB_SEARCH_TERMS } from '../constants'

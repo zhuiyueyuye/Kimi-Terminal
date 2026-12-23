@@ -1,9 +1,8 @@
-/* 本项目由 fileterm 二开而来 */
 /* Tokyonight Dark reference tokens.
  * Palette source and attribution: docs/quality/iterm2-color-scheme-attribution.md.
  */
 
-:root[data-theme='fileterm-dark'][data-theme-preset='iterm2-tokyonight'] {
+:root[data-theme='kimiterminal-dark'][data-theme-preset='iterm2-tokyonight'] {
   --ref-surface-canvas: #1a1b26;
   --ref-surface-sidebar: #222430;
   --ref-surface-panel: #222430;

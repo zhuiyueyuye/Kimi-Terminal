@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import './layout-settings-section.css'
-import type { FileTermDesktopApi, TabBarLayout } from '@fileterm/core'
+import type { KimiTerminalDesktopApi, TabBarLayout } from '@kimiterminal/core'
 import { type LocaleMessages } from '../../../../i18n'
 import { RadioCardGroup } from '../../../common/radio-card-group'
 import { SelectionControl } from '../../../common/selection-control'
@@ -8,7 +7,7 @@ import { useSettingsModalContext } from '../context'
 
 type LayoutSettingsSectionContext = {
   t: LocaleMessages
-  desktopApi: FileTermDesktopApi | undefined
+  desktopApi: KimiTerminalDesktopApi | undefined
   tabBarLayout: TabBarLayout
   isSavingTabBarLayout: boolean
   tabBarLayoutError: string | null

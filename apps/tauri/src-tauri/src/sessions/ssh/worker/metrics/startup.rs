@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn prepare_metrics_channel(runtime: &mut MetricsRuntime) -> Result<PreparedMetrics, ()> {
     let cancellation = runtime.attempt_cancellation.clone();
     let metrics_app = runtime.app.clone();
@@ -10,7 +9,7 @@ async fn prepare_metrics_channel(runtime: &mut MetricsRuntime) -> Result<Prepare
     // Build the infinite-loop script. Each iteration emits a
     // delimited metrics block and sleeps for the configured interval. We use a
     // unique marker so the stream parser can reliably slice blocks.
-    let marker = "__FILETERM_METRICS_BLOCK__";
+    let marker = "__KIMITERMINAL_METRICS_BLOCK__";
     let (windows_command, script_body) = if metrics_plat == "windows" {
         let command =
             match crate::sessions::system_metrics::build_windows_streaming_metrics_exec_command(

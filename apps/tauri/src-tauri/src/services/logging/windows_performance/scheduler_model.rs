@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Aggregates only observed scheduler transitions; blocked time is never ready-queue time.
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -159,7 +158,7 @@ impl SchedulerModel {
         threads.sort_by_key(|thread| {
             (
                 match thread.identity.role {
-                    "fileterm-ui" => 0,
+                    "kimiterminal-ui" => 0,
                     "renderer-main" => 1,
                     "browser-main" | "gpu-main" => 2,
                     "other" => 4,
@@ -418,7 +417,7 @@ mod tests {
         threads.push(ThreadIdentity {
             pid: 9,
             tid: 100,
-            role: "fileterm-ui",
+            role: "kimiterminal-ui",
         });
         let mut model = SchedulerModel::new(threads, BTreeMap::from([(0, 0)]));
         model.ready(99, 0);
@@ -428,7 +427,7 @@ mod tests {
             model.switch(0, at + 10_000, 0, tid, 5);
         }
         let report = model.report(10_000_000);
-        assert_eq!(report["threads"][0]["role"], "fileterm-ui");
+        assert_eq!(report["threads"][0]["role"], "kimiterminal-ui");
         assert_eq!(report["threads"][1]["role"], "renderer-main");
         assert_eq!(report["threads"][1]["pendingReadyMsLowerBound"], 1000.0);
         assert_eq!(report["threadsTruncated"], true);

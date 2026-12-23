@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来。 */
 :root .session-workspace.has-file-sidebar {
   grid-template-columns: minmax(0, var(--file-sidebar-width, 400px)) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);

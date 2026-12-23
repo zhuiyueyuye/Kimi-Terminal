@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // AI service unit and contract tests.
 #[cfg(test)]
 mod tests {
@@ -578,9 +577,9 @@ mod tests {
         }
         for command in [
             "sudo id",
-            "rm -rf /tmp/fileterm",
+            "rm -rf /tmp/kimiterminal",
             "reboot",
-            "mkdir /tmp/fileterm",
+            "mkdir /tmp/kimiterminal",
             "some-command",
         ] {
             assert!(
@@ -785,7 +784,7 @@ mod tests {
             assert_eq!(body["messages"][1]["content"], "Inspect the service");
 
             let response_body = concat!(
-                "data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call-openai\",\"function\":{\"name\":\"fileterm_execute_remote_command\",\"arguments\":\"{\\\"command\\\":\\\"pwd\\\"}\"}}]}}]}\n\n",
+                "data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call-openai\",\"function\":{\"name\":\"kimiterminal_execute_remote_command\",\"arguments\":\"{\\\"command\\\":\\\"pwd\\\"}\"}}]}}]}\n\n",
                 "data: [DONE]\n\n"
             );
             let response = format!(
@@ -877,7 +876,7 @@ mod tests {
 
             let response_body = concat!(
                 "event: response.output_item.added\n",
-                "data: {\"type\":\"response.output_item.added\",\"item\":{\"type\":\"function_call\",\"id\":\"item-1\",\"call_id\":\"call-responses\",\"name\":\"fileterm_execute_remote_command\"}}\n\n",
+                "data: {\"type\":\"response.output_item.added\",\"item\":{\"type\":\"function_call\",\"id\":\"item-1\",\"call_id\":\"call-responses\",\"name\":\"kimiterminal_execute_remote_command\"}}\n\n",
                 "event: response.function_call_arguments.delta\n",
                 "data: {\"type\":\"response.function_call_arguments.delta\",\"item_id\":\"item-1\",\"call_id\":\"call-responses\",\"delta\":\"{\\\"command\\\":\\\"id\\\"}\"}\n\n",
                 "event: response.completed\n",
@@ -976,7 +975,7 @@ mod tests {
                 "event: message_start\n",
                 "data: {\"type\":\"message_start\",\"message\":{\"usage\":{\"input_tokens\":4}}}\n\n",
                 "event: content_block_start\n",
-                "data: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"tool_use\",\"id\":\"call-anthropic\",\"name\":\"fileterm_execute_remote_command\",\"input\":{}}}\n\n",
+                "data: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"tool_use\",\"id\":\"call-anthropic\",\"name\":\"kimiterminal_execute_remote_command\",\"input\":{}}}\n\n",
                 "event: content_block_delta\n",
                 "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"{\\\"command\\\":\\\"whoami\\\"}\"}}\n\n",
                 "event: message_delta\n",
@@ -1972,7 +1971,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let directory = std::env::temp_dir().join(format!(
-            "fileterm-ai-provider-test-{}",
+            "kimiterminal-ai-provider-test-{}",
             uuid::Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).expect("fixture directory should be created");
@@ -1996,7 +1995,7 @@ mod tests {
     #[test]
     fn provider_secret_storage_encrypts_and_migrates_plaintext() {
         let directory = std::env::temp_dir().join(format!(
-            "fileterm-ai-provider-secret-{}",
+            "kimiterminal-ai-provider-secret-{}",
             uuid::Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).expect("fixture directory should be created");

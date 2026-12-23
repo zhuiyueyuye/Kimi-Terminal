@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use cbc::cipher::{InnerIvInit, Iv, IvSizeUser};
 use cbc::{Decryptor, Encryptor};
 use cipher::common::InnerUser;

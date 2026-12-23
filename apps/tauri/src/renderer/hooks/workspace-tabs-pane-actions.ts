@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { APP_EVENT, dispatchAppEvent } from '../lib/app-events'
 import { t } from '../i18n'
 import type { WorkspaceTabsActionContext } from './workspace-tabs-types'

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { HTMLAttributes } from 'react'
 
 export type StatusIndicatorStatus = 'connected' | 'disconnected' | 'connecting' | 'idle'

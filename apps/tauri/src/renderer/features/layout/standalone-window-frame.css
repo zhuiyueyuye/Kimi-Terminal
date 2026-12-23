@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 /* Keep a solid interior behind every child window. The outer document stays
    transparent so macOS/Linux can clip the native rounded corners. */
 .standalone-window-frame {

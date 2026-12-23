@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { editor } from 'monaco-editor'
 import './file-editor-line-endings.css'
 

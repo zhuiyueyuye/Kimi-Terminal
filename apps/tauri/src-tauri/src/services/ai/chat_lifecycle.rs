@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Chat preparation, request registry, cancellation, and public chat entry points.
 #[derive(Clone)]
 struct PreparedChatRequest {
@@ -469,7 +468,7 @@ impl ChatStreamResult {
             .enumerate()
             .map(|(index, call)| ProviderToolCall {
                 id: if call.id.trim().is_empty() {
-                    format!("fileterm-tool-call-{index}")
+                    format!("kimiterminal-tool-call-{index}")
                 } else {
                     call.id.clone()
                 },

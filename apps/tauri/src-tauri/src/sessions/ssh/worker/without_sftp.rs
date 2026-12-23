@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Returns `Ok(true)` when the worker should exit (Disconnect requested),
 /// `Ok(false)` otherwise.
 ///

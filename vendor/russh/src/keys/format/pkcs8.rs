@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::convert::{TryFrom, TryInto};
 
 use p256::NistP256;

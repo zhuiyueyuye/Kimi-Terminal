@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { trackRendererWork } from '../lib/renderer-work-log'
 import type { IBufferCell, IBufferLine, Terminal } from '@xterm/xterm'
 import { isBoxDrawingGlyph } from './box-drawing'
@@ -6,7 +5,7 @@ import { isBoxDrawingGlyph } from './box-drawing'
 const SOURCE_CLASS = 'xterm-fitted-symbol-source'
 const SLOT_CLASS = 'xterm-fitted-symbol-slot'
 const SLOT_RAISED_CLASS = 'xterm-fitted-symbol-slot-raised'
-const SLOT_STYLE_ID = 'fileterm-fitted-symbol-styles'
+const SLOT_STYLE_ID = 'kimiterminal-fitted-symbol-styles'
 // xterm injects `.xterm-dom-renderer-owner-N span:not(.xterm-bold){font-weight:normal}`,
 // so these must outrank it: class + element inside `.xterm .xterm-rows`.
 const SLOT_STYLE_TEXT = `.xterm .xterm-rows span.${SLOT_CLASS}{font-weight:inherit}.xterm .xterm-rows .${SLOT_RAISED_CLASS}{position:relative;z-index:2}`

@@ -1,4 +1,3 @@
-//! 本项目由 fileterm 二开而来。
 use super::*;
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -130,7 +129,7 @@ fn validates_ids_and_encrypts_local_gist_credentials() {
         .to_string()
         .contains("private-test-token"));
     let directory =
-        std::env::temp_dir().join(format!("fileterm-gist-test-{}", uuid::Uuid::new_v4()));
+        std::env::temp_dir().join(format!("kimiterminal-gist-test-{}", uuid::Uuid::new_v4()));
     fs::create_dir_all(&directory).unwrap();
     let path = directory.join("gist-sync.json");
     write_config_at(&path, &config).unwrap();

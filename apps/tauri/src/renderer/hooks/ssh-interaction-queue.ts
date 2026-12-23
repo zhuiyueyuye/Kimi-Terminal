@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { SshInteractionRequest } from '@fileterm/core'
+import type { SshInteractionRequest } from '@kimiterminal/core'
 
 export type SshInteractionQueueState = {
   /** Requests grouped by the connection attempt that owns them. */

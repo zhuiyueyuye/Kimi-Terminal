@@ -1,9 +1,8 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useState } from 'react'
-import type { SshKeyImportSource, SshKeyMetadata } from '@fileterm/core'
+import type { SshKeyImportSource, SshKeyMetadata } from '@kimiterminal/core'
 
 export function useSshKeyLibrary() {
-  const desktopApi = window.fileterm
+  const desktopApi = window.kimiterminal
   const [keys, setKeys] = useState<SshKeyMetadata[]>([])
   const [loading, setLoading] = useState(Boolean(desktopApi))
   const [error, setError] = useState<string | null>(null)

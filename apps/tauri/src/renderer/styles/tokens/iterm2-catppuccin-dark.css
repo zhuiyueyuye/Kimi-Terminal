@@ -1,9 +1,8 @@
-/* 本项目由 fileterm 二开而来 */
 /* Catppuccin Dark reference tokens.
  * Palette source and attribution: docs/quality/iterm2-color-scheme-attribution.md.
  */
 
-:root[data-theme='fileterm-dark'][data-theme-preset='iterm2-catppuccin'] {
+:root[data-theme='kimiterminal-dark'][data-theme-preset='iterm2-catppuccin'] {
   --ref-surface-canvas: #1e1e2e;
   --ref-surface-sidebar: #272738;
   --ref-surface-panel: #272738;

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Run with ESBUILD_MODULE_PATH and PLAYWRIGHT_MODULE_PATH when tools are not installed locally.
 /* global window, document */
 import assert from 'node:assert/strict'
@@ -10,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-sidebar-toggle-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-sidebar-toggle-'))
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 await build({
   stdin: {
@@ -55,13 +54,13 @@ try {
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
   })
-  await page.setContent('<html data-theme="fileterm-light"><body><div id="root"></div></body></html>')
+  await page.setContent('<html data-theme="kimiterminal-light"><body><div id="root"></div></body></html>')
   await page.addStyleTag({ content: readFileSync(join(directory, 'bundle.css'), 'utf8') })
   await page.addScriptTag({ content: readFileSync(join(directory, 'bundle.js'), 'utf8') })
   for (const platform of ['darwin', 'win32', 'linux']) {
     await page.evaluate((platform) => {
       document.documentElement.dataset.platform = platform
-      window.fileterm = { platform }
+      window.kimiterminal = { platform }
     }, platform)
     for (const capability of [true, false, undefined]) {
       for (const hasMetrics of [true, false]) {

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -14,7 +13,7 @@ use crate::AppError;
 pub mod installation;
 
 const LEGACY_MIGRATION_VERSION: u32 = 1;
-const LEGACY_MIGRATION_MARKER: &str = "legacy-fileterm-migration.json";
+const LEGACY_MIGRATION_MARKER: &str = "legacy-kimiterminal-migration.json";
 #[cfg(any(test, target_os = "windows"))]
 const PORTABLE_CONFIG_DIRECTORY: &str = "config";
 #[cfg(any(test, target_os = "windows"))]

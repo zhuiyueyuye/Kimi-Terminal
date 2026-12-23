@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import '../workspace/workspace-list-rows.css'
 import { useMonitoringDiagnostics } from './use-monitoring-diagnostics'
 import './system-sidebar-controls.css'
@@ -13,7 +12,7 @@ import type {
   SessionSnapshot,
   TabStatus,
   WorkspaceSnapshot
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { VerticalScrollbar } from '../common/vertical-scrollbar'
 import {

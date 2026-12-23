@@ -1,14 +1,13 @@
-// 本项目由 fileterm 二开而来
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import type {
   ConnectionProfile,
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   LocalFileItem,
   RemoteFileItem,
   SessionSnapshot,
   WorkspaceSnapshot,
   WorkspaceTab
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import type { AppLocale } from '../i18n'
 
 export type FilePane = 'local' | 'remote'
@@ -81,7 +80,7 @@ export type FileOperationErrorDetails = {
 }
 
 export interface UseFileOperationsOptions {
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   workspace: WorkspaceSnapshot
   activeTab: WorkspaceTab | null
   activeSession: SessionSnapshot | null

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, HTMLCanvasElement, requestAnimationFrame */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -10,18 +9,18 @@ import { summarizeGpu } from './helpers/terminal-renderer-environment.mjs'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const archiveRoot = resolve(
-  process.env.FILETERM_VALIDATION_ARCHIVE || join(root, '..', 'renderer-validation-archive', 'windows-2026-10-20')
+  process.env.KIMITERMINAL_VALIDATION_ARCHIVE || join(root, '..', 'renderer-validation-archive', 'windows-2026-10-20')
 )
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const deviceScaleFactor = Number(process.env.FILETERM_WEBGL_DPR || 1)
+const deviceScaleFactor = Number(process.env.KIMITERMINAL_WEBGL_DPR || 1)
 assert.ok(Number.isFinite(deviceScaleFactor) && deviceScaleFactor >= 1 && deviceScaleFactor <= 3)
 const output = resolve(
-  process.env.FILETERM_WEBGL_LIFECYCLE_OUTPUT || join(archiveRoot, 'results', 'terminal-webgl-lifecycle.json')
+  process.env.KIMITERMINAL_WEBGL_LIFECYCLE_OUTPUT || join(archiveRoot, 'results', 'terminal-webgl-lifecycle.json')
 )
 mkdirSync(dirname(output), { recursive: true })
-const temporaryDirectory = mkdtempSync(join(tmpdir(), 'fileterm-webgl-lifecycle-'))
+const temporaryDirectory = mkdtempSync(join(tmpdir(), 'kimiterminal-webgl-lifecycle-'))
 const bundlePath = join(temporaryDirectory, 'bundle.js')
 const loadFailureBundlePath = join(temporaryDirectory, 'load-failure-bundle.js')
 const stylesPath = join(temporaryDirectory, 'bundle.css')
@@ -44,7 +43,7 @@ const buildOptions = {
   bundle: true,
   define: {
     'import.meta.env.DEV': 'false',
-    'import.meta.env.VITE_FILETERM_TERMINAL_RENDERER': 'undefined'
+    'import.meta.env.VITE_KIMITERMINAL_TERMINAL_RENDERER': 'undefined'
   },
   loader: { '.svg': 'dataurl', '.ttf': 'dataurl', '.woff2': 'dataurl', '.png': 'dataurl' },
   logLevel: 'silent'
@@ -87,7 +86,7 @@ try {
     await page.setContent('<main id="host" style="width:900px;height:600px"></main>')
     await page.evaluate(() => {
       window.rendererLogs = []
-      window.fileterm = {
+      window.kimiterminal = {
         platform: 'win32',
         writeDiagnosticLog: (level, _scope, message) => {
           window.rendererLogs.push({ level, ...JSON.parse(message) })
@@ -445,7 +444,7 @@ try {
     const domPage = await browser.newPage({ viewport: null })
     await domPage.setContent('<main id="host" style="width:900px;height:600px"></main>')
     await domPage.evaluate(() => {
-      window.fileterm = {
+      window.kimiterminal = {
         platform: 'win32',
         writeDiagnosticLog: () => Promise.resolve(),
         writeTerminal: () => Promise.resolve()
@@ -476,7 +475,7 @@ try {
     await loadFailurePage.setContent('<main id="host" style="width:900px;height:600px"></main>')
     await loadFailurePage.evaluate(() => {
       window.rendererLogs = []
-      window.fileterm = {
+      window.kimiterminal = {
         platform: 'win32',
         writeDiagnosticLog: (level, _scope, message) => {
           window.rendererLogs.push({ level, ...JSON.parse(message) })

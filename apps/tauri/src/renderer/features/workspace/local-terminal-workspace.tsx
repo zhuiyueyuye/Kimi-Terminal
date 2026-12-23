@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { SessionSnapshot, WorkspaceTab } from '@fileterm/core'
+import type { SessionSnapshot, WorkspaceTab } from '@kimiterminal/core'
 import { TerminalView } from '../../components/terminal-view'
 import { t } from '../../i18n'
 import { LocalTerminalFrame } from './local-terminal-frame'

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 const SFTP_UNAVAILABLE_FALLBACK: &str =
     "SFTP 文件通道不可用；终端和 SSH 隧道仍可继续使用。请在服务器启用或修复 sftp subsystem 后重新连接。";
 
@@ -46,7 +45,7 @@ const SUDO_VERIFY_TIMEOUT: Duration = Duration::from_secs(10);
 /// `su` 在独立 exec 通道里需要一个可用的控制终端来完成 PAM 密码交互。
 /// 这个标记由提权后的 shell 打印，位于密码提示之后，用来从 PTY 合并
 /// 输出中剥离 `Password:` / `密码:` 等前缀，避免污染 stat/base64 结果。
-const SU_EXEC_OUTPUT_MARKER: &str = "__FILETERM_SU_EXEC_OUTPUT__";
+const SU_EXEC_OUTPUT_MARKER: &str = "__KIMITERMINAL_SU_EXEC_OUTPUT__";
 /// Inline `SetRemoteFileAccessMode` verification budget. The full
 /// `SUDO_VERIFY_TIMEOUT` (10s) is appropriate for spawned file operations,
 /// but `SetRemoteFileAccessMode` runs inline on the worker loop — waiting

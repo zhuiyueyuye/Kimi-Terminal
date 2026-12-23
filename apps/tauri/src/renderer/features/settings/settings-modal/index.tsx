@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来。
 import { MaterialIcon } from '../../../components/common/material-icon/material-icon'
 import { SidebarAlignedLabel } from '../../../components/common/icon-label/icon-label'
-import type { SavedTheme, ThemeConfig } from '@fileterm/core'
+import type { SavedTheme, ThemeConfig } from '@kimiterminal/core'
 import type { ThemeMode } from '../../../app/theme-config'
 import { t } from '../../../i18n'
 import { AppIcon } from '../../common/app-icon'

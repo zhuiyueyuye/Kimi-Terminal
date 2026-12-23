@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn missing_password_credential(profile: &Value) -> Option<&'static str> {
     let auth_type = profile
         .get("authType")

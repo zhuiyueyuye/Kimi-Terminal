@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::borrow::Cow;
 
 use ssh_key::{Certificate, PublicKey};

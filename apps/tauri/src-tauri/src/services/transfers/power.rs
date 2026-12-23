@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Shared idle-sleep inhibition for running file and directory transfers.
 //!
 //! The native guard stays on one dedicated thread: Windows execution-state
@@ -47,7 +46,7 @@ impl Manager {
         let (release, released) = mpsc::channel();
         let (ready_tx, ready) = watch::channel(false);
         std::thread::Builder::new()
-            .name("fileterm-transfer-power".to_string())
+            .name("kimiterminal-transfer-power".to_string())
             .spawn(move || {
                 let guard = create();
                 let _ = ready_tx.send(true);
@@ -94,7 +93,7 @@ pub(super) async fn acquire(app: AppHandle) -> Option<Arc<Lease>> {
             .display(false)
             .sleep(false)
             .app_name("Kimi Terminal")
-            .app_reverse_domain("com.fileterm.desktop")
+            .app_reverse_domain("com.kimiterminal.desktop")
             .reason("Kimi Terminal file transfer in progress")
             .create()
         {

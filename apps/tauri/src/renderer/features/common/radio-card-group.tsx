@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useId, type ReactNode } from 'react'
 import { SelectionControl } from './selection-control'
 

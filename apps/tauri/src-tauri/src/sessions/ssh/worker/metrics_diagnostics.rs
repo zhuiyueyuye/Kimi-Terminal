@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 const METRICS_MAX_BLOCK_BYTES: usize = 256 * 1024;
 const METRICS_MAX_BUFFER_BYTES: usize = 1_000_000;
 const METRICS_BUFFER_TARGET_BYTES: usize = 500_000;

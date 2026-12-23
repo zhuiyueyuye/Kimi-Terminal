@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, requestAnimationFrame */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -15,16 +14,16 @@ const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const batches = Number(process.env.FILETERM_RUNTIME_BATCHES || 3000)
-const soakMs = Number(process.env.FILETERM_RUNTIME_SOAK_MS || 0)
-const truecolor = process.env.FILETERM_RUNTIME_TRUECOLOR === '1'
-const gpuProbe = process.env.FILETERM_RUNTIME_GPU_PROBE === '1'
-const clearCycles = Number(process.env.FILETERM_RUNTIME_CLEAR_CYCLES || 0)
+const batches = Number(process.env.KIMITERMINAL_RUNTIME_BATCHES || 3000)
+const soakMs = Number(process.env.KIMITERMINAL_RUNTIME_SOAK_MS || 0)
+const truecolor = process.env.KIMITERMINAL_RUNTIME_TRUECOLOR === '1'
+const gpuProbe = process.env.KIMITERMINAL_RUNTIME_GPU_PROBE === '1'
+const clearCycles = Number(process.env.KIMITERMINAL_RUNTIME_CLEAR_CYCLES || 0)
 assert.ok(Number.isInteger(clearCycles) && clearCycles >= 0 && clearCycles <= 1000)
 assert.ok(Number.isInteger(batches) && batches >= 100 && batches <= 20000)
 assert.ok(Number.isInteger(soakMs) && soakMs >= 0 && soakMs <= 600000)
-const output = resolve(process.env.FILETERM_RUNTIME_OUTPUT || join(tmpdir(), 'fileterm-renderer-runtime-load.json'))
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-renderer-runtime-load-'))
+const output = resolve(process.env.KIMITERMINAL_RUNTIME_OUTPUT || join(tmpdir(), 'kimiterminal-renderer-runtime-load.json'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-renderer-runtime-load-'))
 const bundle = join(directory, 'bundle.js')
 const entry = `
 import { createTerminalLifecycleRuntime } from './apps/tauri/src/renderer/components/terminal-lifecycle-core'
@@ -54,7 +53,7 @@ try {
     stdin: { resolveDir: root, loader: 'ts', contents: entry },
     bundle: true,
     outfile: bundle,
-    define: { 'import.meta.env.DEV': 'false', 'import.meta.env.VITE_FILETERM_TERMINAL_RENDERER': 'undefined' },
+    define: { 'import.meta.env.DEV': 'false', 'import.meta.env.VITE_KIMITERMINAL_TERMINAL_RENDERER': 'undefined' },
     loader: { '.svg': 'file', '.ttf': 'file', '.woff2': 'file', '.png': 'file' },
     logLevel: 'silent'
   })
@@ -100,7 +99,7 @@ try {
       page.on('pageerror', (error) => errors.push(error.message))
       await page.addInitScript(() => {
         window.logs = []
-        window.fileterm = {
+        window.kimiterminal = {
           platform: 'win32',
           writeTerminal: () => Promise.resolve(),
           writeDiagnosticLog: (level, scope, message) => {

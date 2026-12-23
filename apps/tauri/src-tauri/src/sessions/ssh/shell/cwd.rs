@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn update_tab_status_and_emit(app: &AppHandle, tab_id: &str, status: WorkspaceTabStatus) {
     update_tab_status_and_emit_with_snapshot(app, tab_id, status, true).await;
 }
@@ -72,7 +71,7 @@ async fn update_tab_status_and_emit_with_snapshot(
         WorkspaceTabStatus::Error | WorkspaceTabStatus::Closed
     ) {
         crate::services::connection_operations::ConnectionOperationState::Failed {
-            code: crate::services::connection_operations::FILETERM_CONNECTION_FAILED.to_string(),
+            code: crate::services::connection_operations::KIMITERMINAL_CONNECTION_FAILED.to_string(),
         }
     } else {
         crate::services::connection_operations::ConnectionOperationState::Connecting

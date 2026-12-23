@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(any(test, target_os = "windows"))]
 fn portable_config_directory_for_executable(executable: &Path) -> Option<PathBuf> {
     let parent = executable.parent()?;
@@ -64,7 +63,7 @@ pub fn portable_config_directory() -> Option<PathBuf> {
 }
 
 pub fn is_compiled_portable_build() -> bool {
-    option_env!("FILETERM_PORTABLE_BUILD")
+    option_env!("KIMITERMINAL_PORTABLE_BUILD")
         .map(|value| value == "1")
         .unwrap_or(false)
 }
@@ -89,8 +88,8 @@ pub fn ensure_portable_marker() -> Result<Option<PathBuf>, AppError> {
 /// Development builds keep a distinct application identity while sharing the
 /// installed app's data directory. Do not read the historical `.dev` store.
 pub fn app_data_directory(app: &AppHandle) -> Result<PathBuf, AppError> {
-    const INSTALLED_APP_IDENTIFIER: &str = "com.fileterm.desktop";
-    const DEV_APP_IDENTIFIER: &str = "com.fileterm.desktop.dev";
+    const INSTALLED_APP_IDENTIFIER: &str = "com.kimiterminal.desktop";
+    const DEV_APP_IDENTIFIER: &str = "com.kimiterminal.desktop.dev";
 
     let app_data_dir = app
         .path()

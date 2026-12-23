@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::sync::OnceLock;
 
 /// Ordered severity shared by the backend and renderer IPC validation.
@@ -37,7 +36,7 @@ impl LogLevel {
         static MINIMUM_LEVEL: OnceLock<LogLevel> = OnceLock::new();
         // Preserve existing diagnostics by default; an invalid override also falls back to DEBUG.
         let minimum = MINIMUM_LEVEL.get_or_init(|| {
-            std::env::var("FILETERM_LOG_LEVEL")
+            std::env::var("KIMITERMINAL_LOG_LEVEL")
                 .ok()
                 .as_deref()
                 .and_then(Self::parse)

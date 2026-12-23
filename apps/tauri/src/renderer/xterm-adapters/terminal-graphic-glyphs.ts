@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { drawBoxDrawingGlyph, isBoxDrawingGlyph } from './box-drawing'
 
 type BlockGlyphRect = { x: number; y: number; width: number; height: number }

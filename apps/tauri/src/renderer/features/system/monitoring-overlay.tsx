@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState } from 'react'
-import type { SessionSnapshot, TabStatus, WorkspaceSnapshot } from '@fileterm/core'
+import type { SessionSnapshot, TabStatus, WorkspaceSnapshot } from '@kimiterminal/core'
 import { Button } from '../../components/common/button/button'
 import { formatMessage, t } from '../../i18n'
 import './monitoring-overlay.css'
@@ -50,7 +49,7 @@ export function MonitoringOverlay({
     if (!visible || collapsed || !tabId || !['starting', 'recovering'].includes(state?.phase ?? '')) return
     let canceled = false
     const timer = window.setTimeout(() => {
-      const api = window.fileterm
+      const api = window.kimiterminal
       if (!api) return
       void api
         .getSnapshot()
@@ -92,7 +91,7 @@ export function MonitoringOverlay({
     )
   const canRetry = ['paused', 'waiting', 'failed', 'disconnected'].includes(phase)
   async function retry() {
-    const api = window.fileterm
+    const api = window.kimiterminal
     if (!api || !tabId || !state || !canRetry || pending.current) return
     pending.current = true
     setSubmitting(true)
@@ -150,7 +149,7 @@ export function MonitoringOverlay({
         {canRetry ? (
           <Button
             size="sm"
-            disabled={!window.fileterm}
+            disabled={!window.kimiterminal}
             loading={submitting}
             reserveLoadingSpace
             onClick={() => void retry()}

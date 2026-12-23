@@ -1,11 +1,10 @@
-// 本项目由 fileterm 二开而来
 import type {
   ConnectionProfile,
   ResourceMonitoringMetric,
   SessionSnapshot,
   TabStatus,
   WorkspaceSnapshot
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { SystemSidebar } from './system-sidebar'
 import type { MonitoringTarget } from './shared-monitoring'

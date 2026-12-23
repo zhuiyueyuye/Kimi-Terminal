@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useState } from 'react'
-import type { SerialTransferMode, SerialTransferProgress } from '@fileterm/core'
+import type { SerialTransferMode, SerialTransferProgress } from '@kimiterminal/core'
 import { formatMessage, localizeSerialTerminalText, t } from '../../i18n'
 import { SelectionControl } from '../common/selection-control'
 import { StableButtonLabel } from '../common/stable-button-content'
@@ -45,8 +44,8 @@ export function SerialTransferPanel({
   }, [busy, onBusyChange])
 
   useEffect(() => {
-    if (!window.fileterm?.onSerialTransferProgress) return
-    return window.fileterm.onSerialTransferProgress((nextProgress) => {
+    if (!window.kimiterminal?.onSerialTransferProgress) return
+    return window.kimiterminal.onSerialTransferProgress((nextProgress) => {
       if (nextProgress.tabId === tabId) {
         setProgress(nextProgress)
       }
@@ -54,15 +53,15 @@ export function SerialTransferPanel({
   }, [tabId])
 
   const runSend = async () => {
-    const paths = await window.fileterm?.selectLocalFiles()
+    const paths = await window.kimiterminal?.selectLocalFiles()
     const path = paths?.[0]
-    if (!path || !window.fileterm?.serialTransfer) return
+    if (!path || !window.kimiterminal?.serialTransfer) return
     setBusy(true)
     setCancelRequested(false)
     setMessage(null)
     setProgress(null)
     try {
-      const result = await window.fileterm.serialTransfer(
+      const result = await window.kimiterminal.serialTransfer(
         tabId,
         'send',
         mode,
@@ -80,7 +79,7 @@ export function SerialTransferPanel({
   }
 
   const chooseReceiveDirectory = async () => {
-    const path = await window.fileterm?.selectLocalDirectory(receiveDirectory || undefined)
+    const path = await window.kimiterminal?.selectLocalDirectory(receiveDirectory || undefined)
     if (path) setReceiveDirectory(path)
   }
 
@@ -89,13 +88,13 @@ export function SerialTransferPanel({
       setMessage(t.serialTransferDirectoryMissing)
       return
     }
-    if (!window.fileterm?.serialTransfer) return
+    if (!window.kimiterminal?.serialTransfer) return
     setBusy(true)
     setCancelRequested(false)
     setMessage(null)
     setProgress(null)
     try {
-      const result = await window.fileterm.serialTransfer(
+      const result = await window.kimiterminal.serialTransfer(
         tabId,
         'receive',
         mode,
@@ -114,10 +113,10 @@ export function SerialTransferPanel({
   }
 
   const cancelTransfer = async () => {
-    if (!window.fileterm?.serialTransferCancel) return
+    if (!window.kimiterminal?.serialTransferCancel) return
     setCancelRequested(true)
     try {
-      await window.fileterm.serialTransferCancel(tabId)
+      await window.kimiterminal.serialTransferCancel(tabId)
     } catch (error) {
       setCancelRequested(false)
       setMessage(`${t.serialTransferFailed}${localizeSerialTerminalText(String(error))}`)

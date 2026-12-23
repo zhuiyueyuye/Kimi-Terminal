@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! This crate contains methods to deal with SSH keys, as defined in
 //! crate Russh. This includes in particular various functions for
 //! opening key files, deciphering encrypted keys, and dealing with

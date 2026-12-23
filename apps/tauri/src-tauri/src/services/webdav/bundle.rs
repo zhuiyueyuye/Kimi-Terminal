@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub fn export_timestamp() -> String {
     use std::time::{SystemTime, UNIX_EPOCH};
     let seconds = SystemTime::now()

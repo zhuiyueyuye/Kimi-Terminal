@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useState } from 'react'
 import {
   SHORTCUTS,
@@ -16,7 +15,7 @@ export function ShortcutsSettingsPanel() {
   const { preferences, error, busy, save } = useWorkflowPreferences()
   const [recording, setRecording] = useState<string | null>(null)
   const [validation, setValidation] = useState('')
-  const isMac = window.fileterm?.platform === 'darwin'
+  const isMac = window.kimiterminal?.platform === 'darwin'
   const isEnglish = getLocale() === 'enUS'
   const overrides = preferences?.keyboardShortcuts ?? {}
   return (

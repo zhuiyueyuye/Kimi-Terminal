@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Keep display names separate from machine-readable distro IDs. Derivatives
 /// often omit their base distro's name from PRETTY_NAME (e.g. Pop!_OS).
 fn build_posix_os_identity_script() -> &'static str {
@@ -29,7 +28,7 @@ mod posix_identity_tests {
             }
         }
         let directory = FixtureDirectory(std::env::temp_dir().join(format!(
-            "fileterm-os-identity-{}-{}",
+            "kimiterminal-os-identity-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::borrow::Cow;
 use std::fs::{File, OpenOptions};
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};

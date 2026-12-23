@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Headless helper lifecycle contract. Runs on Windows CI without requiring elevation.
 #![cfg(target_os = "windows")]
 
@@ -8,8 +7,8 @@ use std::time::{Duration, Instant};
 
 fn helper(arguments: &[&str]) -> Value {
     let started = Instant::now();
-    let output = Command::new(env!("CARGO_BIN_EXE_fileterm"))
-        .arg("--fileterm-scheduler-diagnostic")
+    let output = Command::new(env!("CARGO_BIN_EXE_kimiterminal"))
+        .arg("--kimiterminal-scheduler-diagnostic")
         .args(arguments)
         .stdin(Stdio::null())
         .output()

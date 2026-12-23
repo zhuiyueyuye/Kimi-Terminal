@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 .fs-shell {
   --window-tabbar-height: 48px;
   display: grid;
@@ -1014,10 +1013,10 @@
 
 /* Overview sorting owns the pointer stream. Keep the renderer/native window
  * chrome out of the drag-region path while a card is being sorted. */
-:root.fileterm-pointer-sorting .fs-tabbar,
-:root.fileterm-pointer-sorting .fs-tabbar *,
-:root.fileterm-pointer-sorting .window-menubar,
-:root.fileterm-pointer-sorting .window-menubar * {
+:root.kimiterminal-pointer-sorting .fs-tabbar,
+:root.kimiterminal-pointer-sorting .fs-tabbar *,
+:root.kimiterminal-pointer-sorting .window-menubar,
+:root.kimiterminal-pointer-sorting .window-menubar * {
   -webkit-app-region: no-drag;
 }
 

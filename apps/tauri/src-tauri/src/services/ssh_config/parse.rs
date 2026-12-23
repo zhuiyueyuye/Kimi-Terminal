@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Line tokenizer, `Include` expansion and `Host` / `Match` pattern matching.
 
 use std::path::{Path, PathBuf};

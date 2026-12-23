@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { ContextMenu, type ContextMenuEntry } from '../features/common/context-menu'
 import { t } from '../i18n'
 import type { SplitPaneDirection } from './terminal-view-utils'

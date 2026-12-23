@@ -1,16 +1,15 @@
-// 本项目由 fileterm 二开而来
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import type {
   CommandExecutionOptions,
   ConnectionProfile,
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   LocalTerminalLaunchOptions,
   PaneFocusDirection,
   SessionSnapshot,
   WorkspaceSnapshot,
   WorkspaceTab,
   TabBarLayout
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import type { OrderedTabEntry, TabContextTarget } from '../features/layout/tab-bar'
 import type { SendScope, SessionSendTarget } from '../features/common/session-send-targets'
 import type { AppLocale } from '../i18n'
@@ -47,7 +46,7 @@ export type WorkspaceStageKind = 'home' | 'session' | 'system' | 'transfers'
 export type WorkspaceNavigationDirection = 'up' | 'down'
 
 export type UseWorkspaceTabsOptions = {
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   workspace: WorkspaceSnapshot
   tabBarLayout: TabBarLayout
   isMainWorkspaceWindow: boolean

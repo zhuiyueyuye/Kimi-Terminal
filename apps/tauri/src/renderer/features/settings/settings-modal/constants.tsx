@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来。
 import { useEffect, useState } from 'react'
 import type { MaterialIconName } from '../../../components/common/material-icon/material-icon'
 import {
@@ -11,7 +10,7 @@ import {
   type SavedTheme,
   type TerminalAnsiColorName,
   type ThemeConfig
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { getSavedThemeConfig, getThemeConfigFromTokenPreset, type Iterm2ThemePresetId } from '../../../app/theme-config'
 import { type LocaleMessages } from '../../../i18n'
 import { type AppIconName } from '../../common/app-icon'
@@ -59,11 +58,11 @@ const ITERM2_THEME_PRESETS: Array<{ id: Iterm2ThemePresetId; labelKey: keyof Loc
   { id: 'iterm2-tokyonight', labelKey: 'themePresetTokyoNight' }
 ]
 
-export type ThemePresetFamily = 'fileterm' | 'codex' | Iterm2ThemePresetId
+export type ThemePresetFamily = 'kimiterminal' | 'codex' | Iterm2ThemePresetId
 export type ThemePresetVariant = ThemeConfig['variant']
 
 export const THEME_HEX_COLOR_PATTERN = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i
-export const THEME_CONFIG_EXPORT_PREFIX = 'fileterm-theme-v1:'
+export const THEME_CONFIG_EXPORT_PREFIX = 'kimiterminal-theme-v1:'
 export const THEME_CONFIG_IMPORT_PREFIXES = [THEME_CONFIG_EXPORT_PREFIX, 'codex-theme-v1:'] as const
 
 export const ANSI_COLOR_NAMES: TerminalAnsiColorName[] = [
@@ -115,18 +114,6 @@ export const LOCAL_TERMINAL_SHELL_CONFIGS: Array<{
     labelKey: 'localTerminalShellWindows',
     hintKey: 'localTerminalShellWindowsHint',
     placeholder: 'pwsh.exe'
-  },
-  {
-    platform: 'darwin',
-    labelKey: 'localTerminalShellMacos',
-    hintKey: 'localTerminalShellMacosHint',
-    placeholder: '/bin/zsh'
-  },
-  {
-    platform: 'linux',
-    labelKey: 'localTerminalShellLinux',
-    hintKey: 'localTerminalShellLinuxHint',
-    placeholder: '/bin/bash'
   }
 ]
 
@@ -151,8 +138,8 @@ export const THEME_PRESETS: Array<{
   getConfig: (variant: ThemePresetVariant) => ThemeConfig
 }> = [
   {
-    id: 'fileterm',
-    labelKey: 'themePresetFileTerm',
+    id: 'kimiterminal',
+    labelKey: 'themePresetKimiTerminal',
     getConfig: (variant) => createDefaultThemeConfig(variant)
   },
   {
@@ -171,10 +158,10 @@ export function findMatchingThemePreset(themeConfig: ThemeConfig): (typeof THEME
   const normalizedTheme = normalizeThemeConfig(themeConfig, themeConfig.variant ?? 'dark')
   return THEME_PRESETS.find((preset) => {
     const matchesId =
-      preset.id === 'fileterm'
-        ? normalizedTheme.codeThemeId === 'fileterm' ||
-          normalizedTheme.codeThemeId === 'fileterm-dark' ||
-          normalizedTheme.codeThemeId === 'fileterm-light'
+      preset.id === 'kimiterminal'
+        ? normalizedTheme.codeThemeId === 'kimiterminal' ||
+          normalizedTheme.codeThemeId === 'kimiterminal-dark' ||
+          normalizedTheme.codeThemeId === 'kimiterminal-light'
         : preset.id === 'codex'
           ? normalizedTheme.codeThemeId === 'codex' ||
             normalizedTheme.codeThemeId === 'codex-dark' ||
@@ -199,9 +186,9 @@ export function findSavedThemeForConfig(savedThemes: SavedTheme[], themeConfig: 
   )
 }
 
-export function themeBaseIdForConfig(themeConfig: ThemeConfig): 'fileterm' | 'codex' {
+export function themeBaseIdForConfig(themeConfig: ThemeConfig): 'kimiterminal' | 'codex' {
   if (themeConfig.baseThemeId) return themeConfig.baseThemeId
-  return themeConfig.codeThemeId === 'codex' || themeConfig.codeThemeId.startsWith('codex-') ? 'codex' : 'fileterm'
+  return themeConfig.codeThemeId === 'codex' || themeConfig.codeThemeId.startsWith('codex-') ? 'codex' : 'kimiterminal'
 }
 
 export function createCustomThemeId() {

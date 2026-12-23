@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -24,7 +23,7 @@ vm.runInNewContext(
   {
     exports,
     require: (name) => {
-      if (name === '@fileterm/core') {
+      if (name === '@kimiterminal/core') {
         return {
           DEFAULT_RESOURCE_MONITORING_METRICS: [],
           DEFAULT_RESOURCE_MONITORING_METRIC_ORDER: [],

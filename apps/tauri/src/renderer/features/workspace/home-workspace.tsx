@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来。
 import { MaterialIcon, type MaterialIconName } from '../../components/common/material-icon/material-icon'
 import { SidebarAlignedLabel } from '../../components/common/icon-label/icon-label'
 import './home-workspace.css'
@@ -14,7 +13,7 @@ import type {
   SessionSnapshot,
   ThemeConfig,
   WorkspaceTab
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { useEffect, useRef, useState } from 'react'
 import type { ThemeMode } from '../../app/theme-config'
 import { t } from '../../i18n'
@@ -181,7 +180,7 @@ export function HomeWorkspace({
     setActiveTab(tab)
   }
 
-  const desktopApi = window.fileterm
+  const desktopApi = window.kimiterminal
   const { openExternalUrl, externalUrlError } = useExternalUrl(desktopApi, t.openExternalUrlFailed)
   // Keep Linux on the same compact home-shell layout as Windows. macOS keeps
   // its sidebar wordmark because it has native traffic lights above it.
@@ -226,7 +225,7 @@ export function HomeWorkspace({
 
   const handleOpenDocs = () => {
     if (desktopApi) {
-      void openExternalUrl('https://github.com/St0ff3l/fileterm')
+      void openExternalUrl('https://github.com/zhuiyueyuye/Kimi-Terminal')
     }
   }
 
@@ -236,7 +235,7 @@ export function HomeWorkspace({
         if (updateStatus.isPortable) {
           setPortableUpdateDialogOpen(true)
         } else {
-          void openExternalUrl(updateStatus.releaseUrl ?? 'https://github.com/St0ff3l/fileterm/releases')
+          void openExternalUrl(updateStatus.releaseUrl ?? 'https://github.com/zhuiyueyuye/Kimi-Terminal/releases')
         }
       } else {
         void desktopApi?.downloadUpdate()
@@ -513,7 +512,7 @@ export function HomeWorkspace({
           <div className="footer-copyright">
             <span>© 2026 Kimi Terminal Team. MIT Licensed.</span>
             <span className="footer-meta-separator">|</span>
-            <span>本项目由 fileterm 二开而来</span>
+            <span></span>
             {activeTab === 'connection-manager' && (
               <>
                 <span className="footer-meta-separator">|</span>
@@ -591,7 +590,7 @@ export function HomeWorkspace({
           onClose={() => setPortableUpdateDialogOpen(false)}
           onOpenReleasePage={() => {
             if (import.meta.env.DEV && !updateStatus?.isPortable) return
-            void openExternalUrl(updateStatus?.releaseUrl ?? 'https://github.com/St0ff3l/fileterm/releases')
+            void openExternalUrl(updateStatus?.releaseUrl ?? 'https://github.com/zhuiyueyuye/Kimi-Terminal/releases')
           }}
         />
       ) : null}

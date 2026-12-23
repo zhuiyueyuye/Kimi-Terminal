@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::process_tree::{webview_tree, Process};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -122,7 +121,7 @@ fn cpu_percent(
 impl Sampler {
     fn process(&mut self, pid: u32) -> Value {
         let role = if pid == std::process::id() {
-            "fileterm"
+            "kimiterminal"
         } else {
             "webview2"
         };

@@ -1,32 +1,31 @@
-// 本项目由 fileterm 二开而来
 // Explicit Agent-facing workflow contract shared by MCP and CLI JSONL.
 //
 // The local bridge is intentionally transparent to an external Agent. These
 // structures describe the public state machine instead: which identifier to
 // retain, which tool to call next, and when a retry could duplicate work.
 
-const FILETERM_AGENT_CONTRACT_VERSION: u32 = 2;
+const KIMITERMINAL_AGENT_CONTRACT_VERSION: u32 = 2;
 
 fn agent_contract() -> Value {
     json!({
-        "contractVersion": FILETERM_AGENT_CONTRACT_VERSION,
+        "contractVersion": KIMITERMINAL_AGENT_CONTRACT_VERSION,
         "transport": {
             "mcp": {
-                "entrypoint": "fileterm mcp",
+                "entrypoint": "kimiterminal mcp",
                 "processLifetime": "persistent",
                 "reuseProcess": true,
                 "responseCorrelation": "JSON-RPC id; responses may arrive out of order",
                 "agentRule": "Keep one MCP stdio process alive for the whole task."
             },
             "cliJsonl": {
-                "entrypoint": "fileterm cli --jsonl",
+                "entrypoint": "kimiterminal cli --jsonl",
                 "processLifetime": "persistent",
                 "reuseProcess": true,
                 "responseCorrelation": "JSONL id; responses may arrive out of order",
                 "agentRule": "Keep stdin/stdout open and send multiple JSON objects, one per line."
             },
             "oneShotCli": {
-                "entrypoint": "fileterm cli <command>",
+                "entrypoint": "kimiterminal cli <command>",
                 "processLifetime": "one-shot",
                 "agentUse": "manual-or-script-only",
                 "agentRule": "Do not spawn one process per Agent action."
@@ -128,7 +127,7 @@ fn agent_contract() -> Value {
             "connect": [
                 {
                     "step": 1,
-                    "mcpTool": "fileterm_open_connection",
+                    "mcpTool": "kimiterminal_open_connection",
                     "cliJsonlAction": "open_connection",
                     "cliCommand": "open",
                     "required": ["profile_id", "execution_mode"]
@@ -136,7 +135,7 @@ fn agent_contract() -> Value {
                 {
                     "step": 2,
                     "when": "connectionStatus=connecting or timedOut=true",
-                    "mcpTool": "fileterm_wait_for_connection",
+                    "mcpTool": "kimiterminal_wait_for_connection",
                     "cliJsonlAction": "wait_for_connection",
                     "cliCommand": "wait-connection",
                     "use": "the returned connectionOperationId"
@@ -150,7 +149,7 @@ fn agent_contract() -> Value {
             "shortCommand": [
                 {
                     "step": 1,
-                    "mcpTool": "fileterm_execute_remote_command",
+                    "mcpTool": "kimiterminal_execute_remote_command",
                     "cliJsonlAction": "execute_remote_command",
                     "cliCommand": "exec",
                     "use": "an existing tabId"
@@ -164,14 +163,14 @@ fn agent_contract() -> Value {
             "longCommand": [
                 {
                     "step": 1,
-                    "mcpTool": "fileterm_start_remote_command",
+                    "mcpTool": "kimiterminal_start_remote_command",
                     "cliJsonlAction": "start_remote_command",
                     "cliCommand": "start-remote-command",
                     "returns": "commandId"
                 },
                 {
                     "step": 2,
-                    "mcpTool": "fileterm_read_remote_command",
+                    "mcpTool": "kimiterminal_read_remote_command",
                     "cliJsonlAction": "read_remote_command",
                     "cliCommand": "read-remote-command",
             "argumentNames": ["tab_id", "command_id", "offset=0 or previous nextOffset"],
@@ -180,7 +179,7 @@ fn agent_contract() -> Value {
                 {
                     "step": 3,
                     "when": "running=false",
-                    "mcpTool": "fileterm_close_remote_command",
+                    "mcpTool": "kimiterminal_close_remote_command",
                     "cliJsonlAction": "close_remote_command",
                     "cliCommand": "close-remote-command",
                     "do": "Release retained output after collecting the final result."
@@ -217,28 +216,28 @@ fn agent_contract_output_schema() -> Value {
 
 fn agent_tool_description(name: &str, description: &str, read_only: bool) -> String {
     let instruction = match name {
-        "fileterm_get_agent_contract" => {
+        "kimiterminal_get_agent_contract" => {
             "Agent note: this is read-only and safe to call before any connection or remote action."
         }
-        "fileterm_open_connection" => {
+        "kimiterminal_open_connection" => {
             "Agent MUST save session.sessionId/session.tabId and reuse it as tab_id; this is not a per-command connect operation."
         }
-        "fileterm_execute_remote_command" => {
+        "kimiterminal_execute_remote_command" => {
             "Agent MUST use an existing tab_id and must not repeat automatically when the result is timeout or outcome-uncertain."
         }
-        "fileterm_start_remote_command" => {
+        "kimiterminal_start_remote_command" => {
             "Agent MUST call this only once for a job, save commandId, and follow agent.next; never use it to poll or recover output."
         }
-        "fileterm_read_remote_command" => {
+        "kimiterminal_read_remote_command" => {
             "Agent MUST preserve tab_id and command_id, pass the previous nextOffset exactly, and never restart the command."
         }
-        "fileterm_terminate_remote_command" => {
+        "kimiterminal_terminate_remote_command" => {
             "Agent MUST call this only when the user asks to stop; a running result should be observed with read_remote_command."
         }
-        "fileterm_close_remote_command" => {
+        "kimiterminal_close_remote_command" => {
             "Agent MUST call this only after collecting the final output; it releases retained output and is not a polling operation."
         }
-        "fileterm_wait_for_connection" => {
+        "kimiterminal_wait_for_connection" => {
             "Agent MUST reuse the returned connectionOperationId and must not open a second connection while the first is connecting."
         }
         _ => "",
@@ -273,12 +272,12 @@ fn connection_agent_metadata(
     if status == "connected" {
         if let Some(tab_id) = tab_id {
             return json!({
-                "contractVersion": FILETERM_AGENT_CONTRACT_VERSION,
+                "contractVersion": KIMITERMINAL_AGENT_CONTRACT_VERSION,
                 "state": "session-ready",
                 "tabId": tab_id,
                 "sessionId": tab_id,
                 "reuseTabId": true,
-                "doNotCall": ["fileterm_open_connection"],
+                "doNotCall": ["kimiterminal_open_connection"],
                 "next": {
                     "type": "use-existing-session",
                     "tabId": tab_id
@@ -288,28 +287,28 @@ fn connection_agent_metadata(
     }
 
     json!({
-        "contractVersion": FILETERM_AGENT_CONTRACT_VERSION,
+        "contractVersion": KIMITERMINAL_AGENT_CONTRACT_VERSION,
         "state": if timed_out { "connection-waiting" } else { "connection-starting" },
         "connectionOperationId": operation_id,
         "retryPolicy": "wait-with-same-operation-id",
         "next": {
-            "mcpTool": "fileterm_wait_for_connection",
+            "mcpTool": "kimiterminal_wait_for_connection",
             "cliJsonlAction": "wait_for_connection",
             "cliCommand": "wait-connection",
             "arguments": { "operation_id": operation_id },
-            "doNotCall": ["fileterm_open_connection"]
+            "doNotCall": ["kimiterminal_open_connection"]
         }
     })
 }
 
 fn command_start_agent_metadata(tab_id: &str, command_id: &str) -> Value {
     json!({
-        "contractVersion": FILETERM_AGENT_CONTRACT_VERSION,
+        "contractVersion": KIMITERMINAL_AGENT_CONTRACT_VERSION,
         "state": "command-accepted",
         "acceptedOnce": true,
         "replayPolicy": "never-restart",
         "next": {
-            "mcpTool": "fileterm_read_remote_command",
+            "mcpTool": "kimiterminal_read_remote_command",
             "cliJsonlAction": "read_remote_command",
             "cliCommand": "read-remote-command",
             "arguments": {
@@ -319,7 +318,7 @@ fn command_start_agent_metadata(tab_id: &str, command_id: &str) -> Value {
                 "wait_ms": 10000
             }
         },
-        "doNotCall": ["fileterm_start_remote_command"]
+        "doNotCall": ["kimiterminal_start_remote_command"]
     })
 }
 
@@ -342,7 +341,7 @@ fn background_command_agent_metadata(result: &Value, operation: &str) -> Value {
         .unwrap_or(0);
     let next = if running {
         json!({
-            "mcpTool": "fileterm_read_remote_command",
+            "mcpTool": "kimiterminal_read_remote_command",
             "cliJsonlAction": "read_remote_command",
             "cliCommand": "read-remote-command",
             "arguments": {
@@ -354,7 +353,7 @@ fn background_command_agent_metadata(result: &Value, operation: &str) -> Value {
         })
     } else {
         json!({
-            "mcpTool": "fileterm_close_remote_command",
+            "mcpTool": "kimiterminal_close_remote_command",
             "cliJsonlAction": "close_remote_command",
             "cliCommand": "close-remote-command",
             "arguments": {
@@ -364,19 +363,19 @@ fn background_command_agent_metadata(result: &Value, operation: &str) -> Value {
         })
     };
     json!({
-        "contractVersion": FILETERM_AGENT_CONTRACT_VERSION,
+        "contractVersion": KIMITERMINAL_AGENT_CONTRACT_VERSION,
         "state": if running { "command-running" } else { "command-finished" },
         "operation": operation,
         "sameOffsetRetrySafe": true,
         "replayPolicy": "never-restart",
         "next": next,
-        "doNotCall": ["fileterm_start_remote_command"]
+        "doNotCall": ["kimiterminal_start_remote_command"]
     })
 }
 
 fn command_close_agent_metadata(tab_id: &str, command_id: &str) -> Value {
     json!({
-        "contractVersion": FILETERM_AGENT_CONTRACT_VERSION,
+        "contractVersion": KIMITERMINAL_AGENT_CONTRACT_VERSION,
         "state": "command-released",
         "tabId": tab_id,
         "commandId": command_id,
@@ -402,11 +401,11 @@ fn synchronous_command_agent_metadata(result: &Value) -> Value {
         "command-finished"
     };
     json!({
-        "contractVersion": FILETERM_AGENT_CONTRACT_VERSION,
+        "contractVersion": KIMITERMINAL_AGENT_CONTRACT_VERSION,
         "state": state,
         "acceptedOnce": true,
         "retryPolicy": if timed_out || input_required { "never-repeat-automatically" } else { "repeat-only-if-user-requests" },
-        "doNotCall": ["fileterm_execute_remote_command"],
+        "doNotCall": ["kimiterminal_execute_remote_command"],
         "next": if input_required {
             json!({ "type": "inspect-before-new-operation", "reason": "The isolated background call has ended; no prompt is waiting in the visible terminal. Inspect partial effects before any retry. For sudo/su, submit separate commands beginning with sudo or su so Kimi Terminal can use saved credentials or its secure prompt. For other interactive input, ask the user to choose visible-terminal before starting a new operation there." })
         } else if timed_out {
@@ -435,12 +434,12 @@ fn visible_command_agent_metadata(result: &Value) -> Value {
         "visible-command-accepted"
     };
     json!({
-        "contractVersion": FILETERM_AGENT_CONTRACT_VERSION,
+        "contractVersion": KIMITERMINAL_AGENT_CONTRACT_VERSION,
         "state": state,
         "terminalOwnsLifecycle": true,
         "acceptedOnce": true,
         "retryPolicy": "never-repeat-automatically",
-        "doNotCall": ["fileterm_execute_visible_command"],
+        "doNotCall": ["kimiterminal_execute_visible_command"],
         "next": if input_required {
             json!({ "type": "finish-input-in-visible-terminal" })
         } else if timed_out {
@@ -452,7 +451,7 @@ fn visible_command_agent_metadata(result: &Value) -> Value {
 }
 
 fn agent_error_metadata(action: &str, params: &Value, error: &str) -> Value {
-    let action = action.strip_prefix("fileterm_").unwrap_or(action);
+    let action = action.strip_prefix("kimiterminal_").unwrap_or(action);
     let code = mcp_error_code(error);
     let read_safe = action_is_read_only(action, params);
     let password_retry = matches!(code, SUDO_PASSWORD_NEEDED | SU_PASSWORD_NEEDED);
@@ -462,27 +461,27 @@ fn agent_error_metadata(action: &str, params: &Value, error: &str) -> Value {
             | crate::services::connection_operations::SSH_CREDENTIALS_TIMEOUT
     );
     let interactive_input = code == "REMOTE_INTERACTIVE_INPUT_REQUIRED";
-    let admission_retry = code == FILETERM_REQUEST_QUEUE_FULL;
+    let admission_retry = code == KIMITERMINAL_REQUEST_QUEUE_FULL;
     let transport_retryable = mcp_error_is_retryable(code);
     let safe_to_retry = (read_safe || password_retry || admission_retry) && transport_retryable;
     let outcome_unknown = matches!(
         code,
-        FILETERM_MCP_BRIDGE_DISCONNECTED
-            | FILETERM_MCP_BRIDGE_BACKPRESSURE
-            | FILETERM_MCP_BRIDGE_UNAVAILABLE
-            | "FILETERM_APP_UNAVAILABLE"
-            | "FILETERM_BRIDGE_BUSY"
-            | "FILETERM_REQUEST_TIMEOUT"
-            | "FILETERM_STORAGE_OPERATION_FAILED"
-            | "FILETERM_RESPONSE_INVALID"
-            | FILETERM_CLI_JSONL_REQUEST_CANCELLED
+        KIMITERMINAL_MCP_BRIDGE_DISCONNECTED
+            | KIMITERMINAL_MCP_BRIDGE_BACKPRESSURE
+            | KIMITERMINAL_MCP_BRIDGE_UNAVAILABLE
+            | "KIMITERMINAL_APP_UNAVAILABLE"
+            | "KIMITERMINAL_BRIDGE_BUSY"
+            | "KIMITERMINAL_REQUEST_TIMEOUT"
+            | "KIMITERMINAL_STORAGE_OPERATION_FAILED"
+            | "KIMITERMINAL_RESPONSE_INVALID"
+            | KIMITERMINAL_CLI_JSONL_REQUEST_CANCELLED
     ) && !read_safe;
     let tab_id = params.get("tab_id").and_then(Value::as_str);
 
     let recovery = if action == "read_remote_command" && read_safe && transport_retryable {
         json!({
             "type": "retry-same-read",
-            "mcpTool": "fileterm_read_remote_command",
+            "mcpTool": "kimiterminal_read_remote_command",
             "cliJsonlAction": "read_remote_command",
             "cliCommand": "read-remote-command",
             "arguments": {
@@ -498,50 +497,50 @@ fn agent_error_metadata(action: &str, params: &Value, error: &str) -> Value {
     {
         json!({
             "type": "wait-same-operation",
-            "mcpTool": "fileterm_wait_for_connection",
+            "mcpTool": "kimiterminal_wait_for_connection",
             "cliJsonlAction": "wait_for_connection",
             "cliCommand": "wait-connection",
             "arguments": {
                 "operation_id": params.get("operation_id"),
                 "timeout_ms": params.get("timeout_ms").cloned().unwrap_or_else(|| json!(120000))
             },
-            "mustNotCall": ["fileterm_open_connection"]
+            "mustNotCall": ["kimiterminal_open_connection"]
         })
     } else if outcome_unknown && action == "start_remote_command" {
         json!({
             "type": "inspect-before-retry",
-            "mcpTool": "fileterm_list_remote_commands",
+            "mcpTool": "kimiterminal_list_remote_commands",
             "cliJsonlAction": "list_remote_commands",
             "cliCommand": "remote-commands",
             "arguments": { "tab_id": tab_id },
-            "mustNotCall": ["fileterm_start_remote_command"]
+            "mustNotCall": ["kimiterminal_start_remote_command"]
         })
     } else if outcome_unknown && action == "open_connection" {
         json!({
             "type": "inspect-before-retry",
-            "mcpTool": "fileterm_get_session_context",
+            "mcpTool": "kimiterminal_get_session_context",
             "cliJsonlAction": "get_session_context",
             "cliCommand": "sessions",
             "arguments": { "profile_id": params.get("profile_id") },
-            "mustNotCall": ["fileterm_open_connection"],
+            "mustNotCall": ["kimiterminal_open_connection"],
             "reason": "The connection may already have been created before the response was lost."
         })
     } else if outcome_unknown {
         json!({
             "type": "inspect-before-retry",
-            "mustNotCall": [format!("fileterm_{action}")],
+            "mustNotCall": [format!("kimiterminal_{action}")],
             "reason": "The request may have reached the desktop or remote host before the response was lost."
         })
     } else if interactive_input {
         json!({
             "type": "inspect-before-new-operation",
-            "mustNotCall": [format!("fileterm_{action}")],
+            "mustNotCall": [format!("kimiterminal_{action}")],
             "reason": "The isolated background call has ended; no prompt is waiting in the visible terminal. Inspect partial effects before any retry. For sudo/su, submit separate commands beginning with sudo or su so Kimi Terminal can use saved credentials or its secure prompt. For other interactive input, ask the user to choose visible-terminal before starting a new operation there."
         })
     } else if password_retry || credential_retry {
         json!({
             "type": "user-input-then-retry",
-            "mustNotCall": [format!("fileterm_{action}")],
+            "mustNotCall": [format!("kimiterminal_{action}")],
             "reason": "Restore the Kimi Terminal main window or save the matching credential locally, then wait for an explicit user retry. Never request credentials in chat."
         })
     } else if safe_to_retry {
@@ -549,7 +548,7 @@ fn agent_error_metadata(action: &str, params: &Value, error: &str) -> Value {
     } else {
         json!({
             "type": "stop-and-report",
-            "mustNotCall": [format!("fileterm_{action}")]
+            "mustNotCall": [format!("kimiterminal_{action}")]
         })
     };
 

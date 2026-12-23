@@ -1,9 +1,8 @@
-/* 本项目由 fileterm 二开而来 */
 /* Gruvbox Dark reference tokens.
  * Palette source and attribution: docs/quality/iterm2-color-scheme-attribution.md.
  */
 
-:root[data-theme='fileterm-dark'][data-theme-preset='iterm2-gruvbox'] {
+:root[data-theme='kimiterminal-dark'][data-theme-preset='iterm2-gruvbox'] {
   --ref-surface-canvas: #282828;
   --ref-surface-sidebar: #32312f;
   --ref-surface-panel: #32312f;

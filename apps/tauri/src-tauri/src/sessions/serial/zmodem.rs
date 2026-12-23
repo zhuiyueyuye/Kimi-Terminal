@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! ZMODEM transport adapter.
 //!
 //! `zmodem2` owns the wire state machine; this module only adapts its
@@ -489,6 +488,6 @@ mod tests {
     }
 
     fn temporary_path(label: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("fileterm-serial-{label}-{}", uuid::Uuid::new_v4()))
+        std::env::temp_dir().join(format!("kimiterminal-serial-{label}-{}", uuid::Uuid::new_v4()))
     }
 }

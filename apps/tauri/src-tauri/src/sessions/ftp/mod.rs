@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! FTP session implementation.
 //!
 //! FTP keeps its own protocol facade and responsibility-oriented fragments;

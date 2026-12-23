@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::{
     host, processes, scheduler_etw,
     scheduler_model::SchedulerModel,
@@ -126,7 +125,7 @@ fn run_child(ui_tid: u32, recovery_only: bool) -> Value {
         Err(_) => return json!({"status": "unavailable", "stage": "helper-path"}),
     };
     let mut child = match Command::new(executable)
-        .arg("--fileterm-scheduler-diagnostic")
+        .arg("--kimiterminal-scheduler-diagnostic")
         .arg(std::process::id().to_string())
         .arg(ui_tid.to_string())
         .args(recovery_only.then_some("--recover-only"))
@@ -346,7 +345,7 @@ fn helper_report() -> Value {
     report["uiThreadTracked"] = json!(threads
         .identities
         .iter()
-        .any(|thread| thread.role == "fileterm-ui"));
+        .any(|thread| thread.role == "kimiterminal-ui"));
     report["newThreadsDuringCaptureTracked"] = json!(false);
     report["causality"] = json!("not-established");
     // Thread handles remain alive through capture; release all of them on helper exit.

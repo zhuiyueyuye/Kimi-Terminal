@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState } from 'react'
 import { AppIcon } from '../common/app-icon'
 import { SelectionControl } from '../common/selection-control'
@@ -7,11 +6,11 @@ import { localizeSerialTerminalText, t } from '../../i18n'
 type SerialMacro = { name: string; value: string }
 
 function storageKey(profileId: string) {
-  return `fileterm.serial.quick-send.${profileId}`
+  return `kimiterminal.serial.quick-send.${profileId}`
 }
 
 function historyStorageKey(profileId: string) {
-  return `fileterm.serial.quick-send-history.${profileId}`
+  return `kimiterminal.serial.quick-send-history.${profileId}`
 }
 
 function loadMacros(profileId: string): SerialMacro[] {
@@ -81,7 +80,7 @@ export function SerialQuickSendPanel({
   }, [connected])
 
   useEffect(() => {
-    const writeTerminal = window.fileterm?.writeTerminal
+    const writeTerminal = window.kimiterminal?.writeTerminal
     if (!looping || !connected || !draft.trim() || !writeTerminal) return
     const timer = window.setInterval(
       () => {
@@ -102,9 +101,9 @@ export function SerialQuickSendPanel({
   }, [appendNewline, connected, draft, loopInterval, looping, tabId])
 
   const send = async (value: string) => {
-    if (!connected || !window.fileterm?.writeTerminal || !value) return
+    if (!connected || !window.kimiterminal?.writeTerminal || !value) return
     try {
-      await window.fileterm.writeTerminal(tabId, appendNewline ? `${value}\r` : value)
+      await window.kimiterminal.writeTerminal(tabId, appendNewline ? `${value}\r` : value)
       setHistory((previous) => {
         const next = [value, ...previous.filter((item) => item !== value)].slice(0, 30)
         try {

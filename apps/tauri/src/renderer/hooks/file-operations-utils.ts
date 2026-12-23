@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import type { DragEvent } from 'react'
-import type { FileTermDesktopApi, LocalFileItem } from '@fileterm/core'
+import type { KimiTerminalDesktopApi, LocalFileItem } from '@kimiterminal/core'
 import { WINDOWS_DRIVES_PATH } from '../app/app-utils'
 import type { FileClipboardOperation, FileDialogTarget, LocalNetworkShareSource } from './file-operations-types'
 
@@ -251,7 +250,7 @@ export function fileNameFromPath(filePath: string) {
   return filePath.split(/[/\\]/).pop() || filePath
 }
 
-export function extractDroppedLocalPaths(event: DragEvent<HTMLDivElement>, desktopApi?: FileTermDesktopApi) {
+export function extractDroppedLocalPaths(event: DragEvent<HTMLDivElement>, desktopApi?: KimiTerminalDesktopApi) {
   const fileList = Array.from(event.dataTransfer.files)
   const filePaths = (
     desktopApi?.getDroppedFilePaths?.(fileList) ??

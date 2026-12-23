@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod tests {
     use super::{
@@ -27,7 +26,7 @@ mod tests {
             provider: PROVIDER_BITIFUL_S4.to_string(),
             endpoint: "https://not-bitiful.example".to_string(),
             region: "us-east-1".to_string(),
-            bucket: "fileterm-backups".to_string(),
+            bucket: "kimiterminal-backups".to_string(),
             remote_path: "sync/profiles.json".to_string(),
             path_style_access_enabled: true,
             ..StoredConfig::default()
@@ -39,7 +38,7 @@ mod tests {
         let target = target(&config, Some(&config.remote_path)).unwrap();
         assert_eq!(
             target.url.as_str(),
-            "https://fileterm-backups.s3.bitiful.net/sync/profiles.json"
+            "https://kimiterminal-backups.s3.bitiful.net/sync/profiles.json"
         );
     }
 
@@ -49,8 +48,8 @@ mod tests {
         assert!(normalize_bucket("Kimi Terminal").is_err());
         assert!(normalize_bucket("a").is_err());
         assert_eq!(
-            normalize_bucket("fileterm-backups").unwrap(),
-            "fileterm-backups"
+            normalize_bucket("kimiterminal-backups").unwrap(),
+            "kimiterminal-backups"
         );
         assert!(normalize_remote_path("../profiles.json").is_err());
         assert!(normalize_remote_path("sync/../profiles.json").is_err());
@@ -66,7 +65,7 @@ mod tests {
             enabled: false,
             endpoint: "https://account.r2.cloudflarestorage.com".to_string(),
             region: "auto".to_string(),
-            bucket: "fileterm-backups".to_string(),
+            bucket: "kimiterminal-backups".to_string(),
             access_key_id: Some("access-key".to_string()),
             secret_access_key: Some("secret-key".to_string()),
             ..StoredConfig::default()
@@ -78,7 +77,7 @@ mod tests {
     #[test]
     fn plaintext_s3_credentials_are_migrated_to_encrypted_storage() {
         let directory =
-            std::env::temp_dir().join(format!("fileterm-s3-secret-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-s3-secret-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&directory).expect("fixture directory should be created");
         let path = directory.join("s3-backup.json");
         let legacy = StoredConfig {
@@ -125,14 +124,14 @@ mod tests {
     fn bucket_preflight_targets_the_bucket_not_the_backup_object() {
         let config = StoredConfig {
             endpoint: "https://account.r2.cloudflarestorage.com".to_string(),
-            bucket: "fileterm-backups".to_string(),
+            bucket: "kimiterminal-backups".to_string(),
             remote_path: "sync/profiles.json".to_string(),
             ..StoredConfig::default()
         };
         let bucket = target(&config, None).unwrap();
         let object = target(&config, Some(&config.remote_path)).unwrap();
-        assert_eq!(bucket.canonical_uri, "/fileterm-backups");
-        assert_eq!(object.canonical_uri, "/fileterm-backups/sync/profiles.json");
+        assert_eq!(bucket.canonical_uri, "/kimiterminal-backups");
+        assert_eq!(object.canonical_uri, "/kimiterminal-backups/sync/profiles.json");
     }
 
     #[test]

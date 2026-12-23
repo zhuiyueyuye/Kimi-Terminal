@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn connect_ftp(profile: &Value, host: &str, port: u16) -> Result<FtpClient, String> {
     let expected_fingerprint = ftp_certificate_fingerprint_from_profile(profile)?;
     if let Some(expected_fingerprint) = expected_fingerprint {

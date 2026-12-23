@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /**
  * The home stage fade is only wanted on the first home view and on "+"-created
  * tabs. Home tab switches and closes must not replay it. Marking the created

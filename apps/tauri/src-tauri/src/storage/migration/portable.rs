@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(any(test, target_os = "windows"))]
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]

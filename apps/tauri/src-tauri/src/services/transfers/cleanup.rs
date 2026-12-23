@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub async fn pause(app: &AppHandle, transfer_id: String) -> Result<(), AppError> {
     let state = app.state::<crate::services::workspace::WorkspaceState>();
     let _lifecycle = state.transfer_lifecycle.lock().await;

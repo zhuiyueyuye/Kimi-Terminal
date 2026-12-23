@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::io;
 use std::pin::Pin;
 use std::task::{Context, Poll};

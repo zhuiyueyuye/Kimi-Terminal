@@ -1,14 +1,13 @@
-// 本项目由 fileterm 二开而来
 import './connections-settings-panel.css'
 import { useEffect, useState } from 'react'
-import type { FileTermDesktopApi, SshConnectionDefaults } from '@fileterm/core'
+import type { KimiTerminalDesktopApi, SshConnectionDefaults } from '@kimiterminal/core'
 import { SelectionControl } from '../../../common/selection-control'
 import { type LocaleMessages } from '../../../../i18n'
 import { useSettingsModalContext } from '../context'
 
 type ConnectionsSettingsPanelContext = {
   t: LocaleMessages
-  desktopApi: FileTermDesktopApi | undefined
+  desktopApi: KimiTerminalDesktopApi | undefined
   connectionDefaults: SshConnectionDefaults
   isSavingConnectionDefaults: boolean
   setConnectionDefault<K extends keyof SshConnectionDefaults>(key: K, value: SshConnectionDefaults[K]): void

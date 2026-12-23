@@ -1,9 +1,8 @@
-// 本项目由 fileterm 二开而来
 include!("monitor_fallback.rs");
 include!("identity.rs");
 
 pub fn build_posix_metrics_command(platform: &str) -> String {
-    let complete_marker = "__FILETERM_METRICS_COMPLETE__";
+    let complete_marker = "__KIMITERMINAL_METRICS_COMPLETE__";
     format!(
         r#"cd / >/dev/null 2>&1 || true
 # Keep procps/coreutils output stable on localized CentOS/RHEL 7 hosts.
@@ -76,11 +75,11 @@ softirq=${{7:-0}}
 steal=${{8:-0}}
 total1=$((user+nice+system+idle+iowait+irq+softirq+steal))
 idle1=$((idle+iowait))
-process_ticks_before_file="/tmp/fileterm-procs-before-$$"
-process_ticks_after_file="/tmp/fileterm-procs-after-$$"
-process_cpu_file="/tmp/fileterm-procs-cpu-$$"
-process_cpu_tmp_file="/tmp/fileterm-procs-cpu-tmp-$$"
-gpu_info_file="/tmp/fileterm-gpu-info-$$"
+process_ticks_before_file="/tmp/kimiterminal-procs-before-$$"
+process_ticks_after_file="/tmp/kimiterminal-procs-after-$$"
+process_cpu_file="/tmp/kimiterminal-procs-cpu-$$"
+process_cpu_tmp_file="/tmp/kimiterminal-procs-cpu-tmp-$$"
+gpu_info_file="/tmp/kimiterminal-gpu-info-$$"
 trap 'rm -f "$before_file" "$after_file" "$process_ticks_before_file" "$process_ticks_after_file" "$process_cpu_file" "$process_cpu_tmp_file" "$gpu_info_file"' 0 1 2 15
 read_process_ticks > "$process_ticks_before_file"
 sleep "$sleep_interval"
@@ -559,8 +558,8 @@ active_iface=$(awk '$2 == 00000000 {{print $1; exit}}' /proc/net/route 2>/dev/nu
 [ -z "$active_iface" ] && active_iface=$(echo "$ifaces" | awk -F, '{{print $1}}')
 rx1=$(awk -F: 'NR>2 {{name=$1; gsub(/[[:space:]]/,"",name); split($2, values, /[[:space:]]+/); if (name != "lo") sum += values[2]}} END {{printf "%.0f", sum+0}}' /proc/net/dev 2>/dev/null)
 tx1=$(awk -F: 'NR>2 {{name=$1; gsub(/[[:space:]]/,"",name); split($2, values, /[[:space:]]+/); if (name != "lo") sum += values[10]}} END {{printf "%.0f", sum+0}}' /proc/net/dev 2>/dev/null)
-before_file="/tmp/fileterm-if-before-$$"
-after_file="/tmp/fileterm-if-after-$$"
+before_file="/tmp/kimiterminal-if-before-$$"
+after_file="/tmp/kimiterminal-if-after-$$"
 awk -F: 'NR>2 {{name=$1; gsub(/[[:space:]]/,"",name); split($2, values, /[[:space:]]+/); if (name != "lo") printf "%s|%.0f|%.0f\n", name, values[2], values[10]}}' /proc/net/dev 2>/dev/null > "$before_file"
 sleep "$sleep_interval"
 rx2=$(awk -F: 'NR>2 {{name=$1; gsub(/[[:space:]]/,"",name); split($2, values, /[[:space:]]+/); if (name != "lo") sum += values[2]}} END {{printf "%.0f", sum+0}}' /proc/net/dev 2>/dev/null)

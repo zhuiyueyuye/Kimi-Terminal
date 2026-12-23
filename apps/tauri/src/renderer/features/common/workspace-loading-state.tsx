@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { t } from '../../i18n'
 
 export function WorkspaceLoadingState({

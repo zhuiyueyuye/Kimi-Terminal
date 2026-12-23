@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub async fn queue_upload(app: &AppHandle, _file_names: Vec<String>) -> Result<(), AppError> {
     ensure_loaded(app).await?;
     // The following `upload_file` invocations create durable tasks with source,

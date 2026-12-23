@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Local diagnostics facade. Business code keeps its existing logging entry points.
 //! Formatting/redaction, classification and file IO live in separate modules.
 
@@ -40,12 +39,12 @@ pub fn init(app: &AppHandle) {
         let _ = LOG_DIRECTORY.set(directory.clone());
         writer::init(directory.clone());
         let filter = tracing_subscriber::EnvFilter::builder()
-            .with_env_var("FILETERM_LOG_LEVEL")
+            .with_env_var("KIMITERMINAL_LOG_LEVEL")
             .with_default_directive(tracing_subscriber::filter::LevelFilter::DEBUG.into())
             .from_env_lossy();
         let subscriber = tracing_subscriber::registry()
             .with(filter)
-            .with(layer::FileTermLogLayer::new(directory.clone()));
+            .with(layer::KimiTerminalLogLayer::new(directory.clone()));
         match tracing::subscriber::set_global_default(subscriber) {
             Ok(()) => {
                 TRACING_LAYER_ACTIVE.store(true, Ordering::Release);
@@ -103,35 +102,35 @@ fn dispatch_event(directory: PathBuf, level: LogLevel, scope: &str, message: &st
         let category = LogCategory::from_scope(scope);
         match level {
             LogLevel::Trace => tracing::event!(
-                target: "fileterm::diagnostics",
+                target: "kimiterminal::diagnostics",
                 tracing::Level::TRACE,
                 category = category.as_str(),
                 scope = scope,
                 message = %message,
             ),
             LogLevel::Debug => tracing::event!(
-                target: "fileterm::diagnostics",
+                target: "kimiterminal::diagnostics",
                 tracing::Level::DEBUG,
                 category = category.as_str(),
                 scope = scope,
                 message = %message,
             ),
             LogLevel::Info => tracing::event!(
-                target: "fileterm::diagnostics",
+                target: "kimiterminal::diagnostics",
                 tracing::Level::INFO,
                 category = category.as_str(),
                 scope = scope,
                 message = %message,
             ),
             LogLevel::Warn => tracing::event!(
-                target: "fileterm::diagnostics",
+                target: "kimiterminal::diagnostics",
                 tracing::Level::WARN,
                 category = category.as_str(),
                 scope = scope,
                 message = %message,
             ),
             LogLevel::Error => tracing::event!(
-                target: "fileterm::diagnostics",
+                target: "kimiterminal::diagnostics",
                 tracing::Level::ERROR,
                 category = category.as_str(),
                 scope = scope,

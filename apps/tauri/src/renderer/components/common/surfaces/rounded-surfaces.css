@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 /* Shared surface geometry across main pages, managers and child dialogs.
    Native window clipping and terminal/editor character cells keep their own geometry. */
 :root :is(.modal-card, .settings-modal, .manager-modal):not(.standalone) {

@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { ConnectionFormMode, FileContentSnapshot, TunnelProfileType } from '@fileterm/core'
+import type { ConnectionFormMode, FileContentSnapshot, TunnelProfileType } from '@kimiterminal/core'
 import { useAppDataOperations } from './hooks/use-app-data-operations'
 import { useAppResize } from './hooks/use-app-resize'
 import { useAppShellState, type InitialUiPreferences } from './hooks/use-app-shell-state'
@@ -40,7 +39,7 @@ export function App({ initialUiPreferences }: { initialUiPreferences?: InitialUi
   const fileEditorWindowTabId = searchParams.get('tabId')
   const fileEditorWindowEncoding = searchParams.get('encoding') ?? 'utf-8'
 
-  const desktopApi = window.fileterm
+  const desktopApi = window.kimiterminal
   const rendererPlatform = resolveRendererPlatform(desktopApi?.platform ?? 'browser')
   const isWindowsDesktop = rendererPlatform === 'win32'
   // Linux uses the same renderer-owned chrome as Windows. macOS remains on

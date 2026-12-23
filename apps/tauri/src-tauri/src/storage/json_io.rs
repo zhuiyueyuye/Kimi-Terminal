@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn commit_pending_files(pending: &[PendingFile]) -> Result<(), AppError> {
     let mut committed: Vec<(&Path, &Path)> = Vec::new();
     for file in pending {

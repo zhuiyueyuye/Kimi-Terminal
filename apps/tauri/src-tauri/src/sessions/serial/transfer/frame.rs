@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Shared X/YMODEM frame I/O and protocol control helpers.
 //!
 //! Keeping framing separate from file orchestration makes timeout recovery,

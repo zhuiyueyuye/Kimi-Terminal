@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 export type FileFilterMode = 'text' | 'glob' | 'regex'
 
 export interface FileFilterConfig {

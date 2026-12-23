@@ -1,7 +1,7 @@
 # Third-party notices
 
-FileTerm is open-sourced under the MIT License in the repository root
-(`LICENSE`). That MIT License applies to FileTerm's own source code only.
+Kimi Terminal is open-sourced under the MIT License in the repository root
+(`LICENSE`). That MIT License applies to Kimi Terminal's own source code only.
 The bundled fonts and icon fonts below remain under their own licenses.
 
 ## Native dependencies
@@ -82,7 +82,7 @@ The bundled fonts and icon fonts below remain under their own licenses.
 - Copyright: Google LLC
 - License: Apache License 2.0
 - Source: https://github.com/google/material-design-icons
-- Changes: FileTerm extracted the used glyph outlines from the previously bundled static 400-weight font into individual SVG files, preserving the original outlines and font baseline. The SVG files replace the application's icon font dependency.
+- Changes: Kimi Terminal extracted the used glyph outlines from the previously bundled static 400-weight font into individual SVG files, preserving the original outlines and font baseline. The SVG files replace the application's icon font dependency.
 - Packaged license: `licenses/material-symbols/LICENSE.txt`
 
 ### Codicons (via Monaco Editor)
@@ -93,17 +93,17 @@ The bundled fonts and icon fonts below remain under their own licenses.
 - Source: https://github.com/microsoft/vscode-codicons
 - License: https://creativecommons.org/licenses/by/4.0/
 - Packaged license: `licenses/codicons/LICENSE.txt`
-- Changes: FileTerm distributes the font from the installed Monaco Editor package without modifying its bytes; Vite changes only the output filename.
+- Changes: Kimi Terminal distributes the font from the installed Monaco Editor package without modifying its bytes; Vite changes only the output filename.
 - Monaco Editor code is MIT-licensed. Its license and third-party notices are included at `licenses/monaco-editor/LICENSE` and `licenses/monaco-editor/ThirdPartyNotices.txt`.
 
-Material Symbols artwork retains its Apache 2.0 license; FileTerm's MIT license
+Material Symbols artwork retains its Apache 2.0 license; Kimi Terminal's MIT license
 does not replace it. The OFL font files also
 retain their original copyright and license, including Noto Sans SC's Reserved
 Font Name notice. A build asset hash check verifies that packaging does not
 modify these checked-in fonts.
 
 System fallback fonts such as SF Pro Text, PingFang SC, Microsoft YaHei,
-Segoe UI, SF Mono, Menlo, and Consolas are not bundled by FileTerm and remain
+Segoe UI, SF Mono, Menlo, and Consolas are not bundled by Kimi Terminal and remain
 subject to their platform owners' terms.
 
 The same notice is copied to the packaged application's
@@ -116,6 +116,6 @@ The same notice is copied to the packaged application's
 - License: Apache License 2.0
 - Modification: adds an explicit opt-in client GEX constructor that permits
   the 1024-bit minimum needed by older Comware SSH peers, and selects the
-  `1024/1024/8192` request only for matching Comware banners when FileTerm's
+  `1024/1024/8192` request only for matching Comware banners when Kimi Terminal's
   legacy SSH compatibility is enabled; secure/default client validation and
   behavior remain unchanged.

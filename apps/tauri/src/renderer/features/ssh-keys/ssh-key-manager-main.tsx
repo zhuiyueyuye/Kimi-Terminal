@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
 import {
   Fragment,
@@ -6,7 +5,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent
 } from 'react'
-import type { SshKeyMetadata } from '@fileterm/core'
+import type { SshKeyMetadata } from '@kimiterminal/core'
 import { formatMessage, t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
 import { ManagerInlineFolderRow } from '../common/manager-inline-folder-row'
@@ -151,8 +150,8 @@ export function SshKeyManagerMain({
               dragOver?.id === ROOT_DROP_TARGET_ID ? 'drag-over' : ''
             }`}
             type="button"
-            data-fileterm-sort-id={ROOT_DROP_TARGET_ID}
-            data-fileterm-sort-kind="root"
+            data-kimiterminal-sort-id={ROOT_DROP_TARGET_ID}
+            data-kimiterminal-sort-kind="root"
             onClick={() => onActiveFolderChange('all')}
             onDragOver={onRootDragOver}
             onDragLeave={onRootDragLeave}
@@ -170,8 +169,8 @@ export function SshKeyManagerMain({
               key={folder.id}
               className={`connection-manager-sidebar-item ${activeFolderId === folder.id ? 'active' : ''}`}
               type="button"
-              data-fileterm-sort-id={folder.id}
-              data-fileterm-sort-kind="folder"
+              data-kimiterminal-sort-id={folder.id}
+              data-kimiterminal-sort-kind="folder"
               onClick={() => onActiveFolderChange(folder.id)}
               onContextMenu={(event) => onContextMenuItem(event, { kind: 'folder', id: folder.id, name: folder.name })}
             >
@@ -225,8 +224,8 @@ export function SshKeyManagerMain({
                           role="button"
                           tabIndex={0}
                           className={`manager-row folder-row ssh-key-folder-row ${folderClass}`.trim()}
-                          data-fileterm-sort-id={folder.id}
-                          data-fileterm-sort-kind="folder"
+                          data-kimiterminal-sort-id={folder.id}
+                          data-kimiterminal-sort-kind="folder"
                           draggable={false}
                           onPointerDown={(event) => onFolderPointerDown(event, folder.id)}
                           onDragStart={(event) => onFolderDragStart(event, folder.id)}

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[derive(Clone, Copy)]
 struct MetricsPolicy {
     interval: u64,

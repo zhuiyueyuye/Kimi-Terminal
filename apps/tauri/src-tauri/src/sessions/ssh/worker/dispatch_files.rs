@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Build a delete command that resolves the SFTP/UI path into the shell
 /// namespace and reports a real error when no candidate exists.
 fn delete_remote_path_command(

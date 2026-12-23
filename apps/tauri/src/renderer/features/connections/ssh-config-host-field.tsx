@@ -1,14 +1,13 @@
-// 本项目由 fileterm 二开而来
 import './ssh-config-host-field.css'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { CreateProfileInput, SshConfigHostSummary } from '@fileterm/core'
+import type { CreateProfileInput, SshConfigHostSummary } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { DropdownSelect } from '../common/dropdown-select'
 import type { ConnectionFormSetter } from './connection-modal-utils'
 
 function useSshConfigHosts() {
-  const desktopApi = window.fileterm
+  const desktopApi = window.kimiterminal
   const [hosts, setHosts] = useState<SshConfigHostSummary[]>([])
 
   useEffect(() => {
@@ -53,7 +52,7 @@ export function usesNativeSshConfigHostPicker(platform: string | undefined) {
  */
 export function SshConfigHostField({ form, setForm }: { form: CreateProfileInput; setForm: ConnectionFormSetter }) {
   const hosts = useSshConfigHosts()
-  const nativeHostPicker = usesNativeSshConfigHostPicker(window.fileterm?.platform)
+  const nativeHostPicker = usesNativeSshConfigHostPicker(window.kimiterminal?.platform)
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)

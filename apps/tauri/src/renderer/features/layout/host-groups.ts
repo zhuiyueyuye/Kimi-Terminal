@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { ConnectionProfile, TabStatus, WorkspaceTab } from '@fileterm/core'
+import type { ConnectionProfile, TabStatus, WorkspaceTab } from '@kimiterminal/core'
 import type { OrderedTabEntry } from './tab-bar'
 
 /**

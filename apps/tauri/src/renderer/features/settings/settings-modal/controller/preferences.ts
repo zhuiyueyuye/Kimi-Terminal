@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import {
   DEFAULT_LOCAL_TERMINAL_SHELLS,
   DEFAULT_SSH_CONNECTION_DEFAULTS,
@@ -6,7 +5,7 @@ import {
   type LocalTerminalShellPreferences,
   type SshConnectionDefaults,
   type UiPreferences
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { t } from '../../../../i18n'
 import { setTerminalRendererPreference as setActiveTerminalRendererPreference } from '../../../../app/terminal-renderer-preference'
 import { LOCAL_TERMINAL_SHELL_CONFIGS, localTerminalShellOptionsFor } from '../constants'
@@ -96,11 +95,6 @@ export function useSettingsPreferencesController({ state }: { state: SettingsMod
   const platformLabel = (() => {
     const platform = desktopApi?.platform ?? 'unknown'
     const arch = desktopApi?.arch ?? 'unknown'
-    if (platform === 'darwin') {
-      if (arch === 'arm64') return 'macOS (Apple Silicon)'
-      if (arch === 'x64' || arch === 'x86_64') return 'macOS (Intel)'
-      return `macOS (${arch})`
-    }
     if (platform === 'win32') {
       return arch === 'arm64' ? 'Windows (ARM)' : `Windows (${arch})`
     }

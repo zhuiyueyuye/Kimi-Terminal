@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 

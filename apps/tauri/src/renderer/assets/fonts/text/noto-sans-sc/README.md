@@ -1,6 +1,5 @@
 # Noto Sans SC
 
-> 本项目由 fileterm 二开而来。
 
 Kimi Terminal bundles the unmodified variable font from Google Fonts for the Linux
 renderer so Simplified Chinese text uses stable glyph metrics across Debian

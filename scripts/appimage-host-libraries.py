@@ -1,4 +1,3 @@
-# 本项目由 fileterm 二开而来
 """Keep AppImage display libraries compatible with the host's Mesa/EGL drivers."""
 
 import argparse

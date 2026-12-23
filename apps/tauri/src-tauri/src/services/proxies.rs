@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -501,7 +500,7 @@ mod tests {
     #[test]
     fn validates_proxies_file_storage_and_secrets() {
         let directory =
-            std::env::temp_dir().join(format!("fileterm-proxy-test-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-proxy-test-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&directory).expect("fixture directory should be created");
         let paths = ProxyPaths::for_root(&directory);
 

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub const FAILURE: u8 = 5;
 pub const SUCCESS: u8 = 6;
 pub const IDENTITIES_ANSWER: u8 = 12;

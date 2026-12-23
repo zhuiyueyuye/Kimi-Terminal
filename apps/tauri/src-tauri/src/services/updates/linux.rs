@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Only update the installed package format, never a repackaged or extracted binary.
 
 use sha2::{Digest, Sha256};
@@ -34,10 +33,10 @@ fn owner_matches(bundle: &BundleType, output: &str, executable: &Path) -> bool {
     match bundle {
         BundleType::Deb => output.lines().any(|line| {
             line.split_once(": ").is_some_and(|(owner, path)| {
-                owner.split(':').next() == Some("file-term") && Path::new(path) == executable
+                owner.split(':').next() == Some("kimi-terminal") && Path::new(path) == executable
             })
         }),
-        BundleType::Rpm => output.trim() == "file-term",
+        BundleType::Rpm => output.trim() == "kimi-terminal",
         _ => false,
     }
 }
@@ -190,7 +189,7 @@ fn install_appimage_with_backup(
     validate_restart_path(image)?;
     let original_hash = file_hash(image)?;
     let parent = image.parent().ok_or("无法确定 AppImage 所在目录")?;
-    let backup = parent.join(format!(".fileterm-update-backup-{}", uuid::Uuid::new_v4()));
+    let backup = parent.join(format!(".kimiterminal-update-backup-{}", uuid::Uuid::new_v4()));
     std::fs::DirBuilder::new()
         .mode(0o700)
         .create(&backup)
@@ -391,8 +390,8 @@ mod tests {
 
     #[test]
     fn package_owner_must_match_the_installed_executable() {
-        let executable = Path::new("/usr/lib/fileterm/fileterm");
-        for owner in ["file-term", "file-term:amd64"] {
+        let executable = Path::new("/usr/lib/kimiterminal/kimiterminal");
+        for owner in ["kimi-terminal", "kimi-terminal:amd64"] {
             assert!(owner_matches(
                 &BundleType::Deb,
                 &format!("{owner}: {}\n", executable.display()),
@@ -401,19 +400,19 @@ mod tests {
         }
         assert!(!owner_matches(
             &BundleType::Deb,
-            "file-term: /usr/bin/other",
+            "kimi-terminal: /usr/bin/other",
             executable
         ));
         assert!(!owner_matches(
             &BundleType::Deb,
-            "another-package: /usr/lib/fileterm/fileterm",
+            "another-package: /usr/lib/kimiterminal/kimiterminal",
             executable
         ));
         assert!(!owner_matches(&BundleType::Deb, "", executable));
-        assert!(owner_matches(&BundleType::Rpm, "file-term", executable));
+        assert!(owner_matches(&BundleType::Rpm, "kimi-terminal", executable));
         assert!(!owner_matches(
             &BundleType::Rpm,
-            "file-term-devel",
+            "kimi-terminal-devel",
             executable
         ));
     }
@@ -423,7 +422,7 @@ mod tests {
     impl Fixture {
         fn new() -> Self {
             let root = std::env::temp_dir().join(format!(
-                "fileterm-linux-update-test-{}",
+                "kimiterminal-linux-update-test-{}",
                 uuid::Uuid::new_v4()
             ));
             std::fs::create_dir(&root).unwrap();
@@ -661,12 +660,12 @@ mod tests {
             time::{Duration, Instant},
         };
         let output = command_output(
-            Command::new("sh").args(["-c", "printf file-term"]),
+            Command::new("sh").args(["-c", "printf kimi-terminal"]),
             Duration::from_secs(2),
         )
         .unwrap();
         assert!(output.status.success());
-        assert_eq!(output.stdout, b"file-term");
+        assert_eq!(output.stdout, b"kimi-terminal");
         let output = command_output(
             Command::new("sh").args(["-c", "exit 7"]),
             Duration::from_secs(2),
@@ -682,7 +681,7 @@ mod tests {
 
     #[test]
     fn interrupted_staging_never_truncates_the_current_image() {
-        const CHILD_ENV: &str = "FILETERM_APPIMAGE_STAGING_TEST";
+        const CHILD_ENV: &str = "KIMITERMINAL_APPIMAGE_STAGING_TEST";
         if let Some(root) = std::env::var_os(CHILD_ENV) {
             let fixture = Fixture(root.into());
             let bytes = appimage("x86_64");

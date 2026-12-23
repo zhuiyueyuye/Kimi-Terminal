@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, getComputedStyle, requestAnimationFrame */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -10,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-action-contrast-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-action-contrast-'))
 await build({
   stdin: {
     resolveDir: fileURLToPath(new URL('../../../../', import.meta.url)),
@@ -18,7 +17,7 @@ await build({
     contents: `
 import { createRoot } from 'react-dom/client'
 import { Button } from './apps/tauri/src/renderer/components/common/button/button'
-import { createCodexThemeConfig } from '@fileterm/core'
+import { createCodexThemeConfig } from '@kimiterminal/core'
 import { applyThemeVariables } from './apps/tauri/src/renderer/app/theme-config'
 import './apps/tauri/src/renderer/styles/index.css'
 window.setTheme = (variant, action) => {

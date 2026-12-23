@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import {
   useCallback,
   useEffect,
@@ -8,7 +7,7 @@ import {
   type DragEvent,
   type MouseEvent as ReactMouseEvent
 } from 'react'
-import type { SshKeyImportSource, SshKeyMetadata } from '@fileterm/core'
+import type { SshKeyImportSource, SshKeyMetadata } from '@kimiterminal/core'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'
 import { ContextMenu } from '../common/context-menu'
 import { targetsNestedManagerControl } from '../common/manager-interactions'
@@ -40,7 +39,7 @@ export function SshKeyManagerPage({
   onActiveFolderChange?(name: string): void
   onStatsChange?(stats: { keyCount: number; folderCount: number }): void
 }) {
-  const desktopApi = window.fileterm
+  const desktopApi = window.kimiterminal
   const { keys, loading, error, clearError, selectKeyFile, importKey, updateNote, deleteKey } = useSshKeyLibrary()
   const [query, setQuery] = useState('')
   const [busy, setBusy] = useState(false)
@@ -297,7 +296,7 @@ export function SshKeyManagerPage({
     dragStateRef.current = { dragging: item, dragOver: null }
     setDragging(item)
     event.dataTransfer.effectAllowed = 'move'
-    event.dataTransfer.setData('text/plain', `fileterm-ssh-key:${item.kind}:${item.id}`)
+    event.dataTransfer.setData('text/plain', `kimiterminal-ssh-key:${item.kind}:${item.id}`)
   }
 
   const handleDragOver = (event: DragEvent, target: DragItem) => {

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# 本项目由 fileterm 二开而来
 """Reject stale or misnamed delta metadata before uploading release assets."""
 
 import hashlib
@@ -9,7 +8,7 @@ import sys
 
 def main():
     if len(sys.argv) != 2:
-        raise SystemExit("Usage: verify-appimage-zsync.py path/to/FileTerm.AppImage")
+        raise SystemExit("Usage: verify-appimage-zsync.py path/to/KimiTerminal.AppImage")
     appimage = Path(sys.argv[1])
     with Path(str(appimage) + ".zsync").open("rb") as metadata:
         fields = {}

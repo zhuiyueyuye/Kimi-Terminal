@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { createContext, use, type ReactNode } from 'react'
 
 const SettingsModalContext = createContext<object | null>(null)

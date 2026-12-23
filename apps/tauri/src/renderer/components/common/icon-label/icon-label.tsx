@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useLayoutEffect, useRef } from 'react'
 
 type MeasureLabel = () => () => () => () => void

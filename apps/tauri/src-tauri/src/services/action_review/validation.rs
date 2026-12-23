@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn validate_remote_exec_tab_id(raw_tab_id: &str) -> Result<String, AppError> {
     let tab_id = raw_tab_id.trim().to_string();
     if tab_id.is_empty()

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 export type ConnectionHostKind = 'hostname' | 'ipv4' | 'ipv6'
 
 export type ConnectionHostValidationResult =

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Stable category independent of a per-session scope/tab ID.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LogCategory {

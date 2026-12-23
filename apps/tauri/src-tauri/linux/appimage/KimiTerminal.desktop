@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Kimi Terminal
+Comment=Remote terminal and file management workspace
+Exec=kimiterminal %U
+Icon=kimiterminal
+Terminal=false
+Type=Application
+Categories=Utility;Network;
+Keywords=SSH;SFTP;FTP;Terminal;
+StartupWMClass=kimiterminal

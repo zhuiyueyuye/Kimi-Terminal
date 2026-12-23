@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 const DEFAULT_MINIMUM_BUSY_DURATION_MS = 360
 
 export function waitForMinimumBusyDuration(

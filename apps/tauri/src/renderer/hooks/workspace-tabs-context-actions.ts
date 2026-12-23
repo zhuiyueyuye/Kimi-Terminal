@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import type { MouseEvent } from 'react'
-import type { LocalTerminalLaunchOptions, WorkspaceSnapshot, WorkspaceTab } from '@fileterm/core'
+import type { LocalTerminalLaunchOptions, WorkspaceSnapshot, WorkspaceTab } from '@kimiterminal/core'
 import { copyText, homeTabKey, insertTabKeyAfter, reorderTabKeys, sessionTabKey } from '../app/app-utils'
 import { t } from '../i18n'
 import type { TabContextTarget } from '../features/layout/tab-bar'

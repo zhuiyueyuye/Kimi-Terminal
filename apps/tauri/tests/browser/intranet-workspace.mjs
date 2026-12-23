@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -26,16 +25,16 @@ import {SessionWorkspace} from '${root}apps/tauri/src/renderer/features/workspac
 import {useWorkspaceTabShortcuts} from '${root}apps/tauri/src/renderer/features/layout/use-workspace-tab-shortcuts';
 import {applyKeyboardPreferences} from '${root}apps/tauri/src/renderer/app/keyboard-shortcuts';
 import {SettingsModal} from '${root}apps/tauri/src/renderer/features/settings/settings-modal';
-import {createDefaultThemeConfig, DEFAULT_SSH_CONNECTION_DEFAULTS, DEFAULT_LOCAL_TERMINAL_SHELLS} from '@fileterm/core';
+import {createDefaultThemeConfig, DEFAULT_SSH_CONNECTION_DEFAULTS, DEFAULT_LOCAL_TERMINAL_SHELLS} from '@kimiterminal/core';
 import {applyThemeVariables} from '${root}apps/tauri/src/renderer/app/theme-config';
 import {setLocale} from '${root}apps/tauri/src/renderer/i18n';
 import '${root}apps/tauri/src/renderer/styles/index.css';
 setLocale('zhCN');
 window.calls=[];
 const config=createDefaultThemeConfig('dark');
-const preferences={theme:'fileterm-dark',themeConfig:config,customThemes:[],locale:'zhCN',connectionDefaults:DEFAULT_SSH_CONNECTION_DEFAULTS,localTerminalShells:DEFAULT_LOCAL_TERMINAL_SHELLS,diagnosticLogCategories:{},resourceMonitoringMetrics:[],resourceMonitoringMetricOrder:[],overviewSectionOrder:['stats','recent','allConnections','quickActions'],mcpAgent:{allowedProfileIds:[]},autoCheckUpdates:false,updateChannel:'beta',terminalRenderer:'dom',terminalFontWeight:400,terminalZoomLocked:false,uiZoomLocked:false,uiZoomPercent:100,filePanelRememberRatio:true,rememberWindowSize:true,showMacosMenuBarIcon:true,appIcon:'classic',tabBarLayout:'single-row',compactTabBar:false,overviewShowStats:true,overviewShowRecent:true,overviewShowAllConnections:true,overviewShowQuickActions:true};
+const preferences={theme:'kimiterminal-dark',themeConfig:config,customThemes:[],locale:'zhCN',connectionDefaults:DEFAULT_SSH_CONNECTION_DEFAULTS,localTerminalShells:DEFAULT_LOCAL_TERMINAL_SHELLS,diagnosticLogCategories:{},resourceMonitoringMetrics:[],resourceMonitoringMetricOrder:[],overviewSectionOrder:['stats','recent','allConnections','quickActions'],mcpAgent:{allowedProfileIds:[]},autoCheckUpdates:false,updateChannel:'beta',terminalRenderer:'dom',terminalFontWeight:400,terminalZoomLocked:false,uiZoomLocked:false,uiZoomPercent:100,filePanelRememberRatio:true,rememberWindowSize:true,showMacosMenuBarIcon:true,appIcon:'classic',tabBarLayout:'single-row',compactTabBar:false,overviewShowStats:true,overviewShowRecent:true,overviewShowAllConnections:true,overviewShowQuickActions:true};
 const listeners=new Set(); let gist={gistId:'',hasToken:false,hasEncryptionPassword:false};
-window.fileterm=new Proxy({setUiPreferences:async(input)=>{Object.assign(preferences,input);applyKeyboardPreferences(preferences);listeners.forEach(fn=>fn(preferences));window.calls.push(['setUiPreferences',input]);return {...preferences}},onUiPreferencesChanged:(fn)=>{listeners.add(fn);return()=>listeners.delete(fn)},getGistSyncConfig:async()=>({...gist}),saveGistSyncConfig:async(input)=>{gist={...gist,gistId:input.gistId,hasToken:input.token!==undefined?Boolean(input.token):gist.hasToken,hasEncryptionPassword:input.encryptionPassword?true:gist.hasEncryptionPassword};window.calls.push(['saveGistSyncConfig',input]);return {...gist}},testGistSync:async()=>({config:gist,message:'连接成功'}),uploadGistSync:async()=>{window.calls.push(['uploadGistSync']);gist={...gist,gistId:'abc123',lastSyncedAt:new Date().toISOString()};return {config:gist,message:'上传成功'}},downloadGistSync:async(mode)=>{window.calls.push(['downloadGistSync',mode]);return{config:gist,message:'下载成功'}},platform:'win32',getUiPreferences:async()=>preferences,getUiStateItem:async()=>null,getTerminalCommandHistory:async()=>[],getPathBookmarks:async()=>[],listRemoteDirectory:async()=>[],getSecuritySettings:async()=>{throw new Error('Session security must not be loaded')},getUpdateStatus:async()=>({state:'idle'}),getVersion:async()=>'2.3.5-beta.5'}, {get(target,key){if(key in target)return target[key];if(String(key).startsWith('on'))return ()=>()=>{};if(String(key).startsWith('list'))return async()=>[];return async(...args)=>{window.calls.push([key,...args]);return null}}});
+window.kimiterminal=new Proxy({setUiPreferences:async(input)=>{Object.assign(preferences,input);applyKeyboardPreferences(preferences);listeners.forEach(fn=>fn(preferences));window.calls.push(['setUiPreferences',input]);return {...preferences}},onUiPreferencesChanged:(fn)=>{listeners.add(fn);return()=>listeners.delete(fn)},getGistSyncConfig:async()=>({...gist}),saveGistSyncConfig:async(input)=>{gist={...gist,gistId:input.gistId,hasToken:input.token!==undefined?Boolean(input.token):gist.hasToken,hasEncryptionPassword:input.encryptionPassword?true:gist.hasEncryptionPassword};window.calls.push(['saveGistSyncConfig',input]);return {...gist}},testGistSync:async()=>({config:gist,message:'连接成功'}),uploadGistSync:async()=>{window.calls.push(['uploadGistSync']);gist={...gist,gistId:'abc123',lastSyncedAt:new Date().toISOString()};return {config:gist,message:'上传成功'}},downloadGistSync:async(mode)=>{window.calls.push(['downloadGistSync',mode]);return{config:gist,message:'下载成功'}},platform:'win32',getUiPreferences:async()=>preferences,getUiStateItem:async()=>null,getTerminalCommandHistory:async()=>[],getPathBookmarks:async()=>[],listRemoteDirectory:async()=>[],getSecuritySettings:async()=>{throw new Error('Session security must not be loaded')},getUpdateStatus:async()=>({state:'idle'}),getVersion:async()=>'2.3.5-beta.5'}, {get(target,key){if(key in target)return target[key];if(String(key).startsWith('on'))return ()=>()=>{};if(String(key).startsWith('list'))return async()=>[];return async(...args)=>{window.calls.push([key,...args]);return null}}});
 const tab={id:'ssh-test',profileId:'profile-test',title:'内网开发服务器',sessionType:'ssh',layout:'split',status:'connected'};
 const remoteFiles=[{name:'logs',path:'/srv/logs',type:'folder',size:0,permission:'drwxr-xr-x',modified:'2026-12-07 10:00'},{name:'配置文件.yaml',path:'/srv/配置文件.yaml',type:'file',size:1024,permission:'-rw-r--r--',modified:'2026-12-07 10:00'}];
 const localFiles=[{name:'发布包.tar.gz',path:'D:/deploy/发布包.tar.gz',type:'file',size:4096,modified:'2026-12-07 10:00'},{name:'configs',path:'D:/deploy/configs',type:'folder',size:0,modified:'2026-12-07 10:00'}];
@@ -48,10 +47,10 @@ const callbacks=new Proxy({}, {get:(_target,key)=> (...args)=>{window.calls.push
 const props={activeTab:{...tab,layout},terminalActiveTab:tab,activeSession:session,terminalActiveSession:session,splitPaneSessions:{},activeView,onActiveViewChange:setView,filePaneMode:mode,onSetProfileFilePaneMode:async(_id,value)=>setMode(value),commandPaneWidth:214,onCommandPaneWidthChange:()=>{},rememberFilePanelRatio:true,sendTargets:[],terminalDockSendScope:'current',terminalDockSelectedTabIds:[],localItems:localFiles,localPath:'D:/deploy',localPanePath:'D:/deploy',isLocalNetworkShare:false,isLocalDirectoryLoading:false,isWorkspaceRefreshing:false,isWorkspaceSwitching:false,canPasteToLocal:true,canPasteToRemote:true,clipboardStatusText:null,localCutPaths:[],remoteCutPaths:[],commandFolders:[],commandTemplates:[],isBusy:false,remoteFileAccessMode:access,isRemoteDirectoryLoading:false,isWorkspaceFocusMode:focus,isActive:true};
 for(const key of ['onClosePane','onCloseTab','onSplitPane','onActivatePane','onSetPaneWeights','onCopyItems','onCutItems','onClearCutState','onExecuteCommand','onSendTerminalCommand','onSaveTemporaryCommand','onUpdateCommand','onTerminalDockSendScopeChange','onTerminalDockSelectedTabIdsChange','onOpenCommandManager','onOpenFileTransfers','onOpenLocalItem','onOpenLocalPath','onBackToLocalComputer','onOpenRemoteItem','onOpenRemotePath','onPasteIntoPane','onRequestChangePermissions','onRequestDelete','onRequestNewFile','onRequestNewFolder','onRequestQuickDelete','onRequestRename','onToggleFollowShellCwd','onRefresh','onUploadFiles','onChooseUploadFiles','onDownloadFiles','onDownloadLocalNetworkFiles','onDropUpload'])props[key]=callbacks[key];
 props.onToggleRemoteFileAccessMode=()=>{window.calls.push(['root']);setAccess(access==='root'?'user':'root')};
-return settings ? <SettingsModal theme="fileterm-dark" themeConfig={config} customThemes={[]} locale="zhCN" onSetTheme={()=>{}} onSetThemeConfig={()=>{}} onSetCustomThemes={()=>{}} onSetLocale={()=>{}} onOpenCommandManager={()=>{}} onOpenConnectionManager={()=>{}} onOpenLogsDirectory={()=>{}} onClose={()=>setSettings(false)} inline/> : <SessionWorkspace {...props}/>;
+return settings ? <SettingsModal theme="kimiterminal-dark" themeConfig={config} customThemes={[]} locale="zhCN" onSetTheme={()=>{}} onSetThemeConfig={()=>{}} onSetCustomThemes={()=>{}} onSetLocale={()=>{}} onOpenCommandManager={()=>{}} onOpenConnectionManager={()=>{}} onOpenLogsDirectory={()=>{}} onClose={()=>setSettings(false)} inline/> : <SessionWorkspace {...props}/>;
 }
 window.setTheme=(theme)=>applyThemeVariables(theme);
-applyThemeVariables('fileterm-dark');document.documentElement.dataset.platform='win32';
+applyThemeVariables('kimiterminal-dark');document.documentElement.dataset.platform='win32';
 createRoot(document.getElementById('root')).render(<Fixture/>);
 `
 )
@@ -77,7 +76,7 @@ const server = await createServer({
   logLevel: 'error'
 })
 await server.listen()
-const browser = await chromium.launch({ channel: process.env.FILETERM_TEST_BROWSER || 'msedge', headless: true })
+const browser = await chromium.launch({ channel: process.env.KIMITERMINAL_TEST_BROWSER || 'msedge', headless: true })
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
   const errors = []
@@ -93,7 +92,7 @@ try {
   assert.ok((await box(page.locator('.local-pane'))).y < (await box(page.locator('.remote-pane'))).y)
   assert.equal(await page.locator('.ai-copilot-panel,.fs-sidebar,.monitoring-overlay').count(), 0)
 
-  for (const theme of ['fileterm-dark', 'fileterm-light', 'codex-dark', 'codex-light']) {
+  for (const theme of ['kimiterminal-dark', 'kimiterminal-light', 'codex-dark', 'codex-light']) {
     await page.evaluate((value) => window.setTheme(value), theme)
     for (const width of [1280, 800]) {
       await page.setViewportSize({ width, height: 800 })
@@ -122,7 +121,7 @@ try {
   await page.screenshot({ path: join(directory, 'sftp-capabilities-minimum-width.png') })
   await page.keyboard.press('Escape')
   await capabilityBody.waitFor({ state: 'detached' })
-  for (const theme of ['fileterm-dark', 'fileterm-light', 'codex-dark', 'codex-light']) {
+  for (const theme of ['kimiterminal-dark', 'kimiterminal-light', 'codex-dark', 'codex-light']) {
     await page.evaluate((value) => window.setTheme(value), theme)
     for (const height of [800, 400]) {
       await page.setViewportSize({ width: 800, height })
@@ -289,7 +288,7 @@ try {
     )
   )
   await page.waitForFunction(() => !document.querySelector('.gist-sync-fields').disabled)
-  for (const theme of ['fileterm-dark', 'fileterm-light', 'codex-dark', 'codex-light']) {
+  for (const theme of ['kimiterminal-dark', 'kimiterminal-light', 'codex-dark', 'codex-light']) {
     await page.evaluate((value) => window.setTheme(value), theme)
     for (const width of [1280, 800, 640]) {
       await page.setViewportSize({ width, height: 800 })
@@ -305,7 +304,7 @@ try {
       await page.screenshot({ path: join(directory, 'beta5-gist-' + theme + '-' + width + '.png') })
     }
   }
-  await page.evaluate(() => window.setTheme('fileterm-dark'))
+  await page.evaluate(() => window.setTheme('kimiterminal-dark'))
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.getByRole('button', { name: '更换密码', exact: true }).click()
   await page.locator('.connection-manager-main').evaluate((el) => {

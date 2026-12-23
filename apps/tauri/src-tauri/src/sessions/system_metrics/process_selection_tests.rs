@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod process_selection_tests {
     use super::parse_system_metrics;
@@ -22,11 +21,11 @@ mod process_selection_tests {
             .args([
                 "-c",
                 &format!(
-                    "procs=\"$FILETERM_TEST_ROWS\"\n{}\nprintf '%s\\n' \"$procs\"",
+                    "procs=\"$KIMITERMINAL_TEST_ROWS\"\n{}\nprintf '%s\\n' \"$procs\"",
                     select_posix_process_rows_script()
                 ),
             ])
-            .env("FILETERM_TEST_ROWS", rows.join("\n"))
+            .env("KIMITERMINAL_TEST_ROWS", rows.join("\n"))
             .output()
             .unwrap();
         assert!(output.status.success());
@@ -67,7 +66,7 @@ mod process_selection_tests {
             .next()
             .unwrap();
         let root =
-            std::env::temp_dir().join(format!("fileterm-process-test-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-process-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir(&root).unwrap();
         let before = root.join("before");
         let after = root.join("after");

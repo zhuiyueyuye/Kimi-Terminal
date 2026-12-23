@@ -1,4 +1,4 @@
-# FileTerm 扩展质量检查
+# KimiTerminal 扩展质量检查
 
 ## 基线与范围
 
@@ -39,9 +39,9 @@
 - `cargo fmt --all -- --check`
 - `cargo clippy --locked --all-targets --all-features -- -D warnings`
 - `npm run test:tauri`：639 项单元测试、10 项 CLI 测试和 21 项契约测试通过，共 670 项，无失败或忽略。
-- `npm run test:renderer -w @fileterm/tauri`：9 项通过。
+- `npm run test:renderer -w @kimiterminal/tauri`：9 项通过。
 - `npm run qa:ai-copilot-fixture-smoke`：重试恢复、工具循环与 sudo 合约通过。
-- `npm run build:renderer -w @fileterm/tauri`
+- `npm run build:renderer -w @kimiterminal/tauri`
 - `cargo audit`：无漏洞；仍有 8 项上游维护状态警告，来自 Linux GTK/Tauri 依赖链、Tauri 的 `urlpattern` 依赖链和 vendored `russh` 的椭圆曲线依赖链。
 - CSS contract：通过，报告既有 11 处 `!important` 和约 1 处旧样式直接色值。
 

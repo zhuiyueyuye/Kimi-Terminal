@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 
 fn spawn_cancellable_file_operation<T, F>(
     cancellation: CancellationToken,

@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { TransferTask } from '@fileterm/core'
+import type { TransferTask } from '@kimiterminal/core'
 
 export type TransferSessionTab = {
   id: string

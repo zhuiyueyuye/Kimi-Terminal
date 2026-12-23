@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, Element, MutationObserver */
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'

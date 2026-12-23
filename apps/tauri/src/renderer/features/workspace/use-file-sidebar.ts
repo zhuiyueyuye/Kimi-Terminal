@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
-const STORAGE_PREFIX = 'fileterm.file-sidebar-width.'
+const STORAGE_PREFIX = 'kimiterminal.file-sidebar-width.'
 export const DEFAULT_FILE_SIDEBAR_WIDTH = 400
 export const MIN_FILE_SIDEBAR_WIDTH = 280
 

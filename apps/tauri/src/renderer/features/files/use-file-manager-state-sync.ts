@@ -1,10 +1,9 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
-import type { LocalFileItem, SessionSnapshot } from '@fileterm/core'
+import type { LocalFileItem, SessionSnapshot } from '@kimiterminal/core'
 import { areStringArraysEqual } from './file-manager-utils'
 import type { FileContextMenuState } from './file-manager-types'
 import type { RemoteFileSortState } from './file-tables'
-import type { FilePaneMode } from '@fileterm/core'
+import type { FilePaneMode } from '@kimiterminal/core'
 
 const VIEW_TRANSITION_LOADING_MS = 180
 

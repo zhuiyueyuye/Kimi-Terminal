@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
-import type { CreateProfileInput, SshHostVerificationRequest } from '@fileterm/core'
-import { normalizeConnectionHost } from '@fileterm/shared'
+import type { CreateProfileInput, SshHostVerificationRequest } from '@kimiterminal/core'
+import { normalizeConnectionHost } from '@kimiterminal/shared'
 
 function sshEndpointMatches(form: CreateProfileInput, host: string, port: number): boolean {
   return (

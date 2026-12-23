@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
@@ -11,7 +10,7 @@ const script = fileURLToPath(new URL('../../../scripts/appimage-host-libraries.p
 const python = process.platform === 'win32' ? 'python' : 'python3'
 
 test('AppImage preparation removes conflicting display libraries but preserves bundled app runtimes', () => {
-  const fixture = mkdtempSync(join(tmpdir(), 'fileterm appimage graphics '))
+  const fixture = mkdtempSync(join(tmpdir(), 'kimiterminal appimage graphics '))
   const put = (name, contents = 'fixture') => {
     const path = join(fixture, name)
     mkdirSync(dirname(path), { recursive: true })

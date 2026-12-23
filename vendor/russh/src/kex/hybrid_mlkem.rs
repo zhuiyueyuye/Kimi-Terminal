@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use byteorder::{BigEndian, ByteOrder};
 use curve25519_dalek::montgomery::MontgomeryPoint;
 use log::debug;

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { matchesShortcut, shortcutBinding } from '../app/keyboard-shortcuts'
 import type { Terminal } from '@xterm/xterm'
 import { stripClinkAutosuggestPrompt } from '../app/terminal-transcript'

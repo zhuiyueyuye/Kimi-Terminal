@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn set_ftp_state(
     app: &AppHandle,
     tab_id: &str,
@@ -52,7 +51,7 @@ async fn set_ftp_state(
         crate::services::connection_operations::ConnectionOperationState::Connected
     } else {
         crate::services::connection_operations::ConnectionOperationState::Failed {
-            code: crate::services::connection_operations::FILETERM_CONNECTION_FAILED.to_string(),
+            code: crate::services::connection_operations::KIMITERMINAL_CONNECTION_FAILED.to_string(),
         }
     };
     state

@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { ConnectionProfile, ProxyConfig, SshProfile } from '@fileterm/core'
+import type { ConnectionProfile, ProxyConfig, SshProfile } from '@kimiterminal/core'
 
 export type SshJumpRouteError = 'cycle' | 'missing' | 'type' | 'too-long' | 'proxy-conflict'
 

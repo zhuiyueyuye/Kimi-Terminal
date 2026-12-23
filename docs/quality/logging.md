@@ -47,7 +47,7 @@ tracing::info!(
 ## 文件与保留
 
 日志位于应用数据目录的 logs/，设置页“系统与日志”可打开。
-开发版使用独立 bundle ID `com.fileterm.desktop.dev`，但与普通安装版共用 `com.fileterm.desktop` 数据与日志目录；此前的 `.dev` 数据目录不迁移、不读取。Windows portable 沿用 exe 旁的配置目录规则。
+开发版使用独立 bundle ID `com.kimiterminal.desktop.dev`，但与普通安装版共用 `com.kimiterminal.desktop` 数据与日志目录；此前的 `.dev` 数据目录不迁移、不读取。Windows portable 沿用 exe 旁的配置目录规则。
 
 app.log 在下一条日志导致超过 2 MiB 前轮转为 app.log.1，仅保留一个备份。单条消息上限为 16 KiB，控制字符转义，不允许换行注入。
 
@@ -55,7 +55,7 @@ app.log 在下一条日志导致超过 2 MiB 前轮转为 app.log.1，仅保留�
 
 ## 级别过滤
 
-使用 tracing-subscriber `EnvFilter`，级别默认保留 DEBUG 及以上，再应用下方的分类记录设置。启动前可设置 `FILETERM_LOG_LEVEL` 为 TRACE、DEBUG、INFO、WARN、ERROR，或使用 tracing-subscriber 的 target 过滤指令；大小写不敏感，无法解析时回退到 DEBUG。
+使用 tracing-subscriber `EnvFilter`，级别默认保留 DEBUG 及以上，再应用下方的分类记录设置。启动前可设置 `KIMITERMINAL_LOG_LEVEL` 为 TRACE、DEBUG、INFO、WARN、ERROR，或使用 tracing-subscriber 的 target 过滤指令；大小写不敏感，无法解析时回退到 DEBUG。
 该设置在进程启动时读取，修改后需重启。过滤在事件格式化、脱敏和排队前完成，不影响原 renderer console 输出。
 
 ## 写入和限流
@@ -150,10 +150,10 @@ Windows 构建在日志初始化后启动一个独立原生采样线程，立即
   多效率等级仅说明系统报告了异构拓扑，不把等级直接标成 Intel P/E 核，也不代表实际线程调度。
 - `power` 记录电源连接和节电状态原始值；`acLineStatus` 的 0/1/255 对应离线/在线/未知。
 - 主窗口与子窗口在创建时经 WebView2 `BrowserProcessId` 登记浏览器进程，窗口销毁时移除；
-  采样用浏览器 PID 补充父子树，避免浏览器由已有环境托管时只找到 FileTerm。每次校验创建
+  采样用浏览器 PID 补充父子树，避免浏览器由已有环境托管时只找到 KimiTerminal。每次校验创建
   时间，防止退出后 PID 复用。登记不轮询 UI，不依赖 renderer IPC；若浏览器已退出或身份
   查询失败则明确报告，不扫描系统里所有同名 WebView2 进程。
-- `processes.samples` 只选本 FileTerm 和上述已确认的 WebView2 进程树，记录 PID、角色、累计 CPU 时间、
+- `processes.samples` 只选本 KimiTerminal 和上述已确认的 WebView2 进程树，记录 PID、角色、累计 CPU 时间、
   `cpuPercentOneCore`、工作集字节、private committed bytes、优先级及 power throttling 原始 masks。
   CPU 百分比按两次成功采样间隔计算，100 表示占满一个逻辑处理器；多线程可超过 100，
   不是任务管理器按整机容量归一化的数值。首次采样或 PID 被复用时为 `null`。
@@ -166,7 +166,7 @@ Windows 构建在日志初始化后启动一个独立原生采样线程，立即
   最多展开 16 个窗口，`windowCount` / `omittedWindows` 保留数量；`memoryReadCount` 是成功
   读到内存的进程数量，必须结合 `count`、`truncated` 和登记状态判断覆盖情况。启动最早一条
   记录可能尚无窗口登记，`webview2Count=0` 不证明 WebView2 没有内存占用。
-- 同一用户数据目录可能复用浏览器进程。PID 在单条记录内去重；不同 FileTerm 实例若共用
+- 同一用户数据目录可能复用浏览器进程。PID 在单条记录内去重；不同 KimiTerminal 实例若共用
   同一浏览器，可能列出相同 PID，不能跨实例相加后当作各自独占内存。CPU 百分比与工作集
   都是进程级统计，工作集含共享页面。
 - 最多采样 32 个进程，`count` 保留实际匹配数量，超出时 `truncated=true`。退出、权限不足或 API
@@ -189,12 +189,12 @@ Windows 启动约 10 秒后，原生侧只检查并回收孤儿会话，不启�
 精确采集受 Windows 内核跟踪权限限制。helper 只启用现有 token 中的
 `SeSystemProfilePrivilege`，不提权、不弹 UAC、不安装服务或修改账户权限。普通权限不足时
 记录 `status=unavailable`、`stage`、`errorCode`、`requiresElevation=true`，停止本次运行中的
-重复尝试；若需要精确数据，用户可以自行选择以管理员身份重启 FileTerm 后复现。没有权限时
+重复尝试；若需要精确数据，用户可以自行选择以管理员身份重启 KimiTerminal 后复现。没有权限时
 现有每分钟进程健康采样继续工作，`windows-native-health.scheduler` 重复保留采集状态，避免
 日志轮转后把“未采到”误认为“未发生”。多处理器组、拓扑不完整等情况同样明确降级，不猜 CPU 映射。
 
 每次采集使用独立的内部 helper 进程，不初始化 Tauri/WebView。只创建自己命名的短时实时
-会话，不接管 WPR 或其他程序的跟踪。会话名称和 GUID 同时带 FileTerm 所有权标记、主进程
+会话，不接管 WPR 或其他程序的跟踪。会话名称和 GUID 同时带 KimiTerminal 所有权标记、主进程
 PID 与创建时间；启动和每次采集前枚举并回收确认原所有者已退出或 PID 已复用的会话。
 仅前缀相同、身份不明、权限不足或枚举不完整时不擅自停止会话，并停止新采集。枚举最多
 256 个会话；报告回收数量或 `orphan-recovery` 错误，不记录其他会话的名称或路径。
@@ -269,7 +269,7 @@ Windows 的效率等级数值越高，表示内在性能较高、能效较低；
 迁移版本为 2，下一次保存偏好时落盘；不覆盖迁移后的手动选择。其他自定义组合保持不变。
 `renderer:performance` 与 `app:windows-performance` 独立归入 `performance`，避免被工作区
 或应用日志开关一起关闭。开关控制详细 TRACE/DEBUG/INFO；上述基础 INFO 和 WARN/ERROR 始终通过类别过滤，
-但仍受既有 `FILETERM_LOG_LEVEL` 最低级别限制。用户关闭性能详情后，性能告警仍会记录。
+但仍受既有 `KIMITERMINAL_LOG_LEVEL` 最低级别限制。用户关闭性能详情后，性能告警仍会记录。
 已进入队列的记录仍可落盘，已有日志不删除；轮转、脱敏、队列容量与会话 transcript 策略保持原样。
 内部 writer 的丢弃/故障摘要继续保留，不经过可关闭的详细诊断类别过滤。
 
@@ -291,7 +291,7 @@ SSH、FTP、本地终端、Telnet 和串口的状态更新仅在状态实际改�
 - 出问题后及时复制 `app.log` 和 `app.log.1`，提供出错时间、触发操作、是否切标签/分屏或开监控。协议详情无需为了捕获 React 错误而开启。
 
 策略参考：[PuTTY Event Log](https://the.earth.li/~sgtatham/putty/0.85/htmldoc/Chapter3.html#using-eventlog)、[OpenSSH LogLevel](https://man.openbsd.org/ssh_config#LogLevel)、[SecureCRT 排障跟踪](https://www.vandyke.com/support/tips/configure-trace-options-debug-logging-in-securecrt.html)、[WinSCP 日志级别](https://winscp.net/eng/docs/ui_pref_logging)。
-这些资料区分重要连接事件与按需开启的详细调试；FileTerm 的具体基础事件清单属于本项目设计，不是其他产品默认落盘策略的逐项复制。
+这些资料区分重要连接事件与按需开启的详细调试；KimiTerminal 的具体基础事件清单属于本项目设计，不是其他产品默认落盘策略的逐项复制。
 
 ## WebGL 字形图集与实际回退
 

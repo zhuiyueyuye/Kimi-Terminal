@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { FileTermDesktopApi, SecuritySettings } from '@fileterm/core'
+import type { KimiTerminalDesktopApi, SecuritySettings } from '@kimiterminal/core'
 
 export type SessionSecurityStatus = 'disabled' | 'loading' | 'ready' | 'error'
 type SessionLockReason = 'idle' | 'manual'
@@ -15,7 +14,7 @@ function sameSecuritySettings(left: SecuritySettings | null, right: SecuritySett
   )
 }
 
-export function useSessionSecurity(desktopApi: FileTermDesktopApi | undefined, enabled: boolean) {
+export function useSessionSecurity(desktopApi: KimiTerminalDesktopApi | undefined, enabled: boolean) {
   const [settings, setSettings] = useState<SecuritySettings | null>(null)
   const [status, setStatus] = useState<SessionSecurityStatus>(() => (desktopApi && enabled ? 'loading' : 'disabled'))
   const [isLocked, setIsLocked] = useState(false)

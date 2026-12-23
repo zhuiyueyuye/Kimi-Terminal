@@ -1,11 +1,10 @@
-// 本项目由 fileterm 二开而来
 //! Signed portable updates use a copy of the running binary as a short-lived
 //! helper. It runs before Tauri/CLI initialization and never opens a workspace.
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{fs, io::Write, path::Path};
 
-const PREFIX: &str = ".fileterm-update-";
+const PREFIX: &str = ".kimiterminal-update-";
 const HELPER: &str = "helper.exe";
 const PAYLOAD: &str = "payload.exe";
 const BACKUP: &str = "previous.exe";
@@ -160,7 +159,7 @@ pub async fn install(bytes: &[u8]) -> Result<PreparedUpdate, String> {
     let executable = std::env::current_exe().map_err(|error| error.to_string())?;
     let stage = prepare(&executable, bytes)?;
     let child = match std::process::Command::new(stage.join(HELPER))
-        .arg("--fileterm-portable-update")
+        .arg("--kimiterminal-portable-update")
         .creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW)
         .spawn()
     {

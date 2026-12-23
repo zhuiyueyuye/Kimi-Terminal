@@ -1,10 +1,9 @@
-// 本项目由 fileterm 二开而来
 import type {
   CommandExecutionOptions,
   LocalTerminalLaunchOptions,
   WorkspaceSnapshot,
   WorkspaceTab
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { homeTabKey, sessionTabKey, settledResultsError } from '../app/app-utils'
 import { resolveSelectedTabIds, type SendScope } from '../features/common/session-send-targets'
 import { t } from '../i18n'

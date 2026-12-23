@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn receive_ymodem<S>(
     stream: &mut S,
     directory: &Path,

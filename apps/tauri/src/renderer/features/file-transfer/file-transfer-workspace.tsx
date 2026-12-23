@@ -1,12 +1,11 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import type {
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   RemoteFileItem,
   SessionSnapshot,
   WorkspaceTab,
   WorkspaceSnapshot
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { StableButtonLabel } from '../common/stable-button-content'
 import { Button } from '../../components/common/button/button'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'
@@ -30,7 +29,7 @@ export function FileTransferWorkspace({
   initialPath,
   isActive
 }: {
-  api?: FileTermDesktopApi
+  api?: KimiTerminalDesktopApi
   onApplySnapshot?(snapshot: WorkspaceSnapshot): void
   tabs: WorkspaceTab[]
   sessions: Record<string, SessionSnapshot>

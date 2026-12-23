@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Command contract and behavior tests.
 #[cfg(test)]
 mod remote_directory_path_tests {
@@ -56,7 +55,7 @@ mod mcp_agent_setup_tests {
     #[test]
     fn resolves_cli_from_ordered_search_paths_without_running_it() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-cli-discovery-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-cli-discovery-{}", uuid::Uuid::new_v4()));
         let first_dir = root.join("first");
         let second_dir = root.join("second");
         std::fs::create_dir_all(&first_dir).expect("first search directory should be created");
@@ -76,7 +75,7 @@ mod mcp_agent_setup_tests {
 
     #[test]
     fn includes_nvm_node_bins_for_desktop_launcher_fallback() {
-        let root = std::env::temp_dir().join(format!("fileterm-cli-home-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("kimiterminal-cli-home-{}", uuid::Uuid::new_v4()));
         let nvm_bin = root.join(".nvm/versions/node/v24.15.0/bin");
         std::fs::create_dir_all(&nvm_bin).expect("nvm bin directory should be created");
         let claude = nvm_bin.join("claude");
@@ -93,7 +92,7 @@ mod mcp_agent_setup_tests {
     #[test]
     fn ignores_claude_npm_stub_when_native_binary_is_missing() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-claude-stub-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-claude-stub-{}", uuid::Uuid::new_v4()));
         let npm_bin = root.join("npm");
         let native_bin = npm_bin.join("node_modules/@anthropic-ai/claude-code/bin");
         std::fs::create_dir_all(&native_bin)
@@ -118,7 +117,7 @@ mod mcp_agent_setup_tests {
     #[test]
     fn ignores_codex_bundled_inside_a_macos_desktop_app() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-codex-app-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-codex-app-{}", uuid::Uuid::new_v4()));
         let app_resources = root.join("ChatGPT.app/Contents/Resources");
         std::fs::create_dir_all(&app_resources)
             .expect("desktop app Resources directory should be created");
@@ -135,7 +134,7 @@ mod mcp_agent_setup_tests {
     #[test]
     fn still_resolves_user_codex_cli_outside_a_desktop_app() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-codex-cli-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-codex-cli-{}", uuid::Uuid::new_v4()));
         let cli_dir = root.join(".local/bin");
         std::fs::create_dir_all(&cli_dir).expect("user CLI directory should be created");
         let codex = cli_dir.join("codex");
@@ -173,7 +172,7 @@ mod mcp_agent_setup_tests {
     #[test]
     fn resolves_opencode_from_the_official_user_install_directory() {
         let root =
-            std::env::temp_dir().join(format!("fileterm-opencode-cli-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-opencode-cli-{}", uuid::Uuid::new_v4()));
         let cli_dir = root.join(".opencode/bin");
         std::fs::create_dir_all(&cli_dir).expect("OpenCode bin directory should be created");
         let opencode = cli_dir.join("opencode");
@@ -205,9 +204,9 @@ mod mcp_agent_setup_tests {
     #[test]
     fn generates_stdio_registration_commands_for_supported_clients() {
         let setup = app_get_mcp_agent_setup().expect("MCP Agent setup should be readable");
-        assert!(!setup.fileterm_command.is_empty());
+        assert!(!setup.kimiterminal_command.is_empty());
         assert!(
-            setup.fileterm_command.starts_with(if cfg!(target_os = "windows") { "& '" } else { "'" })
+            setup.kimiterminal_command.starts_with(if cfg!(target_os = "windows") { "& '" } else { "'" })
         );
 
         let claude = setup
@@ -217,7 +216,7 @@ mod mcp_agent_setup_tests {
             .expect("Claude Code client should be exposed");
         assert!(claude
             .registration_command
-            .starts_with("claude mcp add --scope user fileterm -- "));
+            .starts_with("claude mcp add --scope user kimiterminal -- "));
         assert!(claude.registration_command.ends_with(" mcp"));
 
         let codex = setup
@@ -227,7 +226,7 @@ mod mcp_agent_setup_tests {
             .expect("Codex CLI client should be exposed");
         assert!(codex
             .registration_command
-            .starts_with("codex mcp add fileterm -- "));
+            .starts_with("codex mcp add kimiterminal -- "));
         assert!(codex.registration_command.ends_with(" mcp"));
         assert!(!codex.registration_command.contains("-- & "));
 
@@ -239,7 +238,7 @@ mod mcp_agent_setup_tests {
         assert_eq!(opencode.command, "opencode");
         assert!(opencode
             .registration_command
-            .starts_with("opencode mcp add fileterm -- "));
+            .starts_with("opencode mcp add kimiterminal -- "));
         assert!(opencode.registration_command.ends_with(" mcp"));
     }
 }
@@ -668,8 +667,8 @@ mod ui_preferences_tests {
         let serialized = serde_json::to_value(&dark).expect("default theme should serialize");
 
         assert!(serialized["theme"].get("overrides").is_none());
-        assert_eq!(dark.code_theme_id, "fileterm");
-        assert_eq!(dark.base_theme_id.as_deref(), Some("fileterm"));
+        assert_eq!(dark.code_theme_id, "kimiterminal");
+        assert_eq!(dark.base_theme_id.as_deref(), Some("kimiterminal"));
         assert_eq!(dark.theme.semantic_colors.diff_added, "#34d399");
         assert_eq!(dark.theme.semantic_colors.keyword, "#fbbf24");
         assert_eq!(dark.theme.semantic_colors.info, "#38bdf8");
@@ -711,7 +710,7 @@ mod ui_preferences_tests {
         let normalized = normalize_theme_config(config, "dark");
 
         assert!(normalized.theme.overrides.is_empty());
-        assert_eq!(normalized.code_theme_id, "fileterm");
+        assert_eq!(normalized.code_theme_id, "kimiterminal");
         assert_eq!(normalized.theme.surface_secondary, "#1E1E1E");
         assert_eq!(normalized.theme.surface_elevated, "#303030");
         assert_eq!(normalized.theme.semantic_colors.secondary, "#8BBFFF");
@@ -735,13 +734,13 @@ mod ui_preferences_tests {
     }
 
     #[test]
-    fn canonicalizes_legacy_fileterm_variant_id() {
+    fn canonicalizes_legacy_kimiterminal_variant_id() {
         let mut config = default_theme_config();
-        config.code_theme_id = "fileterm-dark".to_string();
+        config.code_theme_id = "kimiterminal-dark".to_string();
 
         let normalized = normalize_theme_config(config, "dark");
 
-        assert_eq!(normalized.code_theme_id, "fileterm");
+        assert_eq!(normalized.code_theme_id, "kimiterminal");
     }
 
     #[test]
@@ -835,13 +834,13 @@ mod ui_preferences_tests {
     fn preserves_active_theme_preset_when_normalizing_preferences() {
         let mut custom_theme = default_theme_config();
         custom_theme.code_theme_id = "iterm2-tokyonight".to_string();
-        custom_theme.base_theme_id = Some("fileterm".to_string());
+        custom_theme.base_theme_id = Some("kimiterminal".to_string());
         custom_theme.variant = "light".to_string();
         custom_theme.theme.accent = "#123456".to_string();
         let preferences = normalize_ui_preferences(UiPreferences {
             close_behavior: "ask".into(),
             keyboard_shortcuts: BTreeMap::new(),
-            theme: "fileterm-light".to_string(),
+            theme: "kimiterminal-light".to_string(),
             locale: "zhCN".to_string(),
             terminal_renderer: "dom".to_string(),
             terminal_font_weight: default_terminal_font_weight(),
@@ -874,9 +873,9 @@ mod ui_preferences_tests {
             overview_section_order: default_overview_section_order(),
         });
 
-        assert_eq!(preferences.theme, "fileterm-light");
+        assert_eq!(preferences.theme, "kimiterminal-light");
         assert_eq!(preferences.theme_config.code_theme_id, "iterm2-tokyonight");
-        assert_eq!(preferences.theme_config.base_theme_id.as_deref(), Some("fileterm"));
+        assert_eq!(preferences.theme_config.base_theme_id.as_deref(), Some("kimiterminal"));
         assert_eq!(preferences.theme_config.variant, "light");
     }
 
@@ -922,10 +921,10 @@ mod ui_preferences_tests {
             ],
         });
 
-        assert_eq!(preferences.theme, "fileterm-dark");
+        assert_eq!(preferences.theme, "kimiterminal-dark");
         assert_eq!(preferences.locale, default_ui_locale());
         assert_eq!(preferences.terminal_renderer, "dom");
-        assert_eq!(preferences.update_channel, "beta");
+        assert_eq!(preferences.update_channel, "stable");
         assert_eq!(preferences.tab_bar_layout, "single-row");
         assert!(preferences.overview_show_recent);
         assert!(preferences.overview_show_all_connections);
@@ -1304,7 +1303,7 @@ mod ui_preferences_tests {
         .expect("legacy UI preferences should still deserialize");
 
         assert!(!preferences.auto_check_updates);
-        assert_eq!(preferences.update_channel, "beta");
+        assert_eq!(preferences.update_channel, "stable");
         assert_eq!(preferences.terminal_renderer, "webgl");
         assert!(preferences.overview_show_stats);
         assert!(preferences.overview_show_recent);
@@ -1352,7 +1351,7 @@ mod ui_preferences_tests {
     #[test]
     fn uses_camel_case_for_the_update_check_preference_contract() {
         let legacy: UiPreferences = serde_json::from_value(serde_json::json!({
-            "theme": "fileterm-dark",
+            "theme": "kimiterminal-dark",
             "locale": "enUS"
         }))
         .expect("legacy preferences without the tray setting should deserialize");
@@ -1365,7 +1364,7 @@ mod ui_preferences_tests {
         // UI choices. Other user preferences survive the migration.
         for icon in ["material", "clean", "classic"] {
             let saved = serde_json::json!({
-                "theme": "fileterm-light",
+                "theme": "kimiterminal-light",
                 "locale": "zhCN",
                 "appIcon": icon,
                 "rememberWindowSize": false,
@@ -1380,7 +1379,7 @@ mod ui_preferences_tests {
             assert_eq!(preferences.ui_zoom_percent, 120);
             assert_eq!(preferences.close_behavior, "hide");
             assert_eq!(preferences.locale, "zhCN");
-            assert_eq!(preferences.theme, "fileterm-light");
+            assert_eq!(preferences.theme, "kimiterminal-light");
             let serialized = serde_json::to_value(preferences).unwrap();
             let reloaded = normalize_ui_preferences(serde_json::from_value(serialized.clone()).unwrap());
             assert_eq!(serde_json::to_value(reloaded).unwrap(), serialized);
@@ -1613,7 +1612,7 @@ mod external_url_tests {
     #[test]
     fn external_url_policy_accepts_only_web_links() {
         for allowed in [
-            "https://github.com/St0ff3l/fileterm",
+            "https://github.com/zhuiyueyuye/Kimi-Terminal",
             "http://127.0.0.1/docs",
         ] {
             assert!(validate_external_url(allowed).is_ok());

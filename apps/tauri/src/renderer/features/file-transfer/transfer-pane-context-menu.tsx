@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { FileTermDesktopApi, RemoteFileItem, WorkspaceTab, WorkspaceSnapshot } from '@fileterm/core'
+import type { KimiTerminalDesktopApi, RemoteFileItem, WorkspaceTab, WorkspaceSnapshot } from '@kimiterminal/core'
 import { createFileOperationsActions } from '../../hooks/file-operations-actions'
 import type { FileActionDialog, PermissionDialogState } from '../../hooks/file-operations-types'
 import { allocateTargetNames, joinLocalPath, joinRemotePath } from '../../hooks/file-operations-utils'
@@ -36,7 +35,7 @@ export function TransferPaneContextMenu({
   onClipboardChange,
   onMutated
 }: {
-  api?: FileTermDesktopApi
+  api?: KimiTerminalDesktopApi
   onApplySnapshot?(snapshot: WorkspaceSnapshot): void
   pane: TransferPaneState
   tab?: WorkspaceTab
@@ -94,7 +93,7 @@ export function TransferPaneContextMenu({
     },
     refreshCurrentPane: onMutated
   })
-  const run = (operation: (api: FileTermDesktopApi) => Promise<void>) => {
+  const run = (operation: (api: KimiTerminalDesktopApi) => Promise<void>) => {
     if (!ready || !api || runningRef.current) return
     runningRef.current = true
     onBusyChange(true)

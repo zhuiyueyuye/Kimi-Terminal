@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 include!("policy.rs");
 include!("target.rs");
 include!("attempt.rs");

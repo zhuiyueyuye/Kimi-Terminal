@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Real Monaco and FileEditorModal; only the desktop preference/save boundary is stubbed.
 /* global window, document */
 import assert from 'node:assert/strict'
@@ -41,7 +40,7 @@ function Fixture() {
       setFile({ ...file, path: '/fixture/' + revision + '/' + name, name, source, content })
       setPlatform(remotePlatform); setBusy(false); setRevision(revision + 1)
     }),
-    theme: (value) => flushSync(() => { setTheme(value); document.documentElement.dataset.theme = value === 'default-dark' ? 'fileterm-dark' : 'fileterm-light' })
+    theme: (value) => flushSync(() => { setTheme(value); document.documentElement.dataset.theme = value === 'default-dark' ? 'kimiterminal-dark' : 'kimiterminal-light' })
   }
   return <FileEditorModal key={revision} file={file} isBusy={busy} isDirty={dirty} isSaving={false}
     errorMessage={null} onClose={() => {}} remotePlatform={platform} standalone themeMode={theme}
@@ -50,7 +49,7 @@ function Fixture() {
     onSave={(content, encoding) => { window.saved = content; setFile({ ...file, content, encoding }); setDirty(false) }}/>
 }
 document.documentElement.dataset.platform = 'win32'
-document.documentElement.dataset.theme = 'fileterm-dark'
+document.documentElement.dataset.theme = 'kimiterminal-dark'
 createRoot(document.getElementById('root')).render(<Fixture/>);
 `
 )
@@ -67,7 +66,7 @@ try {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.addInitScript(() => {
-    window.fileterm = {
+    window.kimiterminal = {
       platform: 'win32',
       getUiStateItem: async (key) => localStorage.getItem(key),
       setUiStateItem: async (key, value) => localStorage.setItem(key, value)
@@ -114,7 +113,7 @@ try {
   await page.getByRole('button', { name: 'Show Whitespace', exact: true }).click()
   await page.waitForFunction(() => !document.querySelector('.file-editor-line-ending'))
   await page.getByRole('button', { name: 'Show Whitespace', exact: true }).click()
-  await page.screenshot({ path: '/tmp/fileterm-editor-dark.png' })
+  await page.screenshot({ path: '/tmp/kimiterminal-editor-dark.png' })
   await page.reload()
   await page.waitForFunction(() => window.fixture?.editor() && window.fixture.whitespace() === 'all')
 
@@ -183,7 +182,7 @@ try {
   assert.ok((await page.locator('.file-editor-line-ending').count()) > 0, 'markers follow scrolling')
   await page.evaluate(() => window.fixture.theme('default-light'))
   await page.setViewportSize({ width: 800, height: 500 })
-  await page.screenshot({ path: '/tmp/fileterm-editor-light-small.png' })
+  await page.screenshot({ path: '/tmp/kimiterminal-editor-light-small.png' })
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false)
   assert.deepEqual(errors, [])
   console.log(

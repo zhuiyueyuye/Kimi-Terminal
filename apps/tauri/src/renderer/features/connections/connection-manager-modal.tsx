@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来。
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
-import type { ConnectionProfile, ConnectionFolder } from '@fileterm/core'
+import type { ConnectionProfile, ConnectionFolder } from '@kimiterminal/core'
 import { useState, useMemo, useRef, useEffect, type DragEvent } from 'react'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'
 import { t } from '../../i18n'
@@ -439,8 +438,8 @@ export function ConnectionManagerModal({
       <div key={node.id}>
         <div
           className={`manager-row ${isFolder ? 'folder-row' : ''} ${dropClass} ${isDragging ? 'dragging' : ''}`}
-          data-fileterm-sort-id={node.id}
-          data-fileterm-sort-kind={isFolder ? 'folder' : 'profile'}
+          data-kimiterminal-sort-id={node.id}
+          data-kimiterminal-sort-kind={isFolder ? 'folder' : 'profile'}
           draggable={false}
           onPointerDown={(event) => {
             if (!targetsNestedManagerControl(event)) {
@@ -683,8 +682,8 @@ export function ConnectionManagerModal({
                 item.id === 'all' ? 'root-drop-target' : ''
               } ${item.id === 'all' && dragOverId === 'all' ? 'drag-over' : ''}`}
               type="button"
-              data-fileterm-sort-id={item.id}
-              data-fileterm-sort-kind={item.id === 'all' ? 'root' : 'folder'}
+              data-kimiterminal-sort-id={item.id}
+              data-kimiterminal-sort-kind={item.id === 'all' ? 'root' : 'folder'}
               onClick={() => setActiveFolderId(item.id)}
               onContextMenu={
                 item.id === 'all'

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn rename_file<T: TokioTlsStream + Send>(
     ftp: &mut ImplAsyncFtpStream<T>,
     source: &str,

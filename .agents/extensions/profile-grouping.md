@@ -45,7 +45,7 @@ export interface BaseProfile extends BaseEntity {
 
 ## 4. 实施步骤
 
-1. **Model 层**：在 `@fileterm/core` 引入 `ConnectionFolder` 模型，并在 `BaseProfile` 中添加 `parentId` 和 `order`。
+1. **Model 层**：在 `@kimiterminal/core` 引入 `ConnectionFolder` 模型，并在 `BaseProfile` 中添加 `parentId` 和 `order`。
 2. **Storage 层**：在 `apps/tauri/src-tauri/src/services/profile_ops/` 中让 profile 存储服务能存取含有 folder 节点的数据结构，或者专门维护一份 `folders.json`，但推荐存在一起（`profiles.json` -> `entities.json`，或在现有的 `profiles` 数组里混合存放 `folder`）。
 3. **IPC 层**：
    - `createFolder(name, parentId)`

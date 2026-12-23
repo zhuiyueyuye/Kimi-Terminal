@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { IDisposable, Terminal } from '@xterm/xterm'
 
 const MAX_SHARED_WIDTHS = 32768

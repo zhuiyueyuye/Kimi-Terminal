@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[derive(Default)]
 pub(crate) struct CopyIoGates(
     tokio::sync::Mutex<std::collections::HashMap<String, std::sync::Weak<tokio::sync::Mutex<()>>>>,

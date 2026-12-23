@@ -1,10 +1,9 @@
-// 本项目由 fileterm 二开而来
 import http from 'node:http'
 
 const MAX_REQUEST_BYTES = 1024 * 1024
 const DEFAULT_HOST = '127.0.0.1'
 const DEFAULT_PORT = 9419
-const DEFAULT_API_KEY = 'fileterm-fixture-key'
+const DEFAULT_API_KEY = 'kimiterminal-fixture-key'
 const DEFAULT_CHUNK_DELAY_MS = 320
 const MAX_CHUNK_DELAY_MS = 10_000
 const ONE_TIME_MODES_LIMIT = 200
@@ -19,13 +18,13 @@ function readPositiveInteger(name, fallback, maximum = Number.MAX_SAFE_INTEGER) 
   return parsed
 }
 
-const host = process.env.FILETERM_AI_FIXTURE_HOST?.trim() || DEFAULT_HOST
-const port = readPositiveInteger('FILETERM_AI_FIXTURE_PORT', DEFAULT_PORT, 65_535)
-const apiKey = process.env.FILETERM_AI_FIXTURE_API_KEY?.trim() || DEFAULT_API_KEY
-const chunkDelayMs = readPositiveInteger('FILETERM_AI_FIXTURE_DELAY_MS', DEFAULT_CHUNK_DELAY_MS, MAX_CHUNK_DELAY_MS)
+const host = process.env.KIMITERMINAL_AI_FIXTURE_HOST?.trim() || DEFAULT_HOST
+const port = readPositiveInteger('KIMITERMINAL_AI_FIXTURE_PORT', DEFAULT_PORT, 65_535)
+const apiKey = process.env.KIMITERMINAL_AI_FIXTURE_API_KEY?.trim() || DEFAULT_API_KEY
+const chunkDelayMs = readPositiveInteger('KIMITERMINAL_AI_FIXTURE_DELAY_MS', DEFAULT_CHUNK_DELAY_MS, MAX_CHUNK_DELAY_MS)
 
 if (host !== '127.0.0.1' && host !== '::1' && host !== 'localhost') {
-  throw new Error('FILETERM_AI_FIXTURE_HOST 只能使用 loopback 地址，防止 fixture 意外暴露到网络。')
+  throw new Error('KIMITERMINAL_AI_FIXTURE_HOST 只能使用 loopback 地址，防止 fixture 意外暴露到网络。')
 }
 
 const completedOneTimeModes = new Set()
@@ -132,8 +131,8 @@ function responseText(mode) {
       '| Raw HTML | omitted |',
       '| `javascript:` link | inactive |',
       '',
-      '<img src="https://example.com/fixture.png" onerror="window.filetermMarkdownExecuted = true">',
-      '[unsafe link](javascript:window.filetermMarkdownExecuted=true)'
+      '<img src="https://example.com/fixture.png" onerror="window.kimiterminalMarkdownExecuted = true">',
+      '[unsafe link](javascript:window.kimiterminalMarkdownExecuted=true)'
     ].join('\n')
   }
   return 'Fixture response received. Streaming, usage reporting, and local history can be verified with this deterministic reply.'
@@ -191,10 +190,10 @@ function streamCompletion(request, response, { mode, model, promptLength }) {
             tool_calls: [
               {
                 index: 0,
-                id: 'call-fileterm-fixture',
+                id: 'call-kimiterminal-fixture',
                 type: 'function',
                 function: {
-                  name: 'fileterm_execute_remote_command',
+                  name: 'kimiterminal_execute_remote_command',
                   arguments: JSON.stringify({ command })
                 }
               }
@@ -204,13 +203,13 @@ function streamCompletion(request, response, { mode, model, promptLength }) {
           index: 0
         }
       ],
-      id: 'fileterm-fixture-tool-call',
+      id: 'kimiterminal-fixture-tool-call',
       model,
       object: 'chat.completion.chunk'
     })
     writeSse(response, {
       choices: [{ delta: {}, finish_reason: 'tool_calls', index: 0 }],
-      id: 'fileterm-fixture-tool-call',
+      id: 'kimiterminal-fixture-tool-call',
       model,
       object: 'chat.completion.chunk',
       usage: { completion_tokens: 1, prompt_tokens: Math.max(1, Math.ceil(promptLength / 4)) }
@@ -233,7 +232,7 @@ function streamCompletion(request, response, { mode, model, promptLength }) {
     if (index < chunks.length) {
       writeSse(response, {
         choices: [{ delta: { content: chunks[index] }, finish_reason: null, index: 0 }],
-        id: 'fileterm-fixture-stream',
+        id: 'kimiterminal-fixture-stream',
         model,
         object: 'chat.completion.chunk'
       })
@@ -244,7 +243,7 @@ function streamCompletion(request, response, { mode, model, promptLength }) {
 
     writeSse(response, {
       choices: [{ delta: {}, finish_reason: 'stop', index: 0 }],
-      id: 'fileterm-fixture-stream',
+      id: 'kimiterminal-fixture-stream',
       model,
       object: 'chat.completion.chunk',
       usage: { completion_tokens: Math.max(1, chunks.length), prompt_tokens: Math.max(1, Math.ceil(promptLength / 4)) }
@@ -258,7 +257,7 @@ function streamCompletion(request, response, { mode, model, promptLength }) {
 }
 
 function handleCompletion(request, response, payload) {
-  const model = typeof payload?.model === 'string' && payload.model.trim() ? payload.model.trim() : 'fileterm-fixture'
+  const model = typeof payload?.model === 'string' && payload.model.trim() ? payload.model.trim() : 'kimiterminal-fixture'
   const prompt = latestUserMessage(payload?.messages)
   const hasTools = Array.isArray(payload?.tools) && payload.tools.length > 0
   const requested = requestedMode(prompt, hasTools)
@@ -291,7 +290,7 @@ function handleCompletion(request, response, payload) {
   if (!payload?.stream) {
     sendJson(response, 200, {
       choices: [{ finish_reason: 'stop', index: 0, message: { content: 'OK', role: 'assistant' } }],
-      id: 'fileterm-fixture-test',
+      id: 'kimiterminal-fixture-test',
       model,
       object: 'chat.completion',
       usage: { completion_tokens: 1, prompt_tokens: 3, total_tokens: 4 }
@@ -305,7 +304,7 @@ function handleCompletion(request, response, payload) {
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url ?? '/', `http://${host}:${port}`)
   if (request.method === 'GET' && url.pathname === '/healthz') {
-    sendJson(response, 200, { ok: true, service: 'fileterm-ai-copilot-fixture' })
+    sendJson(response, 200, { ok: true, service: 'kimiterminal-ai-copilot-fixture' })
     return
   }
   if (request.method !== 'POST' || url.pathname !== '/v1/chat/completions') {

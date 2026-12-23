@@ -1,9 +1,8 @@
-/* 本项目由 fileterm 二开而来 */
 /* Dracula Dark reference tokens.
  * Palette source and attribution: docs/quality/iterm2-color-scheme-attribution.md.
  */
 
-:root[data-theme='fileterm-dark'][data-theme-preset='iterm2-dracula'] {
+:root[data-theme='kimiterminal-dark'][data-theme-preset='iterm2-dracula'] {
   --ref-surface-canvas: #282a36;
   --ref-surface-sidebar: #32343f;
   --ref-surface-panel: #32343f;

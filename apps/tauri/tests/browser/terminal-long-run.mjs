@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, requestAnimationFrame, MutationObserver */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -12,11 +11,11 @@ import { loadTypeScript } from './helpers/load-typescript.mjs'
 const root = fileURLToPath(new URL('../../../../', import.meta.url)).replace(/\/$/, '')
 const require = createRequire(import.meta.url)
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const baseline = process.env.FILETERM_PERF_BASELINE === '1'
-const renderer = process.env.FILETERM_SOAK_RENDERER || 'dom'
-assert.ok(['dom', 'webgl'].includes(renderer), 'FILETERM_SOAK_RENDERER must be dom or webgl')
-const durationMs = Number(process.env.FILETERM_SOAK_MS || 60000)
-const baselineDirectory = baseline ? mkdtempSync(join(tmpdir(), 'fileterm-perf-baseline-')) : null
+const baseline = process.env.KIMITERMINAL_PERF_BASELINE === '1'
+const renderer = process.env.KIMITERMINAL_SOAK_RENDERER || 'dom'
+assert.ok(['dom', 'webgl'].includes(renderer), 'KIMITERMINAL_SOAK_RENDERER must be dom or webgl')
+const durationMs = Number(process.env.KIMITERMINAL_SOAK_MS || 60000)
+const baselineDirectory = baseline ? mkdtempSync(join(tmpdir(), 'kimiterminal-perf-baseline-')) : null
 assert.ok(Number.isFinite(durationMs) && durationMs >= 1000)
 const browser = await (process.env.PLAYWRIGHT_ENGINE === 'webkit' ? webkit : chromium).launch({
   headless: true,
@@ -53,7 +52,7 @@ try {
         path,
         execFileSync(
           'git',
-          ['show', `${process.env.FILETERM_PERF_BASELINE_REF || 'HEAD'}:apps/tauri/src/renderer/${file}.ts`],
+          ['show', `${process.env.KIMITERMINAL_PERF_BASELINE_REF || 'HEAD'}:apps/tauri/src/renderer/${file}.ts`],
           { cwd: root }
         )
       )

@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
-import type { FileTermDesktopApi } from '@fileterm/core'
+import type { KimiTerminalDesktopApi } from '@kimiterminal/core'
 
-export type DiagnosticLogLevel = Parameters<FileTermDesktopApi['writeDiagnosticLog']>[0]
+export type DiagnosticLogLevel = Parameters<KimiTerminalDesktopApi['writeDiagnosticLog']>[0]
 
 export const DIAGNOSTIC_SCOPES = {
   workspace: 'renderer:workspace',
@@ -17,7 +16,7 @@ export function writeDiagnosticLog(
   level: DiagnosticLogLevel,
   scope: DiagnosticScope,
   message: string,
-  api: FileTermDesktopApi | undefined = window.fileterm
+  api: KimiTerminalDesktopApi | undefined = window.kimiterminal
 ): void {
   try {
     void api?.writeDiagnosticLog(level, scope, message).catch(() => undefined)

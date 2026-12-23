@@ -4,13 +4,13 @@
 
 ## SSH keyboard-interactive
 
-FileTerm 的「Keyboard-interactive / MFA」会在服务端实际发出 challenge 后弹出逐项输入框。它不会把保存的密码重复填入 OTP/MFA 提示。
+KimiTerminal 的「Keyboard-interactive / MFA」会在服务端实际发出 challenge 后弹出逐项输入框。它不会把保存的密码重复填入 OTP/MFA 提示。
 
 可用带 PAM keyboard-interactive 的 SSH 测试机验证；仅开启 `PasswordAuthentication` 的服务器不会发 challenge，应选择「密码」认证而非本模式。登录失败时先确认服务端 `sshd_config` 中启用了 `KbdInteractiveAuthentication yes`。
 
 ## SOCKS5 / HTTP 代理
 
-启动临时 HTTP CONNECT 代理或 SOCKS5 代理后，在连接的「代理服务器」页填写本机端口。验证标准：代理停止时 FileTerm 明确显示代理错误；代理启动时 SSH/Telnet 可连接目标。
+启动临时 HTTP CONNECT 代理或 SOCKS5 代理后，在连接的「代理服务器」页填写本机端口。验证标准：代理停止时 KimiTerminal 明确显示代理错误；代理启动时 SSH/Telnet 可连接目标。
 
 ## 隧道
 
@@ -32,7 +32,7 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 ## Serial
 
-FileTerm 当前已经有串口连接，串口会话是终端型连接，不提供远程文件面板，但提供独立的 Raw、XMODEM、YMODEM、ZMODEM 和 Kermit 文件传输面板。连接配置会通过 Rust bridge 扫描系统串口并显示设备名/USB 信息，但扫描结果不代表设备一定能打开；仍然保留手动填写路径的能力。最容易验证终端和协议传输的方法是准备一个 USB 转串口模块，并把两个串口的 `TX` 与 `RX` 交叉连接、`GND` 对接；不要把电源脚直接短接。两端都使用 `115200 / 8 数据位 / 1 停止位 / 无校验 / 无流控`，传输协议两端必须选择相同模式。
+KimiTerminal 当前已经有串口连接，串口会话是终端型连接，不提供远程文件面板，但提供独立的 Raw、XMODEM、YMODEM、ZMODEM 和 Kermit 文件传输面板。连接配置会通过 Rust bridge 扫描系统串口并显示设备名/USB 信息，但扫描结果不代表设备一定能打开；仍然保留手动填写路径的能力。最容易验证终端和协议传输的方法是准备一个 USB 转串口模块，并把两个串口的 `TX` 与 `RX` 交叉连接、`GND` 对接；不要把电源脚直接短接。两端都使用 `115200 / 8 数据位 / 1 停止位 / 无校验 / 无流控`，传输协议两端必须选择相同模式。
 
 串口的「终端」页还支持以下设备侧常用选项：
 
@@ -49,12 +49,12 @@ FileTerm 当前已经有串口连接，串口会话是终端型连接，不提�
 - Linux：使用 `/dev/ttyUSB*` 或 `/dev/ttyACM*`；权限不足时将当前用户加入 `dialout` 组并重新登录。没有实体设备时，可以用 Linux 虚拟串口对：
 
   ```bash
-  socat -d -d pty,raw,echo=0,link=/tmp/fileterm-ttyA pty,raw,echo=0,link=/tmp/fileterm-ttyB
+  socat -d -d pty,raw,echo=0,link=/tmp/kimiterminal-ttyA pty,raw,echo=0,link=/tmp/kimiterminal-ttyB
   ```
 
-  然后在 FileTerm 连接 `/tmp/fileterm-ttyA`，用另一个终端或串口工具打开 `/tmp/fileterm-ttyB` 回显数据。仓库中的 `virtual_pty_round_trip_exercises_the_real_serial_stack` 也会在 Linux CI 中验证这一链路。
+  然后在 KimiTerminal 连接 `/tmp/kimiterminal-ttyA`，用另一个终端或串口工具打开 `/tmp/kimiterminal-ttyB` 回显数据。仓库中的 `virtual_pty_round_trip_exercises_the_real_serial_stack` 也会在 Linux CI 中验证这一链路。
 
-- Windows：设备管理器中查看端口号，填写 `COM3`；两位数端口直接填写 `COM10`，不需要 `\\.\` 前缀。没有实体设备时，需要安装虚拟 COM 对软件，再把两个成对端口分别填入两个 FileTerm 标签。
+- Windows：设备管理器中查看端口号，填写 `COM3`；两位数端口直接填写 `COM10`，不需要 `\\.\` 前缀。没有实体设备时，需要安装虚拟 COM 对软件，再把两个成对端口分别填入两个 KimiTerminal 标签。
 
 补充验证发送与接收并发：为发送端设置逐字符延迟，发送一段较长文本，同时让对端持续
 输出状态行。发送尚未完成时应已收到状态行；关闭连接应取消发送，不等待对端读完数据。

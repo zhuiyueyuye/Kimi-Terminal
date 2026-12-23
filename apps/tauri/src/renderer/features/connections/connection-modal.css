@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 /* Light forms use persistent surfaces; hover overlays cannot serve as a
    window background when the native WebView supports transparency. */
 :root[data-theme*='light'] .modal-card.ssh-modal .ssh-modal-nav {

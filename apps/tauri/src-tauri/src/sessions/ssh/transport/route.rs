@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 const MAX_SSH_JUMP_HOSTS: usize = 8;
 
 fn apply_legacy_connection_overrides(profile: &mut Value) {

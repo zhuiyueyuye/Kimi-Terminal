@@ -1,13 +1,12 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
   ConnectionFolder,
   ConnectionFormMode,
   ConnectionProfile,
   CreateProfileInput,
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   SshConnectionDefaults
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { defaultForm, profileToForm } from '../app/app-data'
 import { t } from '../i18n'
 import { invalidateChangedConnectionHostTrust } from './connection-host-trust'
@@ -18,7 +17,7 @@ export type WindowCloseConfirmState = {
 }
 
 type UseWorkspaceModalsOptions = {
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   folders: ConnectionFolder[]
   formWindowMode: ConnectionFormMode
   formWindowProfileId: string | null

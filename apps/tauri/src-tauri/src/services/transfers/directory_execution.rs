@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn same_transfer_identity(current: &TransferFileIdentity, expected: &TransferFileIdentity) -> bool {
     current.size == expected.size
         && match (current.modified_at, expected.modified_at) {
@@ -443,7 +442,7 @@ async fn replace_local_file(partial: &Path, destination: &Path) -> Result<(), Ap
     .await
     .map_err(transfer_error)?;
     let backup = destination.with_file_name(format!(
-        "{}.fileterm-backup-{}",
+        "{}.kimiterminal-backup-{}",
         task_name(&destination.to_string_lossy()),
         uuid::Uuid::new_v4()
     ));

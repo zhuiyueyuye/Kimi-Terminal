@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Copilot tool execution loop and chat request runtime.
 async fn execute_copilot_tool_call(
     app: &AppHandle,

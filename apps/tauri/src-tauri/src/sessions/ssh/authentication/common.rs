@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum KeyboardInteractiveMode {
     /// A previous password/key/agent factor succeeded. Do not reuse its

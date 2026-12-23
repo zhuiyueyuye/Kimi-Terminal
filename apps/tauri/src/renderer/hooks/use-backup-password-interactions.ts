@@ -1,9 +1,8 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { BackupPasswordRequest, FileTermDesktopApi } from '@fileterm/core'
+import type { BackupPasswordRequest, KimiTerminalDesktopApi } from '@kimiterminal/core'
 
 export type UseBackupPasswordInteractionsOptions = {
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   onError(scope: string, error: unknown): void
 }
 

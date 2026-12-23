@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import type { PaneNode, SessionSnapshot, WorkspaceTab } from '@fileterm/core'
+import type { PaneNode, SessionSnapshot, WorkspaceTab } from '@kimiterminal/core'
 import { TerminalView } from '../../components/terminal-view'
 import { t } from '../../i18n'
 import { CloseButton } from '../common/close-button'

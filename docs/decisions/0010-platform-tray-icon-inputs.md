@@ -6,7 +6,7 @@ Accepted（2026-09-19；2026-10-23 更新高清应用图标来源）
 
 ## 背景
 
-FileTerm 的 tray 在 macOS、Windows 和 Linux 上由不同的原生后端渲染。macOS 需要独立的单色 Template 图标；Windows tray 使用 256px、Linux tray 使用 32px 的 8-bit RGBA PNG。Windows 桌面快捷方式使用包含多尺寸图层的 ICO，运行时窗口与任务栏使用 1024px 图像。
+KimiTerminal 的 tray 在 macOS、Windows 和 Linux 上由不同的原生后端渲染。macOS 需要独立的单色 Template 图标；Windows tray 使用 256px、Linux tray 使用 32px 的 8-bit RGBA PNG。Windows 桌面快捷方式使用包含多尺寸图层的 ICO，运行时窗口与任务栏使用 1024px 图像。
 
 Tauri 会把 Linux bundle 配置中第一张 PNG 嵌入为原始像素缓冲。若 PNG 是 16-bit RGBA，32×32 图会携带 8192 字节，而 tray 后端只接受 4096 字节的 32bpp 数据。将 `default_window_icon()` 直接交给 Linux tray 会使应用在 setup hook 中失败，影响所有 Linux 安装包，包括 `.AppImage`、`.deb`、`.rpm` 和 Pacman 包。
 

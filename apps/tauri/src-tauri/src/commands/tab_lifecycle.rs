@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Reconnect, disconnect, close, and local terminal commands.
 #[tauri::command]
 pub async fn app_reconnect_tab(

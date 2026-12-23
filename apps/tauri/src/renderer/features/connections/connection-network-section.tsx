@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { CreateProfileInput, SshProfile } from '@fileterm/core'
+import type { CreateProfileInput, SshProfile } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import './ssh-jump-route.css'
 import { AppIcon } from '../common/app-icon'

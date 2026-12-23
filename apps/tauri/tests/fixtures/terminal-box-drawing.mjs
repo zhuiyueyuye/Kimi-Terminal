@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 const esc = '\x1b'
 const tables = [
   [
@@ -18,7 +17,7 @@ const tables = [
 ]
 const print = () => {
   const rows = [
-    'FileTerm native box-drawing QA',
+    'KimiTerminal native box-drawing QA',
     ...tables[0],
     '',
     ...tables[1].map((row, i) => `${row}   ${tables[2][i]}   ${tables[3][i]}`),

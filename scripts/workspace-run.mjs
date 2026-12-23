@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -60,7 +59,7 @@ for (const workspaceDir of workspaceDirs) {
   try {
     await runScript(workspaceDir, script)
   } catch (error) {
-    console.error(`[FileTerm] ${error.message}`)
+    console.error(`[KimiTerminal] ${error.message}`)
     process.exit(1)
   }
 }

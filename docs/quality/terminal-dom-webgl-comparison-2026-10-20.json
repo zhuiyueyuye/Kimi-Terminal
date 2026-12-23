@@ -11,7 +11,7 @@
   "xtermVersion": "6.0.0",
   "addonVersion": "0.19.0",
   "rawSamplesSha256": "8b3adb6b6d361bfa2af350d41712a1a37cdf497ac5cd025d76c7575d42751c23",
-  "rawSamplesFile": "fileterm-renderer-comparison-full.json",
+  "rawSamplesFile": "kimiterminal-renderer-comparison-full.json",
   "groups": [
     {
       "slowdown": 1,

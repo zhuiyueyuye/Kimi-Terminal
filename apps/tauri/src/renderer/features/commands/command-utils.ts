@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { CommandFolder, CommandTemplate } from '@fileterm/core'
+import type { CommandFolder, CommandTemplate } from '@kimiterminal/core'
 
 export function sortByOrder<T extends { order?: number; name: string }>(items: T[]) {
   return [...items].sort((left, right) => {

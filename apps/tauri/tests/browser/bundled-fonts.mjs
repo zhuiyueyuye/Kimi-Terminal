@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global document, window */
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -60,7 +59,7 @@ try {
       canvas.font = `20px ${family}`
       return canvas.measureText('Hello WWW 0123').width
     }
-    const absent = 'FileTerm Missing Test Font 932731'
+    const absent = 'KimiTerminal Missing Test Font 932731'
     const fallbackWidth = width(window.fontStacks.configuredFontStack(absent, 'code'))
     const bundledWidth = width('"JetBrains Mono"')
     const macFonts = window.fontStacks.systemFontAvailability('darwin')
@@ -110,7 +109,7 @@ try {
   )
   assert.ok(result.monoStack.startsWith('ui-monospace,'), 'SF Mono must use the system generic font entry')
   assert.ok(result.uiStack.startsWith('system-ui,'), 'SF Pro must use the system generic font entry')
-  // FileTerm on macOS uses WebKit. Chrome does not resolve ui-monospace in a
+  // KimiTerminal on macOS uses WebKit. Chrome does not resolve ui-monospace in a
   // family list consistently, and the browser build disables Apple presets.
   if (process.env.PLAYWRIGHT_ENGINE === 'webkit') {
     assert.equal(result.systemMonoWidth, result.genericMonoWidth, 'SF Mono selection must use system mono metrics')

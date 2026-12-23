@@ -1,4 +1,3 @@
-/* 本项目由 fileterm 二开而来 */
 :root:is([data-theme-base='codex'], [data-theme-preset^='iterm2-'])
   .fs-file-table
   tbody

@@ -1,18 +1,18 @@
-# FileTerm Design Guide
+# KimiTerminal Design Guide
 
-本文档记录当前 FileTerm 工作台页面的设计语言。它不是营销页规范，而是桌面远程工作台的产品界面规范，用来指导后续终端、系统信息、文件管理、命令输入和多标签工作区的 UI 改动。
+本文档记录当前 KimiTerminal 工作台页面的设计语言。它不是营销页规范，而是桌面远程工作台的产品界面规范，用来指导后续终端、系统信息、文件管理、命令输入和多标签工作区的 UI 改动。
 
 ## 基础颜色设置
 
 Solarized 和 Gruvbox 浅色使用暖米色的侧栏、列表、输入框及浮层层次；主题预设的计算颜色读取为可保存的十六进制值，避免混合色回退成纯白。所有主题的标题栏左侧品牌区与主侧栏共用同一背景语义值。
 
 - 独立提供侧栏与工具栏背景、输入框与按钮背景、自绘菜单背景；主题值通过 core/Rust 配置保存，经过参考变量和语义变量进入组件。
-- FileTerm 深色默认分别为 #242424、#1A1A1A、#1E2024。浮层与悬停灰阶统一为 #303030；旧 #2A2A2A / #2E2E2E 表面颜色与 UI 覆盖值在读取时迁移。
+- KimiTerminal 深色默认分别为 #242424、#1A1A1A、#1E2024。浮层与悬停灰阶统一为 #303030；旧 #2A2A2A / #2E2E2E 表面颜色与 UI 覆盖值在读取时迁移。
 - 旧自定义主题缺少新字段时保留派生行为；各主题的深浅色颜色独立保存。
 
 ## 1. Design Direction
 
-FileTerm 的视觉目标是：像原生桌面工具一样安静、清晰、密集、可靠。页面应优先服务长期使用和快速扫读，而不是展示感。
+KimiTerminal 的视觉目标是：像原生桌面工具一样安静、清晰、密集、可靠。页面应优先服务长期使用和快速扫读，而不是展示感。
 
 核心关键词：
 
@@ -120,7 +120,7 @@ tokens -> theme vars -> component skins -> terminal colors
 
 ## 5. Surfaces And Borders
 
-FileTerm 的层级主要靠边界，不靠重装饰。
+KimiTerminal 的层级主要靠边界，不靠重装饰。
 
 - 外层区域：浅灰背景 + 1px 边线。
 - 面板：白色背景 + 1px border，必要时使用非常弱的阴影。
@@ -182,7 +182,7 @@ macOS 主窗口使用 AppKit 原生红黄绿按钮，以下参数是 Beta 9 已�
 | 左侧起点参考            |           20pt | 按 14pt 基准定位中心，实际 frame 由 AppKit 决定                                    |
 | 中心间距                |           23pt | 关闭/最小化/缩放按钮的中心间距                                                     |
 | 三个按钮中心的 `x`      | 27 / 50 / 73pt | 横向位置及原生按钮尺寸不随 WebView 界面缩放                                        |
-| `FileTerm` 字标         |           16px | Tauri/macOS 专用基线不额外下移（相对 renderer 基线 0px）                           |
+| `KimiTerminal` 字标         |           16px | Tauri/macOS 专用基线不额外下移（相对 renderer 基线 0px）                           |
 
 这些值是设计规格，不是 Debug/Release 补偿值。主窗口在 macOS 上隐藏创建，Rust 在首次显示前读取 `NSWindow` 真实 frame 与保存的界面缩放，并经 `NSView` 坐标转换写入 AppKit 原生按钮；renderer 应用 UI 偏好并提交首屏后才通过 Tauri bridge 显示窗口，避免透明材质先于主页露出。原生标题栏容器与按钮垂直中心跟随缩放后的 renderer 顶栏；改变界面缩放或紧凑标签栏时主动校准；原生窗口与标题栏布局通知同步维护几何，全屏恢复不再依赖延迟定时器。窗口捕获时系统共享指示器也须与顶栏垂直居中，使用系统原生布局，不绘制替代控件。`tauri*.conf.json` 不得再保存 traffic-light 坐标，Rust 也不得根据 `debug_assertions` 添加垂直偏移。renderer 仅负责 36px（紧凑）或 48px 基准顶栏和字标，不绘制或伪造红黄绿按钮。
 
@@ -225,8 +225,8 @@ macOS 主窗口使用 AppKit 原生红黄绿按钮，以下参数是 Beta 9 已�
 
 - 底部文件面板默认高度约 300px。
 - 本地和远程文件列表左右分栏，列头固定浅灰背景。
-- FileTerm 保留列表斑马纹；Codex 和打包主题预设的文件、进程、磁盘与系统表格统一使用主题面板底色，悬停和选中仍显示反馈。
-- 非 FileTerm 主题的远程路径栏、筛选栏和左右表头使用较深的主题层级：暗色为画布底色，浅色为悬停表面色。
+- KimiTerminal 保留列表斑马纹；Codex 和打包主题预设的文件、进程、磁盘与系统表格统一使用主题面板底色，悬停和选中仍显示反馈。
+- 非 KimiTerminal 主题的远程路径栏、筛选栏和左右表头使用较深的主题层级：暗色为画布底色，浅色为悬停表面色。
 - 文件工具栏可以切换左侧显示：默认本地文件列表，或远程目录树；选择通过 UI state 保存。远程目录树支持按需展开、键盘导航和定位当前目录，点击节点联动右侧文件列表。
 - 目录树模式的远程路径栏与筛选栏横跨两栏，树标题与右侧表头对齐；树节点和文件列表均使用 24px 行高与相同等宽字体，保留独立滚动。
 - 路径、大小、类型、修改时间、权限、owner/group 均按表格列处理。
@@ -288,14 +288,14 @@ Don't:
 主要样式入口：
 
 - `apps/tauri/src/renderer/styles/themes/tokens.css`
-- `apps/tauri/src/renderer/styles/themes/fileterm-light.css`
-- `apps/tauri/src/renderer/styles/themes/fileterm-dark.css`
+- `apps/tauri/src/renderer/styles/themes/kimiterminal-light.css`
+- `apps/tauri/src/renderer/styles/themes/kimiterminal-dark.css`
 - `apps/tauri/src/renderer/styles/features/component-skins.css`
 - `apps/tauri/src/renderer/styles/features/shell.css`
 - `apps/tauri/src/renderer/styles/features/session.css`
 - `apps/tauri/src/renderer/styles/features/workstation-skin.css`
 
-`fileterm-dark.css` 和 `fileterm-light.css`（兼容 `default-dark.css`/`default-light.css` 历史别名）只保存主题 token；两套主题原先的组件选择器规则统一位于 `component-skins.css`。该文件在主题 token 之后、全局和业务 feature 样式之前加载，保留暗/亮规则原有的作用域与级联顺序。新增规则应优先写入对应 feature CSS，并使用语义变量；不要再把组件选择器放回主题 token 文件。
+`kimiterminal-dark.css` 和 `kimiterminal-light.css`（兼容 `default-dark.css`/`default-light.css` 历史别名）只保存主题 token；两套主题原先的组件选择器规则统一位于 `component-skins.css`。该文件在主题 token 之后、全局和业务 feature 样式之前加载，保留暗/亮规则原有的作用域与级联顺序。新增规则应优先写入对应 feature CSS，并使用语义变量；不要再把组件选择器放回主题 token 文件。
 
 新增 UI 时按以下顺序落地：
 

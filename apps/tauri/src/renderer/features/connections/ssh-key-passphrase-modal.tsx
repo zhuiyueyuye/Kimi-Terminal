@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { FormDialogBody } from '../../components/common/dialog/form-dialog-body'
 import { useEffect, useState } from 'react'
-import type { SshKeyPassphrasePromptRequest } from '@fileterm/core'
+import type { SshKeyPassphrasePromptRequest } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { CloseButton } from '../common/close-button'
 import { SelectionControl } from '../common/selection-control'

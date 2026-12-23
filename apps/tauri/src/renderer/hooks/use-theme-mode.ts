@@ -1,11 +1,10 @@
-// 本项目由 fileterm 二开而来
 import { useEffect } from 'react'
-import type { ThemeConfig } from '@fileterm/core'
+import type { ThemeConfig } from '@kimiterminal/core'
 import { applyThemeVariables, clearThemeVariables, type ThemeMode } from '../app/theme-config'
 
 export type { ThemeMode } from '../app/theme-config'
 
-export function useThemeMode(themeName: ThemeMode = 'fileterm-dark', themeConfig?: ThemeConfig) {
+export function useThemeMode(themeName: ThemeMode = 'kimiterminal-dark', themeConfig?: ThemeConfig) {
   useEffect(() => {
     applyThemeVariables(themeName, themeConfig)
     return () => {

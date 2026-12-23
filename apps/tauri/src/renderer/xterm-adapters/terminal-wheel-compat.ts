@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { Terminal } from '@xterm/xterm'
 
 export type PinchGestureEvent = Event & { scale?: number }

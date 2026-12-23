@@ -1,4 +1,3 @@
-# 本项目由 fileterm 二开而来
 param(
   [Parameter(Mandatory = $true)][int]$RootPid,
   [Parameter(Mandatory = $true)][string]$OutputPath,
@@ -32,7 +31,7 @@ for ($sample = 0; $sample -lt $Samples; $sample += 1) {
       $process = Get-Process -Id $processId -ErrorAction SilentlyContinue
       if ($process) {
         $item = $byPid[$processId]
-        $role = if ($item.Name -eq 'fileterm.exe') { 'fileterm' } elseif ($item.CommandLine -match '--type=([^ ]+)') { $Matches[1] } else { 'browser' }
+        $role = if ($item.Name -eq 'kimiterminal.exe') { 'kimiterminal' } elseif ($item.CommandLine -match '--type=([^ ]+)') { $Matches[1] } else { 'browser' }
         [pscustomobject]@{
           pid = $processId
           role = $role

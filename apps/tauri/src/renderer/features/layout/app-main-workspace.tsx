@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来。
 import './app-main-workspace.css'
 import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react'
-import { DEFAULT_UI_ZOOM_PERCENT, MAX_UI_ZOOM_PERCENT, MIN_UI_ZOOM_PERCENT, UI_ZOOM_PERCENT_STEP } from '@fileterm/core'
+import { DEFAULT_UI_ZOOM_PERCENT, MAX_UI_ZOOM_PERCENT, MIN_UI_ZOOM_PERCENT, UI_ZOOM_PERCENT_STEP } from '@kimiterminal/core'
 import { ConnectionSidebar } from './connection-sidebar'
 import { WorkspaceFileHostContext } from './workspace-file-host'
 import { WorkspaceTools } from './workspace-tools'
@@ -532,7 +531,7 @@ export function AppMainWorkspace({ model }: { model: AppViewModel }) {
                 onUpdateConnectionOrder={updateConnectionOrder}
                 onImportConnections={shell.openConnectionImportPreview}
                 onExportConnections={() => {
-                  const request = desktopApi?.exportConnections('fileterm')
+                  const request = desktopApi?.exportConnections('kimiterminal')
                   void request?.then(() => undefined)
                 }}
                 onCreateCommand={(input) => saveCommandTemplate(null, input)}

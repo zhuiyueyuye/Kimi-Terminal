@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
 import './host-group-list.css'
 import { useRef } from 'react'

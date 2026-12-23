@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod tests {
     use base64::Engine;
@@ -490,7 +489,7 @@ mod tests {
             commands.clone(),
         ));
         let root =
-            std::env::temp_dir().join(format!("fileterm-ftp-resume-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-ftp-resume-{}", uuid::Uuid::new_v4()));
         tokio::fs::create_dir_all(&root).await.unwrap();
         let source = root.join("resume.bin");
         tokio::fs::write(&source, b"ab\r\ncdextra logs")
@@ -790,7 +789,7 @@ mod tests {
 
     #[cfg(unix)]
     fn create_ftps_identity() -> (std::path::PathBuf, std::path::PathBuf) {
-        let root = std::env::temp_dir().join(format!("fileterm-ftps-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("kimiterminal-ftps-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         let key = root.join("key.pem");
         let cert = root.join("cert.pem");
@@ -820,7 +819,7 @@ mod tests {
             .arg(&key)
             .args(["-in"])
             .arg(&cert)
-            .args(["-passout", "pass:fileterm-test"])
+            .args(["-passout", "pass:kimiterminal-test"])
             .output()
             .unwrap();
         assert!(
@@ -844,7 +843,7 @@ mod tests {
         let stored = Arc::new(Mutex::new(Vec::new()));
         let server = tokio::spawn(run_minimal_ftp_server(listener, stored.clone()));
         let profile = serde_json::json!({
-            "securityMode": "none", "username": "fileterm", "password": "test",
+            "securityMode": "none", "username": "kimiterminal", "password": "test",
         });
         let mut client = connect_ftp(&profile, "127.0.0.1", port).await.unwrap();
         client_write(&mut client, "/roundtrip.txt", "Tauri FTP", "utf-8")
@@ -870,7 +869,7 @@ mod tests {
             let port = listener.local_addr().unwrap().port();
             let acceptor = suppaftp::async_native_tls::TlsAcceptor::new(
                 tokio::fs::File::open(&identity).await.unwrap(),
-                "fileterm-test",
+                "kimiterminal-test",
             )
             .await
             .unwrap();
@@ -885,7 +884,7 @@ mod tests {
                 .danger_accept_invalid_hostnames(true);
             let profile = serde_json::json!({
                 "securityMode": security_mode,
-                "username": "fileterm",
+                "username": "kimiterminal",
                 "password": "test",
             });
             let mut client = connect_ftp_with_tls_connector(

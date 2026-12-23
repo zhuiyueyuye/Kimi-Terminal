@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { SshKeyMetadata } from '@fileterm/core'
+import type { SshKeyMetadata } from '@kimiterminal/core'
 import type { ReactNode } from 'react'
 import type { ManagerDropPosition } from '../common/manager-drag'
 
@@ -25,7 +24,7 @@ export type SortableItem = { kind: DragItem['kind']; id: string; fallbackOrder: 
 export type DragOverState = { id: string; kind: DragItem['kind']; position: DragPosition }
 
 export function readDraggedItem(value: string): DragItem | null {
-  const match = /^fileterm-ssh-key:(folder|key):(.+)$/.exec(value)
+  const match = /^kimiterminal-ssh-key:(folder|key):(.+)$/.exec(value)
   return match ? { kind: match[1] as DragItem['kind'], id: match[2] } : null
 }
 

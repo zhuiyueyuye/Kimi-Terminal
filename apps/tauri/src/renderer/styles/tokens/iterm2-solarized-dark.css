@@ -1,9 +1,8 @@
-/* 本项目由 fileterm 二开而来 */
 /* Solarized Dark reference tokens.
  * Palette source and attribution: docs/quality/iterm2-color-scheme-attribution.md.
  */
 
-:root[data-theme='fileterm-dark'][data-theme-preset='iterm2-solarized'] {
+:root[data-theme='kimiterminal-dark'][data-theme-preset='iterm2-solarized'] {
   --ref-surface-canvas: #002b36;
   --ref-surface-sidebar: #07303b;
   --ref-surface-panel: #07303b;

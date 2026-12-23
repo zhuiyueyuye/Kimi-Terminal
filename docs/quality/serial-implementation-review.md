@@ -4,7 +4,7 @@
 
 ## 已有能力
 
-FileTerm 已覆盖基本参数、端口枚举和手动路径、UTF-8/GBK 等流式解码、写入/flush 超时与
+KimiTerminal 已覆盖基本参数、端口枚举和手动路径、UTF-8/GBK 等流式解码、写入/flush 超时与
 取消。还提供 Text/Hex、换行转换、本地回显、逐字节/逐行发送延迟、USB 身份匹配重连、
 DTR/RTS/Break、线路状态、RS-485、mark/space parity、Raw/X/Y/ZMODEM/Kermit、宏和循环
 发送，以及串口原始字节日志。

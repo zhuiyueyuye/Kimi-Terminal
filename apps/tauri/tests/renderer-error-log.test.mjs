@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -11,7 +10,7 @@ function fixture(writer) {
   let now = 10000
   const window = {
     location: { search: '?window=file-editor&secret=do-not-log' },
-    fileterm: {
+    kimiterminal: {
       appVersion: '2.2.20',
       platform: 'win32',
       writeDiagnosticLog:
@@ -174,7 +173,7 @@ test('missing bridge, throwing getters, synchronous failures and rejected log wr
       }
     })
   )
-  f.window.fileterm = undefined
+  f.window.kimiterminal = undefined
   assert.doesNotThrow(() => f.reporter.reportRendererError('window-error', 'no bridge'))
 })
 

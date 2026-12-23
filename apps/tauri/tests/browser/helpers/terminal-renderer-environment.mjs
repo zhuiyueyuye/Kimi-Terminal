@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 export function summarizeGpu(gpu) {
   const renderer = gpu.auxAttributes?.glRenderer ?? null
   const status = gpu.featureStatus?.webgl ?? null

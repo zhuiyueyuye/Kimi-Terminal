@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Only connection identity enters this hash, never credentials or display preferences.
 fn monitoring_target_key(profile: &Value, host: &str, port: u16, username: &str) -> Option<String> {
     use sha2::{Digest, Sha256};

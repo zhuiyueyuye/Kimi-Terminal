@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import addIcon from '../../assets/icons/actions/material-add.svg?raw'
 import addCommentIcon from '../../assets/icons/actions/material-add_comment.svg?raw'
 import adminPanelSettingsIcon from '../../assets/icons/security/material-admin_panel_settings.svg?raw'

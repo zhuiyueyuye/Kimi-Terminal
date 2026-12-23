@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { MaterialIcon } from '../../components/common/material-icon/material-icon'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { CommandFolder, CommandTemplate, CommandTemplateInput } from '@fileterm/core'
+import type { CommandFolder, CommandTemplate, CommandTemplateInput } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { extractCommandParams, sortByOrder } from './command-utils'
 import { CommandCodeEditor } from './command-code-editor'

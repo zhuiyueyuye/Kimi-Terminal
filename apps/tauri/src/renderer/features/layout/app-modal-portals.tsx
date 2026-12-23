@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useMemo, useState } from 'react'
 import { SelectionControl } from '../common/selection-control'
 import { ExternalOperationConfirmation } from '../connections/external-operation-confirmation'
@@ -294,7 +293,7 @@ export function AppModalPortals({ model }: { model: AppViewModel }) {
                 onUpdateOrder: updateConnectionOrder,
                 onImportConnections: shell.openConnectionImportPreview,
                 onExportConnections: () => {
-                  const request = desktopApi?.exportConnections('fileterm')
+                  const request = desktopApi?.exportConnections('kimiterminal')
                   void request?.catch((error) => shell.reportError('导出连接', error))
                 }
               }

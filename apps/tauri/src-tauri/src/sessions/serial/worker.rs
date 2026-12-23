@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub fn start_serial_worker(
     tab_id: String,
     profile: Value,

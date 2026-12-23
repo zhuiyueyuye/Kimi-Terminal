@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn file_operation_timeout(profile: &Value) -> Duration {
     seconds_from_profile(
         profile,

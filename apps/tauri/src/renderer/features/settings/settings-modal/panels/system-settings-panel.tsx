@@ -1,13 +1,12 @@
-// 本项目由 fileterm 二开而来。
 import { MaterialIcon } from '../../../../components/common/material-icon/material-icon'
 import { DiagnosticLogSettings } from './diagnostic-log-settings'
-import type { FileTermDesktopApi } from '@fileterm/core'
+import type { KimiTerminalDesktopApi } from '@kimiterminal/core'
 import { type LocaleMessages } from '../../../../i18n'
 import { useSettingsModalContext } from '../context'
 
 type SystemSettingsPanelContext = {
   t: LocaleMessages
-  desktopApi: FileTermDesktopApi | undefined
+  desktopApi: KimiTerminalDesktopApi | undefined
   platformLabel: string
   onOpenLogsDirectory(): void
 }
@@ -19,7 +18,7 @@ export function SystemSettingsPanel() {
     <div className="settings-panel">
       <section className="settings-section">
         <h3>{t.aboutAppInfo}</h3>
-        <p className="about-attribution">Kimi Terminal · 本项目由 fileterm 二开而来</p>
+        <p className="about-attribution">Kimi Terminal ·</p>
         <div className="about-info-list">
           <div className="about-info-item">
             <span className="info-label">{t.versionLabel}</span>

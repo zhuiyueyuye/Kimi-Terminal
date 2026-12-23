@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub fn get_config(app: &AppHandle) -> Result<Value, AppError> {
     Ok(public_config(&read_config(app)?))
 }

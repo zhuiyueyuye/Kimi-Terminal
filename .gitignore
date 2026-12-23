@@ -37,3 +37,4 @@ __pycache__/
 .githooks/
 .workbuddy/
 /docs/quality/terminal-renderer-windows-2026-10-20/*.png
+/**/KimiTerminalData/

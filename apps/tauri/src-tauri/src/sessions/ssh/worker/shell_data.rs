@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 {
     let bytes = data.as_ref();
     let text = stdout_decoder.decode(bytes);

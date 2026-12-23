@@ -12,7 +12,7 @@ Accepted（2026-08-28）
 - 阿里云 Debian 12 是另一台 Linux 主机。本机 `app.log` 已经记录到它完成 `platform=linux` 探测并产生 CPU/内存首个样本；它的问题集中在 SFTP 初始目录的 `READDIR`、服务器响应慢或连接被限制时，文件面板长时间保持 loading。
 - SSH shell 的物理路径和 SFTP subsystem 的可见路径不能互相假设。Serv00 的 shell Home 通常位于 `/usr/home/<user>`；普通 OpenSSH 可能把 SFTP 当前目录解析到 `/home/<user>`；chroot 或群晖服务则可能把用户 Home 直接呈现为 SFTP `/`。
 
-这意味着 FileTerm 不能把 `/volume1`、`/home` 或 shell 登录后的 `/` 当成所有服务器通用的规则。
+这意味着 KimiTerminal 不能把 `/volume1`、`/home` 或 shell 登录后的 `/` 当成所有服务器通用的规则。
 
 ## 官方依据
 
@@ -65,7 +65,7 @@ FreeBSD 暂不注入 Linux 风格的 shell CWD 脚本。项目的 CWD 注入门�
 
 典型结果如下：
 
-| 服务端形态             | shell 侧可能看到的 Home               | SFTP `canonicalize(".")` 可能返回          | FileTerm 行为                                                 |
+| 服务端形态             | shell 侧可能看到的 Home               | SFTP `canonicalize(".")` 可能返回          | KimiTerminal 行为                                                 |
 | ---------------------- | ------------------------------------- | ------------------------------------------ | ------------------------------------------------------------- |
 | Serv00/FreeBSD         | `/usr/home/ddog`                      | `/usr/home/ddog` 或托管服务提供的虚拟 Home | 直接浏览返回路径                                              |
 | Debian 12/普通 OpenSSH | `/home/user`                          | `/home/user`                               | 从用户 Home 开始，不把登录用户带到物理 `/`                    |

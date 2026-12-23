@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Real TerminalView/xterm and sidebar interactions; only the desktop IPC is stubbed.
 /* global window, document */
 import assert from 'node:assert/strict'
@@ -11,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-terminal-sidebar-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-terminal-sidebar-'))
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 await build({
   stdin: {
@@ -80,13 +79,13 @@ try {
     if (message.type() === 'error') errors.push(message.text())
   })
   await page.setContent(
-    '<html data-platform="darwin" data-theme="fileterm-light"><body><div id="root"></div></body></html>'
+    '<html data-platform="darwin" data-theme="kimiterminal-light"><body><div id="root"></div></body></html>'
   )
   await page.evaluate(() => {
     window.writes = []
     window.clipboardReads = 0
     window.clipboardText = 'printf paste-fixture'
-    window.fileterm = {
+    window.kimiterminal = {
       platform: 'darwin',
       getUiPreferences: async () => ({ terminalZoomLocked: false }),
       getUiStateItem: async () => null,

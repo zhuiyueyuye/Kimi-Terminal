@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn read_file<T: TokioTlsStream + Send>(
     ftp: &mut ImplAsyncFtpStream<T>,
     path: &str,
@@ -386,7 +385,7 @@ async fn replace_file_with_policy<T: TokioTlsStream + Send>(
             .map_err(|error| error.to_string())?;
         return Ok(true);
     }
-    let backup = format!("{destination}.fileterm-backup-{}", uuid::Uuid::new_v4());
+    let backup = format!("{destination}.kimiterminal-backup-{}", uuid::Uuid::new_v4());
     let moved_destination = match ftp.rename(destination, backup.as_str()).await {
         Ok(()) => true,
         Err(rename_error) => match ftp.size(destination).await {

@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { RemoteFileCapabilities } from '@fileterm/core'
+import type { RemoteFileCapabilities } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
 import { VerticalScrollbar } from '../common/vertical-scrollbar'

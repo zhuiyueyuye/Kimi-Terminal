@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use core::fmt;
 use std::cell::RefCell;
 use std::fmt::{Debug, Formatter};
@@ -449,7 +448,7 @@ mod tests {
     fn new_kex(server_sshid: &[u8], comware_legacy_gex: bool) -> ClientKex {
         let mut config = Config::default();
         config.comware_legacy_gex = comware_legacy_gex;
-        let client_sshid = SshId::Standard(Cow::Borrowed("SSH-2.0-fileterm"));
+        let client_sshid = SshId::Standard(Cow::Borrowed("SSH-2.0-kimiterminal"));
         ClientKex::new(
             Arc::new(config),
             &client_sshid,

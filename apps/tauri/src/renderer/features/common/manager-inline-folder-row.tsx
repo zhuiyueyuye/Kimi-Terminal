@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useRef, useState, type ReactNode } from 'react'
 import { AppIcon } from './app-icon'
 

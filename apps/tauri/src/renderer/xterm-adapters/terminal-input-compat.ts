@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { TerminalLifecycleRuntime } from '../components/terminal-lifecycle-types'
 
 // Some IMEs can emit the committed composition once through xterm's normal

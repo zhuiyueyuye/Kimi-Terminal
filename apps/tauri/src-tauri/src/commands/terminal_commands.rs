@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Terminal and remote-path opening commands.
 #[tauri::command]
 pub async fn app_open_local_terminal(

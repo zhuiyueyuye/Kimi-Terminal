@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import { mergeSystemMetricsHistory, type SessionMetricsUpdate, type WorkspaceSnapshot } from '@fileterm/core'
+import { mergeSystemMetricsHistory, type SessionMetricsUpdate, type WorkspaceSnapshot } from '@kimiterminal/core'
 
 /** Metrics and full snapshots can arrive through different IPC queues. */
 export function mergeMonitoringSnapshot(current: WorkspaceSnapshot, incoming: WorkspaceSnapshot): WorkspaceSnapshot {

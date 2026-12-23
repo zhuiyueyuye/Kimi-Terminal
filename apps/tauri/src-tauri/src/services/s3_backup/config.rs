@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn command_error(message: impl Into<String>) -> AppError {
     AppError::Command(message.into())
 }

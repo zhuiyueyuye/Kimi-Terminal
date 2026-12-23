@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type {
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   SshCredentialsPromptRequest,
   SshCredentialsInput,
   SshHostVerificationRequest,
@@ -9,7 +8,7 @@ import type {
   SshInteractionRequest,
   SshInteractionResponse,
   SshKeyPassphrasePromptRequest
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { t } from '../i18n'
 import {
   createSshInteractionQueue,
@@ -19,7 +18,7 @@ import {
 } from './ssh-interaction-queue'
 
 export type UseSshInteractionsOptions = {
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   isMainWorkspaceWindow?: boolean
   isConnectionFormWindow?: boolean
   isConnectionFormOpen?: boolean

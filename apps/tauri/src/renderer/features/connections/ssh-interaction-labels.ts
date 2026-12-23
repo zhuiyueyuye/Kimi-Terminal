@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { SshAuthenticationTarget } from '@fileterm/core'
+import type { SshAuthenticationTarget } from '@kimiterminal/core'
 import { t } from '../../i18n'
 
 export function sshAuthenticationTargetLabel(target: SshAuthenticationTarget) {

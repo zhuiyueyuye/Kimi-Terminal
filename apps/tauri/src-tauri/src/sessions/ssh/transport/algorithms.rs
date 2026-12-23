@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// 构造兼容老服务器的算法偏好列表。
 ///
 /// russh 0.62 的 `Preferred::DEFAULT` 注释明确"SHA-1 MAC variants are

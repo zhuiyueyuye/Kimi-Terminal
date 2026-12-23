@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Capture the actual initial shell identity, not the SSH routing username.
 /// Subsequent identities retain that baseline so sudo/su and exit still sync.
 fn observe_shell_user(

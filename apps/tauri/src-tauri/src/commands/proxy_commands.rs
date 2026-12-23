@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[tauri::command]
 pub fn app_list_proxy_profiles(app: AppHandle) -> Result<Vec<serde_json::Value>, AppError> {
     crate::services::proxies::list(&app)

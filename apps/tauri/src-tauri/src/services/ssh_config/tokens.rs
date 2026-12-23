@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! `~`, `%` token and `${ENV}` expansion for path-valued options.
 
 use std::path::{Path, PathBuf};

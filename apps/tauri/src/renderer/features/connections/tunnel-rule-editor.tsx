@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { SshForwardRule } from '@fileterm/core'
+import type { SshForwardRule } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
 import { DropdownSelect } from '../common/dropdown-select'

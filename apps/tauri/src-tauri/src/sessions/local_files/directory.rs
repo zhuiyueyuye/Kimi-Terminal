@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn format_size(bytes: u64) -> String {
     // 统一使用 SI 单位（1000 进制），与 ssh.rs::format_bytes / ftp.rs::format_bytes
     // 保持一致。units 数组必须包含 "B" 前缀，否则循环升级单位时索引会偏移：

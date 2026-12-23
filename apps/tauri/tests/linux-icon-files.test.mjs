@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -12,7 +11,7 @@ const script = join(root, 'scripts/verify-linux-icon-files.py')
 const python = process.platform === 'win32' ? 'python' : 'python3'
 
 test('Linux package verification checks installed launchers and portable AppImage entries', () => {
-  const fixture = mkdtempSync(join(tmpdir(), 'fileterm-package-icons-'))
+  const fixture = mkdtempSync(join(tmpdir(), 'kimiterminal-package-icons-'))
   const put = (path, contents) => {
     const target = join(fixture, path)
     mkdirSync(dirname(target), { recursive: true })
@@ -25,28 +24,28 @@ test('Linux package verification checks installed launchers and portable AppImag
   }
   try {
     for (const [destination, source] of [
-      ['usr/share/pixmaps/fileterm.png', 'app/shared/classic-1024.png'],
-      ['usr/share/pixmaps/com.fileterm.desktop.png', 'app/shared/classic-1024.png'],
-      ['usr/share/icons/hicolor/32x32/apps/fileterm.png', 'app/linux/32x32.png'],
-      ['usr/share/icons/hicolor/128x128/apps/fileterm.png', 'app/linux/128x128.png'],
-      ['usr/share/icons/hicolor/256x256@2/apps/fileterm.png', 'app/linux/128x128@2x.png'],
-      ['usr/share/icons/hicolor/1024x1024/apps/fileterm.png', 'app/shared/classic-1024.png']
+      ['usr/share/pixmaps/kimiterminal.png', 'app/shared/classic-1024.png'],
+      ['usr/share/pixmaps/com.kimiterminal.desktop.png', 'app/shared/classic-1024.png'],
+      ['usr/share/icons/hicolor/32x32/apps/kimiterminal.png', 'app/linux/32x32.png'],
+      ['usr/share/icons/hicolor/128x128/apps/kimiterminal.png', 'app/linux/128x128.png'],
+      ['usr/share/icons/hicolor/256x256@2/apps/kimiterminal.png', 'app/linux/128x128@2x.png'],
+      ['usr/share/icons/hicolor/1024x1024/apps/kimiterminal.png', 'app/shared/classic-1024.png']
     ]) {
       put(destination, readFileSync(join(root, 'src-tauri/icons', source)))
     }
-    for (const name of ['FileTerm.desktop', 'com.fileterm.desktop.desktop']) {
+    for (const name of ['KimiTerminal.desktop', 'com.kimiterminal.desktop.desktop']) {
       put(`usr/share/applications/${name}`, readFileSync(join(root, 'src-tauri/linux', name)))
     }
     const initialVerification = run()
     assert.equal(initialVerification.status, 0, initialVerification.stderr)
-    const icon = 'usr/share/pixmaps/fileterm.png'
+    const icon = 'usr/share/pixmaps/kimiterminal.png'
     const expected = readFileSync(join(fixture, icon))
     put(icon, Buffer.from('stale icon'))
     assert.match(run().stderr, /Stale or modified package icon/)
     put(icon, expected)
-    const companion = 'usr/share/applications/com.fileterm.desktop.desktop'
+    const companion = 'usr/share/applications/com.kimiterminal.desktop.desktop'
     const desktop = readFileSync(join(fixture, companion), 'utf8')
-    put(companion, desktop.replace('Exec=/usr/bin/fileterm %U', 'Exec=/usr/lib/fileterm/runtime/fileterm %U'))
+    put(companion, desktop.replace('Exec=/usr/bin/kimiterminal %U', 'Exec=/usr/lib/kimiterminal/runtime/kimiterminal %U'))
     assert.match(run().stderr, /Incorrect Exec/)
     put(companion, desktop.replace('NoDisplay=true', 'NoDisplay=false'))
     assert.match(run().stderr, /Incorrect launcher visibility/)
@@ -57,33 +56,32 @@ test('Linux package verification checks installed launchers and portable AppImag
 
     put(companion, desktop)
     assert.match(run('--appimage').stderr, /Incorrect Exec/)
-    const config = JSON.parse(readFileSync(join(root, 'src-tauri/tauri.release.linux.conf.json'), 'utf8'))
-    for (const name of ['FileTerm.desktop', 'com.fileterm.desktop.desktop']) {
-      const source = config.bundle.linux.appimage.files[`/usr/share/applications/${name}`]
+    for (const name of ['KimiTerminal.desktop', 'com.kimiterminal.desktop.desktop']) {
+      const source = join("linux", "appimage", name)
       put(`usr/share/applications/${name}`, readFileSync(join(root, 'src-tauri', source)))
     }
-    const appimageDesktop = readFileSync(join(fixture, 'usr/share/applications/FileTerm.desktop'))
-    put('FileTerm.desktop', appimageDesktop)
+    const appimageDesktop = readFileSync(join(fixture, 'usr/share/applications/KimiTerminal.desktop'))
+    put('KimiTerminal.desktop', appimageDesktop)
     const rootIcon = readFileSync(join(root, 'src-tauri/icons/app/shared/classic-1024.png'))
-    put('fileterm.png', rootIcon)
+    put('kimiterminal.png', rootIcon)
     put('.DirIcon', rootIcon)
-    for (const executable of ['AppRun', 'AppRun.wrapped', 'usr/bin/fileterm']) put(executable, 'fixture executable')
+    for (const executable of ['AppRun', 'AppRun.wrapped', 'usr/bin/kimiterminal']) put(executable, 'fixture executable')
     assert.equal(run('--appimage').status, 0)
 
-    put('com.fileterm.desktop.desktop', desktop)
+    put('com.kimiterminal.desktop.desktop', desktop)
     assert.match(run('--appimage').stderr, /exactly one root desktop entry/)
-    rmSync(join(fixture, 'com.fileterm.desktop.desktop'))
-    put('FileTerm.desktop', Buffer.concat([appimageDesktop, Buffer.from('# stale root entry\n')]))
+    rmSync(join(fixture, 'com.kimiterminal.desktop.desktop'))
+    put('KimiTerminal.desktop', Buffer.concat([appimageDesktop, Buffer.from('# stale root entry\n')]))
     assert.match(run('--appimage').stderr, /root desktop entry differs/)
-    put('FileTerm.desktop', appimageDesktop)
+    put('KimiTerminal.desktop', appimageDesktop)
     const lowResolutionIcon = readFileSync(join(root, 'src-tauri/icons/app/linux/128x128.png'))
-    put('fileterm.png', lowResolutionIcon)
+    put('kimiterminal.png', lowResolutionIcon)
     const appimageWithCompatibilityIcon = run('--appimage')
     assert.equal(appimageWithCompatibilityIcon.status, 0, appimageWithCompatibilityIcon.stderr)
     put('.DirIcon', lowResolutionIcon)
     assert.match(run('--appimage').stderr, /AppDir icon must be 1024x1024px: \.DirIcon is 128x128/)
     put('.DirIcon', rootIcon)
-    rmSync(join(fixture, 'usr/bin/fileterm'))
+    rmSync(join(fixture, 'usr/bin/kimiterminal'))
     assert.match(run('--appimage').stderr, /AppDir executable is missing/)
   } finally {
     rmSync(fixture, { recursive: true, force: true })

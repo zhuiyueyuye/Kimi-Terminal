@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Enforce the limit while receiving, including chunked bodies without a
 /// Content-Length. Never collect an unbounded response before validating it.
 pub(crate) async fn read_bounded_bundle(

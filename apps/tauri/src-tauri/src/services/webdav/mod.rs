@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Manual, conflict-aware WebDAV synchronization for the complete profile
 //! bundle. Connection credentials stay inside the Rust service boundary,
 //! are encrypted with the user's one-time backup password, and can therefore
@@ -22,7 +21,7 @@ use crate::storage::workspace_file;
 use crate::AppError;
 
 pub(crate) const MAX_BUNDLE_BYTES: usize = 16 * 1024 * 1024;
-const DEFAULT_REMOTE_PATH: &str = "fileterm-connections.json";
+const DEFAULT_REMOTE_PATH: &str = "kimiterminal-connections.json";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum UploadMode {

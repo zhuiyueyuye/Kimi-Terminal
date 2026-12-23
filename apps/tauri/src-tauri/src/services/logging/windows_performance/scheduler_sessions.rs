@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-//! Only reclaim FileTerm sessions whose PID and process creation time prove the owner is gone.
+//! Only reclaim KimiTerminal sessions whose PID and process creation time prove the owner is gone.
 use super::processes::OwnedHandle;
 use std::mem::{offset_of, size_of};
 use std::ptr::null;
@@ -15,7 +14,7 @@ use windows_sys::Win32::System::Threading::{
 };
 
 const OWNER_MARKER: u32 = 0xf17e_0002;
-const PREFIX: &str = "FileTerm-Scheduler-";
+const PREFIX: &str = "KimiTerminal-Scheduler-";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) struct Owner {

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../../i18n'

@@ -1,11 +1,10 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef, useState } from 'react'
-import type { FileTermDesktopApi, RemoteFileItem, SessionSnapshot } from '@fileterm/core'
+import type { KimiTerminalDesktopApi, RemoteFileItem, SessionSnapshot } from '@kimiterminal/core'
 import { withParentRow } from '../../app/app-utils'
 import { t } from '../../i18n'
 
 export function useTransferPane(
-  api: FileTermDesktopApi | undefined,
+  api: KimiTerminalDesktopApi | undefined,
   sessions: Record<string, SessionSnapshot>,
   initialTabId?: string,
   initialPath?: string

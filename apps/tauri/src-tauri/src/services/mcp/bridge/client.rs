@@ -1,8 +1,7 @@
-// 本项目由 fileterm 二开而来
 use super::super::{
     runtime_descriptor_path, BridgeProgress, BridgeRequest, BridgeResponse, RuntimeDescriptor,
-    AGENT_CANCEL_POLL_INTERVAL, FILETERM_MCP_BRIDGE_BACKPRESSURE, FILETERM_MCP_BRIDGE_DISCONNECTED,
-    FILETERM_MCP_BRIDGE_UNAVAILABLE, MCP_BRIDGE_TIMEOUT, MCP_CLIENT_TIMEOUT, MCP_MAX_MESSAGE_BYTES,
+    AGENT_CANCEL_POLL_INTERVAL, KIMITERMINAL_MCP_BRIDGE_BACKPRESSURE, KIMITERMINAL_MCP_BRIDGE_DISCONNECTED,
+    KIMITERMINAL_MCP_BRIDGE_UNAVAILABLE, MCP_BRIDGE_TIMEOUT, MCP_CLIENT_TIMEOUT, MCP_MAX_MESSAGE_BYTES,
     MCP_PROTOCOL_VERSION,
 };
 use super::wire::BridgeFrame;
@@ -28,9 +27,9 @@ const BRIDGE_RECONNECT_DELAYS: [Duration; 4] = [
 const BRIDGE_HEARTBEAT_INTERVAL: Duration = Duration::from_secs(10);
 const BRIDGE_HEARTBEAT_TIMEOUT: Duration = Duration::from_secs(30);
 const BRIDGE_CIRCUIT_BREAKER_COOLDOWN: Duration = Duration::from_secs(2);
-const BRIDGE_DISCONNECTED: &str = FILETERM_MCP_BRIDGE_DISCONNECTED;
-const BRIDGE_BACKPRESSURE: &str = FILETERM_MCP_BRIDGE_BACKPRESSURE;
-const BRIDGE_UNAVAILABLE: &str = FILETERM_MCP_BRIDGE_UNAVAILABLE;
+const BRIDGE_DISCONNECTED: &str = KIMITERMINAL_MCP_BRIDGE_DISCONNECTED;
+const BRIDGE_BACKPRESSURE: &str = KIMITERMINAL_MCP_BRIDGE_BACKPRESSURE;
+const BRIDGE_UNAVAILABLE: &str = KIMITERMINAL_MCP_BRIDGE_UNAVAILABLE;
 
 type BridgeConnector =
     Arc<dyn Fn(&str) -> Result<Arc<BridgeConnection>, String> + Send + Sync + 'static>;
@@ -66,7 +65,7 @@ impl BridgeClient {
 
     fn with_connector(connector: BridgeConnector) -> Self {
         Self {
-            client_id: format!("fileterm-{}", Uuid::new_v4().simple()),
+            client_id: format!("kimiterminal-{}", Uuid::new_v4().simple()),
             next_request_id: AtomicU64::new(1),
             connection: Mutex::new(None),
             reconnect_lock: Mutex::new(()),
@@ -93,7 +92,7 @@ impl BridgeClient {
         F: FnMut(&BridgeProgress),
     {
         if cancellation_requested(cancellation) {
-            return Err(super::super::FILETERM_CLI_JSONL_REQUEST_CANCELLED.to_string());
+            return Err(super::super::KIMITERMINAL_CLI_JSONL_REQUEST_CANCELLED.to_string());
         }
 
         let connection = self.ensure_connection()?;
@@ -115,7 +114,7 @@ impl BridgeClient {
             if cancellation_requested(cancellation) {
                 connection.cancel(&request_id);
                 connection.remove_pending(&request_id);
-                return Err(super::super::FILETERM_CLI_JSONL_REQUEST_CANCELLED.to_string());
+                return Err(super::super::KIMITERMINAL_CLI_JSONL_REQUEST_CANCELLED.to_string());
             }
 
             let remaining = deadline.saturating_duration_since(Instant::now());
@@ -501,7 +500,7 @@ fn connect_bridge_to_endpoint(
     let connection = Arc::new(connection);
     let reader_connection = Arc::clone(&connection);
     let reader_thread = thread::Builder::new()
-        .name("fileterm-mcp-bridge-reader".to_string())
+        .name("kimiterminal-mcp-bridge-reader".to_string())
         .spawn(move || reader_loop(reader_stream, reader_connection))
         .map_err(|_| "Unable to start Kimi Terminal MCP bridge reader".to_string())?;
     if let Ok(mut reader) = connection.reader_thread.lock() {
@@ -509,7 +508,7 @@ fn connect_bridge_to_endpoint(
     }
     let writer_connection = Arc::clone(&connection);
     let writer_thread = thread::Builder::new()
-        .name("fileterm-mcp-bridge-writer".to_string())
+        .name("kimiterminal-mcp-bridge-writer".to_string())
         .spawn(move || writer_loop(writer_stream, writer_receiver, writer_connection))
         .map_err(|_| "Unable to start Kimi Terminal MCP bridge writer".to_string());
     let writer_thread = match writer_thread {
@@ -529,7 +528,7 @@ fn connect_bridge_to_endpoint(
     }
     let heartbeat_connection = Arc::clone(&connection);
     let heartbeat_thread = thread::Builder::new()
-        .name("fileterm-mcp-bridge-heartbeat".to_string())
+        .name("kimiterminal-mcp-bridge-heartbeat".to_string())
         .spawn(move || heartbeat_loop(heartbeat_connection, heartbeat_stop_receiver))
         .map_err(|_| "Unable to start Kimi Terminal MCP bridge heartbeat".to_string());
     let heartbeat_thread = match heartbeat_thread {

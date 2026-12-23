@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Run the fair terminal/input/command select loop for one SSH session.
 ///
 /// The context owns connection resources; this function owns only the mutable

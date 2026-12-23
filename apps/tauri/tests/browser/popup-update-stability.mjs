@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -10,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-popup-stability-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-popup-stability-'))
 await build({
   stdin: {
     resolveDir: fileURLToPath(new URL('../../../../', import.meta.url)),
@@ -63,10 +62,10 @@ try {
     if (message.type() === 'error') errors.push(message.text())
   })
   await page.setContent(
-    '<html data-platform="win32" data-theme="fileterm-light"><body><main id="root"></main></body></html>'
+    '<html data-platform="win32" data-theme="kimiterminal-light"><body><main id="root"></main></body></html>'
   )
   await page.evaluate(() => {
-    window.fileterm = { platform: 'win32' }
+    window.kimiterminal = { platform: 'win32' }
   })
   await page.addStyleTag({ content: readFileSync(join(directory, 'bundle.css'), 'utf8') })
   await page.addScriptTag({ content: readFileSync(join(directory, 'bundle.js'), 'utf8') })

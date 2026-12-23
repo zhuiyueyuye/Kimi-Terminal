@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -10,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-scroll-metrics-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-scroll-metrics-'))
 await build({
   stdin: {
     resolveDir: fileURLToPath(new URL('../../../../', import.meta.url)),
@@ -48,7 +47,7 @@ try {
   browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome' })
   const page = await browser.newPage()
   await page.setContent(
-    '<html data-platform="darwin" data-theme="fileterm-dark"><body><div id="root"></div></body></html>'
+    '<html data-platform="darwin" data-theme="kimiterminal-dark"><body><div id="root"></div></body></html>'
   )
   await page.addStyleTag({ content: readFileSync(join(directory, 'bundle.css'), 'utf8') })
   await page.addScriptTag({ content: readFileSync(join(directory, 'bundle.js'), 'utf8') })

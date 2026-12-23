@@ -1,16 +1,15 @@
-// 本项目由 fileterm 二开而来
 //! The intranet edition must reject external automation without opening a GUI.
 use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
 fn invoke(arguments: &[&str]) -> Output {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_fileterm"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_kimiterminal"))
         .args(arguments)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("start FileTerm argument validation");
+        .expect("start KimiTerminal argument validation");
     let deadline = Instant::now() + Duration::from_secs(5);
     loop {
         if child.try_wait().unwrap().is_some() {

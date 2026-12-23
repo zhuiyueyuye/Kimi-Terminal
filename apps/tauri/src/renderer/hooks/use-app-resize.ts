@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
-import type { WorkspaceSnapshot } from '@fileterm/core'
+import type { WorkspaceSnapshot } from '@kimiterminal/core'
 import {
   DEFAULT_SIDEBAR_WIDTH,
   SIDEBAR_MIN_WIDTH,

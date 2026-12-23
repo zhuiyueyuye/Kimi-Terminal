@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
@@ -28,11 +27,11 @@ const TRANSFER_WORKER_DATA_TIMEOUT: Duration = Duration::from_secs(60 * 60);
 const MAX_REMOTE_TREE_DEPTH: usize = 64;
 const MAX_REMOTE_TREE_ENTRIES: usize = 100_000;
 const MAX_REMOTE_TREE_BYTES: u64 = 1 << 40;
-const PARTIAL_SUFFIX: &str = ".fileterm-part";
+const PARTIAL_SUFFIX: &str = ".kimiterminal-part";
 // /tmp is frequently mounted as tmpfs on small Linux hosts. Keep new root
 // upload staging on the disk-oriented temporary filesystem instead.
-const ROOT_STAGING_PREFIX: &str = "/var/tmp/fileterm-root-upload-";
-const LEGACY_ROOT_STAGING_PREFIX: &str = "/tmp/fileterm-root-upload-";
+const ROOT_STAGING_PREFIX: &str = "/var/tmp/kimiterminal-root-upload-";
+const LEGACY_ROOT_STAGING_PREFIX: &str = "/tmp/kimiterminal-root-upload-";
 
 fn is_false(value: &bool) -> bool {
     !*value

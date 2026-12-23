@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { SshKeyImportSource } from '@fileterm/core'
+import type { SshKeyImportSource } from '@kimiterminal/core'
 import { useState } from 'react'
 import { useSshKeyLibrary } from '../../hooks/use-ssh-key-library'
 import { DropdownSelect } from '../common/dropdown-select'

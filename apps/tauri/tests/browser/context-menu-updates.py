@@ -1,4 +1,3 @@
-# 本项目由 fileterm 二开而来
 """Run after bundling fixtures/context-menu-updates.tsx with esbuild to a temporary directory.
 Usage: python context-menu-updates.py /absolute/path/to/bundle.js
 """
@@ -14,7 +13,7 @@ with sync_playwright() as playwright:
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
-        page.set_content('<html data-theme="fileterm-light"><body><main id="root"></main></body></html>')
+        page.set_content('<html data-theme="kimiterminal-light"><body><main id="root"></main></body></html>')
         page.add_style_tag(path=str(bundle.with_suffix(".css")))
         page.add_script_tag(path=str(bundle))
         terminal = page.get_by_role("textbox", name="terminal")

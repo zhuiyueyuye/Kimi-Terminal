@@ -1,8 +1,7 @@
-// 本项目由 fileterm 二开而来
 import './system-resource-meters.css'
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import type { ResourceMonitoringMetric, SystemMetrics } from '@fileterm/core'
+import type { ResourceMonitoringMetric, SystemMetrics } from '@kimiterminal/core'
 import { copyText, hasSelectedText } from '../../app/app-utils'
 import { t } from '../../i18n'
 import { DropdownSelect } from '../common/dropdown-select'

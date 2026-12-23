@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Conservative AI Provider configuration and connection testing.
 //!
 //! This module deliberately owns provider credentials and outbound model
@@ -57,7 +56,7 @@ const MAX_CONTEXT_LINE_CHARACTERS: usize = 1_024;
 const MAX_COMMAND_CHARACTERS: usize = 8_192;
 const MAX_COMMAND_EXPLANATION_CHARACTERS: usize = 1_024;
 const AI_REVIEW_TIMEOUT_MS: u64 = 30_000;
-const COPILOT_EXECUTE_REMOTE_COMMAND_TOOL: &str = "fileterm_execute_remote_command";
+const COPILOT_EXECUTE_REMOTE_COMMAND_TOOL: &str = "kimiterminal_execute_remote_command";
 const MAX_COPILOT_TOOL_ITERATIONS: usize = 8;
 const MAX_COPILOT_TOOL_CALLS_PER_TURN: usize = 8;
 const MAX_COPILOT_TOOL_RESULT_CHARACTERS: usize = 16 * 1024;

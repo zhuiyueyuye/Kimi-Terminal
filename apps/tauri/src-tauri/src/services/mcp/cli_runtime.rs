@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // MCP stdio and persistent CLI JSONL runtime.
 struct McpStdioJob {
     request: Value,
@@ -8,7 +7,7 @@ struct McpStdioJob {
     bridge: Arc<BridgeClient>,
 }
 
-/// Entry point for `fileterm mcp`. This is deliberately dependency-free: MCP
+/// Entry point for `kimiterminal mcp`. This is deliberately dependency-free: MCP
 /// uses newline-delimited JSON-RPC over stdio while the local desktop bridge
 /// uses the authenticated socket above.
 pub fn run_stdio(arguments: &[String]) -> Result<(), String> {
@@ -16,7 +15,7 @@ pub fn run_stdio(arguments: &[String]) -> Result<(), String> {
         .iter()
         .any(|argument| argument == "--help" || argument == "-h")
     {
-        println!("Usage: fileterm mcp\n\nRun the persistent Kimi Terminal MCP server over stdio. Keep this process alive for the whole Agent task; reuse returned sessionId/tabId and commandId instead of opening a new MCP process or restarting a long command. Call fileterm_get_agent_contract for the machine-readable workflow and recovery rules. Kimi Terminal must be running for remote actions.");
+        println!("Usage: kimiterminal mcp\n\nRun the persistent Kimi Terminal MCP server over stdio. Keep this process alive for the whole Agent task; reuse returned sessionId/tabId and commandId instead of opening a new MCP process or restarting a long command. Call kimiterminal_get_agent_contract for the machine-readable workflow and recovery rules. Kimi Terminal must be running for remote actions.");
         return Ok(());
     }
 
@@ -32,7 +31,7 @@ pub fn run_stdio(arguments: &[String]) -> Result<(), String> {
         let job_receiver = Arc::clone(&job_receiver);
         let stdout = Arc::clone(&stdout);
         let worker = thread::Builder::new()
-            .name(format!("fileterm-mcp-stdio-{index}"))
+            .name(format!("kimiterminal-mcp-stdio-{index}"))
             .spawn(move || loop {
                 let job = {
                     let receiver = match job_receiver.lock() {
@@ -110,7 +109,7 @@ pub fn run_stdio(arguments: &[String]) -> Result<(), String> {
                 let error_info = agent_error_metadata(
                     "mcp_request",
                     &json!({}),
-                    FILETERM_REQUEST_QUEUE_FULL,
+                    KIMITERMINAL_REQUEST_QUEUE_FULL,
                 );
                 let response = jsonrpc_error_with_data(
                     id,
@@ -183,7 +182,7 @@ fn write_mcp_stdio_value(
     writer.flush()
 }
 
-/// Entry point for the persistent JSONL mode of `fileterm cli`. Unlike the
+/// Entry point for the persistent JSONL mode of `kimiterminal cli`. Unlike the
 /// one-shot CLI, this process reads request/response JSONL and keeps a bounded
 /// worker pool alive, so an external Agent can send several concurrent actions
 /// through one process. Each request still uses the authenticated desktop
@@ -194,7 +193,7 @@ pub fn run_cli_jsonl(arguments: &[String]) -> Result<(), String> {
         .any(|argument| argument == "--help" || argument == "-h")
     {
         println!(
-            "Usage: fileterm cli --jsonl\n\nRun the persistent Kimi Terminal CLI JSONL bridge over stdin/stdout. Kimi Terminal must be running.\n\nRequest:\n  {{\"id\":\"request-1\",\"action\":\"list_connections\",\"params\":{{}}}}\n\nCancel a pending request:\n  {{\"id\":\"cancel-1\",\"action\":\"cancel_request\",\"params\":{{\"request_id\":\"request-1\"}}}}\n\nResponse:\n  {{\"id\":\"request-1\",\"ok\":true,\"result\":{{...}}}}\n\nProgress events use the same id and are emitted before the final response. CLI JSONL requests always use the in-app approval policy; the incoming requiresApproval field cannot disable approval. Cancellation stops waiting for the request result, but cannot roll back work already accepted by the desktop app. The process accepts up to {MCP_MAX_CONCURRENT_CLIENTS} concurrent requests and {MCP_MAX_QUEUED_REQUESTS} queued requests; it cancels pending work when stdin closes."
+            "Usage: kimiterminal cli --jsonl\n\nRun the persistent Kimi Terminal CLI JSONL bridge over stdin/stdout. Kimi Terminal must be running.\n\nRequest:\n  {{\"id\":\"request-1\",\"action\":\"list_connections\",\"params\":{{}}}}\n\nCancel a pending request:\n  {{\"id\":\"cancel-1\",\"action\":\"cancel_request\",\"params\":{{\"request_id\":\"request-1\"}}}}\n\nResponse:\n  {{\"id\":\"request-1\",\"ok\":true,\"result\":{{...}}}}\n\nProgress events use the same id and are emitted before the final response. CLI JSONL requests always use the in-app approval policy; the incoming requiresApproval field cannot disable approval. Cancellation stops waiting for the request result, but cannot roll back work already accepted by the desktop app. The process accepts up to {MCP_MAX_CONCURRENT_CLIENTS} concurrent requests and {MCP_MAX_QUEUED_REQUESTS} queued requests; it cancels pending work when stdin closes."
         );
         println!(
             "Agent rules: keep this process alive; reuse the returned tabId/sessionId; use start_remote_command once for long jobs and read with the same commandId and nextOffset; never repeat a mutating action after a timeout without inspecting state. Send {{\"id\":\"contract-1\",\"action\":\"get_agent_contract\",\"params\":{{}}}} for the full machine-readable contract."
@@ -204,7 +203,7 @@ pub fn run_cli_jsonl(arguments: &[String]) -> Result<(), String> {
 
     if !arguments.is_empty() {
         return Err(
-            "fileterm cli --jsonl accepts no command arguments; use --help for the JSONL contract"
+            "kimiterminal cli --jsonl accepts no command arguments; use --help for the JSONL contract"
                 .to_string(),
         );
     }
@@ -221,7 +220,7 @@ pub fn run_cli_jsonl(arguments: &[String]) -> Result<(), String> {
         let job_receiver = Arc::clone(&job_receiver);
         let stdout = Arc::clone(&stdout);
         let worker = thread::Builder::new()
-            .name(format!("fileterm-cli-jsonl-{index}"))
+            .name(format!("kimiterminal-cli-jsonl-{index}"))
             .spawn(move || loop {
                 let job = {
                     let receiver = match job_receiver.lock() {
@@ -346,18 +345,18 @@ pub fn run_cli_jsonl(arguments: &[String]) -> Result<(), String> {
                         agent_error_metadata(
                             &queued_job.request.action,
                             &queued_job.request.params,
-                            FILETERM_REQUEST_QUEUE_FULL,
+                            KIMITERMINAL_REQUEST_QUEUE_FULL,
                         )
                     })
                     .unwrap_or_else(|| {
-                        agent_error_metadata("cli_request", &json!({}), FILETERM_REQUEST_QUEUE_FULL)
+                        agent_error_metadata("cli_request", &json!({}), KIMITERMINAL_REQUEST_QUEUE_FULL)
                     });
                 write_cli_jsonl_value(
                     &stdout,
                     &json!({
                         "id": request_id,
                         "ok": false,
-                        "error": FILETERM_REQUEST_QUEUE_FULL,
+                        "error": KIMITERMINAL_REQUEST_QUEUE_FULL,
                         "errorInfo": error_info
                     }),
                 )
@@ -425,8 +424,8 @@ fn process_cli_jsonl_request(job: CliJsonlJob, stdout: &Arc<Mutex<io::BufWriter<
     if cancellation.load(Ordering::Acquire) {
         let _ = write_cli_jsonl_value(
             stdout,
-            &json!({ "id": id, "ok": false, "error": FILETERM_CLI_JSONL_REQUEST_CANCELLED,
-                "errorInfo": agent_error_metadata(&request.action, &request.params, FILETERM_CLI_JSONL_REQUEST_CANCELLED) }),
+            &json!({ "id": id, "ok": false, "error": KIMITERMINAL_CLI_JSONL_REQUEST_CANCELLED,
+                "errorInfo": agent_error_metadata(&request.action, &request.params, KIMITERMINAL_CLI_JSONL_REQUEST_CANCELLED) }),
         );
         controls.remove(&request_id);
         return;
@@ -448,7 +447,7 @@ fn process_cli_jsonl_request(job: CliJsonlJob, stdout: &Arc<Mutex<io::BufWriter<
                 "kind": "progress",
                 "event": "request-progress",
                 "status": "working",
-                "code": "FILETERM_CLI_JSONL_PROGRESS",
+                "code": "KIMITERMINAL_CLI_JSONL_PROGRESS",
                 "message": "Kimi Terminal CLI JSONL request is still running"
             })
         });
@@ -468,11 +467,11 @@ fn process_cli_jsonl_request(job: CliJsonlJob, stdout: &Arc<Mutex<io::BufWriter<
             json!({ "id": id, "ok": true, "result": result })
         }
         Err(_) if cancellation.load(Ordering::Acquire) => {
-            json!({ "id": id, "ok": false, "error": FILETERM_CLI_JSONL_REQUEST_CANCELLED,
-                "errorInfo": agent_error_metadata(&request.action, &request.params, FILETERM_CLI_JSONL_REQUEST_CANCELLED) })
+            json!({ "id": id, "ok": false, "error": KIMITERMINAL_CLI_JSONL_REQUEST_CANCELLED,
+                "errorInfo": agent_error_metadata(&request.action, &request.params, KIMITERMINAL_CLI_JSONL_REQUEST_CANCELLED) })
         }
-        Ok(_) => json!({ "id": id, "ok": false, "error": FILETERM_CLI_JSONL_REQUEST_CANCELLED,
-                "errorInfo": agent_error_metadata(&request.action, &request.params, FILETERM_CLI_JSONL_REQUEST_CANCELLED) }),
+        Ok(_) => json!({ "id": id, "ok": false, "error": KIMITERMINAL_CLI_JSONL_REQUEST_CANCELLED,
+                "errorInfo": agent_error_metadata(&request.action, &request.params, KIMITERMINAL_CLI_JSONL_REQUEST_CANCELLED) }),
         Err(error) => json!({
             "id": id,
             "ok": false,

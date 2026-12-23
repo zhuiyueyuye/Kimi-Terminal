@@ -1,11 +1,4 @@
-// 本项目由 fileterm 二开而来
-//! Platform-specific application updates.
-//!
-//! Windows installers use Tauri's signed updater and keep a verified package
-//! in memory until the user confirms the restart. Portable Windows builds
-//! download a separately signed EXE and replace it after exit. macOS uses the
-//! same signed download flow with a recoverable app backup. Linux AppImage, DEB
-//! and RPM packages use signed, format-specific updates; other builds open Releases.
+//! Windows updates use the private repository release page.
 
 use semver::Version;
 use serde::Deserialize;
@@ -16,18 +9,16 @@ use crate::AppError;
 #[cfg(any(test, target_os = "windows"))]
 pub mod portable;
 
-#[cfg(target_os = "macos")]
-mod macos;
 
 #[cfg(any(target_os = "linux", all(test, unix)))]
 mod linux;
 
-const RELEASES_API: &str = "https://api.github.com/repos/St0ff3l/fileterm/releases?per_page=100";
-const LATEST_RELEASE_PAGE: &str = "https://github.com/St0ff3l/fileterm/releases/latest";
-const ALL_RELEASES_PAGE: &str = "https://github.com/St0ff3l/fileterm/releases";
+const RELEASES_API: &str = "https://api.github.com/repos/zhuiyueyuye/Kimi-Terminal/releases?per_page=100";
+const LATEST_RELEASE_PAGE: &str = "https://github.com/zhuiyueyuye/Kimi-Terminal/releases/latest";
+const ALL_RELEASES_PAGE: &str = "https://github.com/zhuiyueyuye/Kimi-Terminal/releases";
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-const RELEASE_DOWNLOAD_BASE: &str = "https://github.com/St0ff3l/fileterm/releases/download";
-const DEFAULT_UPDATE_CHANNEL: &str = "beta";
+const RELEASE_DOWNLOAD_BASE: &str = "https://github.com/zhuiyueyuye/Kimi-Terminal/releases/download";
+const DEFAULT_UPDATE_CHANNEL: &str = "stable";
 const RELEASE_PAGE_UPDATE_MODE: &str = "release-page";
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
 const IN_APP_UPDATE_MODE: &str = "in-app";
@@ -107,6 +98,7 @@ const fn is_portable_build() -> bool {
 
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
 fn primary_update_mode(_app: &AppHandle) -> &'static str {
+    if cfg!(windows) { return RELEASE_PAGE_UPDATE_MODE; }
     #[cfg(target_os = "linux")]
     if linux::update_target(_app).is_none() {
         return RELEASE_PAGE_UPDATE_MODE;
@@ -394,6 +386,11 @@ async fn check_signed_update(app: &AppHandle) -> serde_json::Value {
 }
 
 pub async fn check(app: &AppHandle) -> Result<serde_json::Value, AppError> {
+    // Open the private repository in the user's authenticated browser.
+    if cfg!(windows) {
+        open_release_page(app).await?;
+        return Ok(get_status(app).await);
+    }
     let update_check = app
         .state::<crate::services::workspace::WorkspaceState>()
         .update_check
@@ -711,10 +708,6 @@ pub async fn download(app: &AppHandle) -> Result<(), AppError> {
 }
 
 pub async fn install(app: &AppHandle) -> Result<(), AppError> {
-    #[cfg(target_os = "macos")]
-    {
-        return macos::install(app).await;
-    }
     #[cfg(target_os = "windows")]
     {
         return install_windows_update(app).await;
@@ -758,7 +751,7 @@ mod tests {
     fn release(tag_name: &str, prerelease: bool) -> GithubRelease {
         GithubRelease {
             tag_name: tag_name.to_string(),
-            html_url: format!("https://github.com/St0ff3l/fileterm/releases/tag/{tag_name}"),
+            html_url: format!("https://github.com/zhuiyueyuye/Kimi-Terminal/releases/tag/{tag_name}"),
             prerelease,
             draft: false,
         }

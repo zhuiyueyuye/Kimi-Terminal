@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { CreateProfileInput, SshForwardRule, TunnelProfile } from '@fileterm/core'
+import type { CreateProfileInput, SshForwardRule, TunnelProfile } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { useTunnelLibrary } from '../../hooks/use-tunnel-library'
 import { AppIcon } from '../common/app-icon'
@@ -154,8 +153,8 @@ export function ConnectionTunnelSection({
 
   const handleCreateTunnel = () => {
     isWaitingForNewTunnelRef.current = true
-    if (window.fileterm?.openTunnelFormWindow) {
-      void window.fileterm.openTunnelFormWindow('create', undefined, 'ssh')
+    if (window.kimiterminal?.openTunnelFormWindow) {
+      void window.kimiterminal.openTunnelFormWindow('create', undefined, 'ssh')
     } else {
       setIsCreatingTunnel(true)
     }
@@ -163,8 +162,8 @@ export function ConnectionTunnelSection({
 
   const handleEditTunnel = () => {
     if (!selectedTunnel) return
-    if (window.fileterm?.openTunnelFormWindow) {
-      void window.fileterm.openTunnelFormWindow('edit', selectedTunnel.id)
+    if (window.kimiterminal?.openTunnelFormWindow) {
+      void window.kimiterminal.openTunnelFormWindow('edit', selectedTunnel.id)
     } else {
       setIsEditingTunnel(true)
     }

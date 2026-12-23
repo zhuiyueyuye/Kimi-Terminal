@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use ssh_key::{Algorithm, PrivateKey};
 
 use crate::keys::pkcs8::{decode_pkcs8, encode_pkcs8_encrypted};

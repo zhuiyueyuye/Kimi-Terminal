@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 impl LocalTerminalRuntimeGate {
     pub fn new() -> Self {
         Self {

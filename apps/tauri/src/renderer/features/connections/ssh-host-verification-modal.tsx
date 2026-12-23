@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { FormDialogBody } from '../../components/common/dialog/form-dialog-body'
-import type { SshHostVerificationRequest } from '@fileterm/core'
+import type { SshHostVerificationRequest } from '@kimiterminal/core'
 import { CloseButton } from '../common/close-button'
 import { StableButtonLabel } from '../common/stable-button-content'
 import { Button } from '../../components/common/button/button'

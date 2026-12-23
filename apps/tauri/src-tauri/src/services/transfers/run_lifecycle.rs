@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 async fn remove_transfer_run_if_generation(app: &AppHandle, transfer_id: &str, generation: u64) {
     let state = app.state::<crate::services::workspace::WorkspaceState>();
     let mut runs = state.transfer_runs.write().await;

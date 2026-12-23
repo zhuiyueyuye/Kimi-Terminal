@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Decode each SSH stream independently, retaining only an incomplete UTF-8
 /// suffix. Invalid bytes are replaced, but never consume a later partial char.
 #[derive(Default)]

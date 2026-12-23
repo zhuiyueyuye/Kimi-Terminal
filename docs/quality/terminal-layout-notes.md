@@ -1,6 +1,6 @@
 # Terminal Layout Notes
 
-本文记录 FileTerm 终端区域最近一次布局回归的原因和正确修法，避免后续继续通过“加 padding 试试”这类方式误判问题。
+本文记录 KimiTerminal 终端区域最近一次布局回归的原因和正确修法，避免后续继续通过“加 padding 试试”这类方式误判问题。
 
 ## 1. 现象
 

@@ -1579,7 +1579,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "fileterm"
+name = "kimiterminal"
 version = "1.0.0"
 dependencies = [
  "aes-gcm",
@@ -1587,7 +1587,6 @@ dependencies = [
  "argon2",
  "async-trait",
  "base64 0.22.1",
- "block2",
  "chrono",
  "encoding_rs",
  "flate2",
@@ -1597,10 +1596,6 @@ dependencies = [
  "image",
  "keepawake",
  "libc",
- "objc2",
- "objc2-app-kit",
- "objc2-foundation",
- "objc2-quartz-core",
  "open",
  "portable-pty",
  "rand",
@@ -1631,7 +1626,6 @@ dependencies = [
  "url",
  "uuid",
  "webview2-com",
- "window-vibrancy 0.6.0",
  "windows",
  "windows-core",
  "windows-sys 0.61.2",

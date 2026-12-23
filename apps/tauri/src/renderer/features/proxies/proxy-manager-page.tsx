@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type {
   CreateProxyProfileInput,
@@ -8,7 +7,7 @@ import type {
   TunnelProfileType,
   UpdateProxyProfileInput,
   UpdateTunnelProfileInput
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { useProxyLibrary } from '../../hooks/use-proxy-library'
 import { useTunnelLibrary } from '../../hooks/use-tunnel-library'
@@ -146,8 +145,8 @@ export function ProxyManagerPage({
   }, [activeFilterLabel, onActiveFilterChange])
 
   const openProxyCreate = (type: 'socks5' | 'http') => {
-    if (window.fileterm?.openProxyFormWindow) {
-      void window.fileterm.openProxyFormWindow('create', undefined, type)
+    if (window.kimiterminal?.openProxyFormWindow) {
+      void window.kimiterminal.openProxyFormWindow('create', undefined, type)
       return
     }
     setEditingProxy(null)
@@ -156,8 +155,8 @@ export function ProxyManagerPage({
   }
 
   const openTunnelCreate = (type: TunnelProfileType) => {
-    if (window.fileterm?.openTunnelFormWindow) {
-      void window.fileterm.openTunnelFormWindow('create', undefined, type)
+    if (window.kimiterminal?.openTunnelFormWindow) {
+      void window.kimiterminal.openTunnelFormWindow('create', undefined, type)
       return
     }
     setEditingTunnel(null)
@@ -170,16 +169,16 @@ export function ProxyManagerPage({
     editorOpenInFlightRef.current = true
     try {
       if (entry.kind === 'proxy') {
-        if (window.fileterm?.openProxyFormWindow) {
-          await window.fileterm.openProxyFormWindow('edit', entry.item.id)
+        if (window.kimiterminal?.openProxyFormWindow) {
+          await window.kimiterminal.openProxyFormWindow('edit', entry.item.id)
           return
         }
         setEditingProxy(entry.item)
         setIsProxyModalOpen(true)
         return
       }
-      if (window.fileterm?.openTunnelFormWindow) {
-        await window.fileterm.openTunnelFormWindow('edit', entry.item.id)
+      if (window.kimiterminal?.openTunnelFormWindow) {
+        await window.kimiterminal.openTunnelFormWindow('edit', entry.item.id)
         return
       }
       setEditingTunnel(entry.item)

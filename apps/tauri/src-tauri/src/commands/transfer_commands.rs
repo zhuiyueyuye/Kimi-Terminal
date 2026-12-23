@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Remote transfer commands.
 #[tauri::command]
 pub async fn app_queue_upload(

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::SHELL_CWD_SETUP;
 use std::io::Write;
 use std::process::{Command, Stdio};
@@ -42,7 +41,7 @@ fn zsh_preexec_preserves_user_hooks_and_skips_blank_input_after_reinjection() {
     };
     // Reinstallation itself, the command and exit. Blank lines emit no marker;
     // installing twice must not duplicate our preexec hook.
-    assert_eq!(output.matches("\x1b]7777;FileTermCommand\x07").count(), 3);
+    assert_eq!(output.matches("\x1b]7777;KimiTerminalCommand\x07").count(), 3);
     assert_eq!(output.matches("USER_HOOK").count(), 4);
     assert!(output.contains("COMMAND_DONE"));
 }
@@ -58,22 +57,22 @@ fn bash_ps0_preserves_user_content_and_works_with_history_disabled() {
     assert!(output.contains("PS0_PRESERVED"));
     assert!(output.contains("USER_PROMPT"));
     assert!(output.contains("COMMAND_DONE"));
-    if output.contains("\x1b]7777;FileTermCommandTracking=1\x07") {
+    if output.contains("\x1b]7777;KimiTerminalCommandTracking=1\x07") {
         // PS0 output is written to stderr; test its value explicitly below.
         let script = format!(
             "PS0=USER_PS0\n{SHELL_CWD_SETUP}\n{SHELL_CWD_SETUP}\nprintf \"%s\" \"$PS0\"\nexit\n"
         );
         let output = interactive_output("bash", &["--noprofile", "--norc", "-i"], &script).unwrap();
-        assert_eq!(output.matches("\x1b]7777;FileTermCommand\x07").count(), 1);
+        assert_eq!(output.matches("\x1b]7777;KimiTerminalCommand\x07").count(), 1);
     } else {
-        assert!(output.contains("\x1b]7777;FileTermCommandTracking=0\x07"));
+        assert!(output.contains("\x1b]7777;KimiTerminalCommandTracking=0\x07"));
     }
 }
 
 #[test]
 fn missing_root_home_preserves_real_cwd_and_reports_root_identity() {
     let directory =
-        std::env::temp_dir().join(format!("fileterm-missing-home-{}", uuid::Uuid::new_v4()));
+        std::env::temp_dir().join(format!("kimiterminal-missing-home-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir(&directory).unwrap();
     let login_home = directory.join("stoffel");
     std::fs::create_dir(&login_home).unwrap();

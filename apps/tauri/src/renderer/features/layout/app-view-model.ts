@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { ConnectionFormMode, FileContentSnapshot, TunnelProfileType } from '@fileterm/core'
+import type { ConnectionFormMode, FileContentSnapshot, TunnelProfileType } from '@kimiterminal/core'
 import type { useAppDataOperations } from '../../hooks/use-app-data-operations'
 import type { useAppResize } from '../../hooks/use-app-resize'
 import type { useAppShellState } from '../../hooks/use-app-shell-state'

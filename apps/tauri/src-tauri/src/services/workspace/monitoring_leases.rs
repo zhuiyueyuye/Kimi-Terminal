@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// One metrics channel per captured connection target. Profile edits cannot
 /// make a new target follow the collector of an existing SSH session.
 pub struct MonitoringLeases {

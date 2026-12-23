@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 export function readThemeTokenColor(tokens: CSSStyleDeclaration, name: string, fallback: string): string {
   const color = tokens.getPropertyValue(name).trim()
   if (/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(color)) return color

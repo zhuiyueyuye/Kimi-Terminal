@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { Terminal } from '@xterm/xterm'
 import { isGraphicGlyph } from './terminal-graphic-glyphs'
 import { setWebglGraphicCellSize } from './terminal-webgl-graphic-glyphs'

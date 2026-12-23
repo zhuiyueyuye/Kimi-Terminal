@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use crate::sessions::WorkerCmd;
 use crate::storage::read_json_array;
 use crate::AppError;

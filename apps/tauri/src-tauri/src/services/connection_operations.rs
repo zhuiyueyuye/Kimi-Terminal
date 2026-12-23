@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Runtime coordination for externally requested connection opens.
 //!
 //! The desktop worker owns all connection credentials. This registry only
@@ -20,8 +19,8 @@ pub struct ConnectionInteraction {
     pub status: &'static str,
 }
 
-pub const FILETERM_CONNECTION_FAILED: &str = "FILETERM_CONNECTION_FAILED";
-pub const FILETERM_CONNECTION_WAIT_TIMEOUT: &str = "FILETERM_CONNECTION_WAIT_TIMEOUT";
+pub const KIMITERMINAL_CONNECTION_FAILED: &str = "KIMITERMINAL_CONNECTION_FAILED";
+pub const KIMITERMINAL_CONNECTION_WAIT_TIMEOUT: &str = "KIMITERMINAL_CONNECTION_WAIT_TIMEOUT";
 pub const SSH_CREDENTIALS_NEEDED: &str = "SSH_CREDENTIALS_NEEDED";
 pub const SSH_CREDENTIALS_CANCELLED: &str = "SSH_CREDENTIALS_CANCELLED";
 pub const SSH_CREDENTIALS_TIMEOUT: &str = "SSH_CREDENTIALS_TIMEOUT";
@@ -326,7 +325,7 @@ impl ConnectionOperationRegistry {
             record
                 .sender
                 .send_replace(ConnectionOperationState::Failed {
-                    code: FILETERM_CONNECTION_FAILED.to_string(),
+                    code: KIMITERMINAL_CONNECTION_FAILED.to_string(),
                 });
         }
         if state.profile_to_operation.get(&profile_id) == Some(&operation_id) {
@@ -377,7 +376,7 @@ pub fn ssh_connection_error_code(error: &str) -> &'static str {
     {
         SSH_AUTH_FAILURE
     } else {
-        FILETERM_CONNECTION_FAILED
+        KIMITERMINAL_CONNECTION_FAILED
     }
 }
 
@@ -385,7 +384,7 @@ pub fn ssh_connection_error_code(error: &str) -> &'static str {
 mod tests {
     use super::{
         ssh_connection_error_code, ConnectionOperationRegistry, ConnectionOperationState,
-        FILETERM_CONNECTION_FAILED, SSH_AUTH_FAILURE, SSH_CREDENTIALS_CANCELLED,
+        KIMITERMINAL_CONNECTION_FAILED, SSH_AUTH_FAILURE, SSH_CREDENTIALS_CANCELLED,
         SSH_CREDENTIALS_NEEDED, SSH_CREDENTIALS_TIMEOUT,
     };
 
@@ -412,7 +411,7 @@ mod tests {
             .publish_for_tab("tab-1", ConnectionOperationState::Connected)
             .await;
         registry
-            .fail_for_tab("tab-1", FILETERM_CONNECTION_FAILED)
+            .fail_for_tab("tab-1", KIMITERMINAL_CONNECTION_FAILED)
             .await;
         receiver.changed().await.unwrap();
         assert_eq!(*receiver.borrow(), ConnectionOperationState::Connected);
@@ -447,7 +446,7 @@ mod tests {
         let (first, first_created) = registry.begin_or_join("profile-1").await;
         assert!(first_created);
         registry
-            .fail_for_operation(&first.id, FILETERM_CONNECTION_FAILED)
+            .fail_for_operation(&first.id, KIMITERMINAL_CONNECTION_FAILED)
             .await;
 
         let (retry, retry_created) = registry.begin_or_join("profile-1").await;
@@ -467,7 +466,7 @@ mod tests {
         assert_eq!(
             *receiver.borrow(),
             ConnectionOperationState::Failed {
-                code: FILETERM_CONNECTION_FAILED.to_string()
+                code: KIMITERMINAL_CONNECTION_FAILED.to_string()
             }
         );
     }
@@ -492,7 +491,7 @@ mod tests {
         );
         assert_eq!(
             ssh_connection_error_code("connection refused"),
-            FILETERM_CONNECTION_FAILED
+            KIMITERMINAL_CONNECTION_FAILED
         );
     }
 }

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -12,7 +11,7 @@ import react from '@vitejs/plugin-react'
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-log-settings-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-log-settings-'))
 let browser
 try {
   writeFileSync(
@@ -71,8 +70,8 @@ window.showLocale('enUS')
   await page.setContent('<div id="root"></div>')
   for (const file of [
     'tokens/foundations.css',
-    'tokens/fileterm-dark.css',
-    'tokens/fileterm-light.css',
+    'tokens/kimiterminal-dark.css',
+    'tokens/kimiterminal-light.css',
     'tokens/semantic.css',
     'features/common-controls.css'
   ]) {
@@ -147,9 +146,9 @@ window.showLocale('enUS')
         false
       )
     }
-    if (process.env.FILETERM_LOG_SETTINGS_SCREENSHOT_DIR) {
+    if (process.env.KIMITERMINAL_LOG_SETTINGS_SCREENSHOT_DIR) {
       await page.setViewportSize({ width: 960, height: 640 })
-      for (const theme of ['fileterm-dark', 'fileterm-light']) {
+      for (const theme of ['kimiterminal-dark', 'kimiterminal-light']) {
         await page.evaluate((theme) => {
           document.documentElement.dataset.theme = theme
         }, theme)
@@ -157,7 +156,7 @@ window.showLocale('enUS')
           () => new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)))
         )
         await page.screenshot({
-          path: join(process.env.FILETERM_LOG_SETTINGS_SCREENSHOT_DIR, theme + '-' + locale + '.png')
+          path: join(process.env.KIMITERMINAL_LOG_SETTINGS_SCREENSHOT_DIR, theme + '-' + locale + '.png')
         })
       }
     }

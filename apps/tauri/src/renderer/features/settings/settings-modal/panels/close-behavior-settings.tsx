@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { DropdownSelect } from '../../../common/dropdown-select'
 import { FeedbackText } from '../../../common/feedback-text'
 import { t } from '../../../../i18n'

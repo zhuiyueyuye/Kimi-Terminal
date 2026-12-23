@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, getComputedStyle */
 import assert from 'node:assert/strict'
 import { inspectFocusShadow } from './helpers/focus-shadow-clipping.mjs'
@@ -14,7 +13,7 @@ import { build } from 'vite'
 import react from '@vitejs/plugin-react'
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = realpathSync(mkdtempSync(join(tmpdir(), 'fileterm-button-ui-')))
+const directory = realpathSync(mkdtempSync(join(tmpdir(), 'kimiterminal-button-ui-')))
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 writeFileSync(
   join(directory, 'index.html'),
@@ -57,8 +56,8 @@ import {createDefaultThemeConfig} from '${root}packages/core/src/index.ts';
 import '${root}${renderer}styles/index.css';
 const root=createRoot(document.getElementById('root'));const noop=()=>{};
 window.renderFocus=(kind,theme,native=false)=>{
-window.fileterm={platform:native?'darwin':'browser',listProxyProfiles:async()=>[],listTunnelProfiles:async()=>[]};
-if(theme.startsWith('custom')){const config=createDefaultThemeConfig(theme.endsWith('light')?'light':'dark');config.theme.accent='#ff00ff';applyThemeVariables(theme.endsWith('light')?'fileterm-light':'fileterm-dark',config)}else applyThemeVariables(theme);
+window.kimiterminal={platform:native?'darwin':'browser',listProxyProfiles:async()=>[],listTunnelProfiles:async()=>[]};
+if(theme.startsWith('custom')){const config=createDefaultThemeConfig(theme.endsWith('light')?'light':'dark');config.theme.accent='#ff00ff';applyThemeVariables(theme.endsWith('light')?'kimiterminal-light':'kimiterminal-dark',config)}else applyThemeVariables(theme);
 const input=<input id="field" aria-label="Field" defaultValue="value"/>;
 const dropdown=<DropdownSelect ariaLabel="Field" className={kind==='toolbar'?'file-pane-mode-select':undefined} options={[{value:'a',label:'Local files'},{value:'b',label:'Remote files'}]} value="a" onChange={value=>window.chosen=value}/>;
 let content;
@@ -81,7 +80,7 @@ else if(kind==='filebutton')content=<div className="file-transfer-workspace"><bu
 else if(kind==='button')content=<button id="field" className="ft-btn" aria-label="Field">Action</button>;
 else {const classes={connection:'ssh-grid',tunnel:'ssh-tunnel-field-grid',proxy:'proxy-custom-grid',security:'security-form-grid',ai:'ai-settings-form',transfer:'file-transfer-workspace'};content=<div className={classes[kind]}>{input}</div>}
 flushSync(()=>root.render(<main style={{width:kind==='proxy-manager'?'100%':420,height:kind==='proxy-manager'?600:undefined,padding:30}}>{content}</main>));
-};window.renderFocus('path','fileterm-light');
+};window.renderFocus('path','kimiterminal-light');
 `
 )
 const baselineFiles = [...cssFiles, `${renderer}app/theme-config.ts`]
@@ -187,7 +186,7 @@ try {
         height: r.height
       }
     })
-  for (const theme of ['fileterm-dark', 'fileterm-light', 'codex-dark', 'codex-light', 'custom-dark', 'custom-light'])
+  for (const theme of ['kimiterminal-dark', 'kimiterminal-light', 'codex-dark', 'codex-light', 'custom-dark', 'custom-light'])
     for (const kind of [
       'input',
       'textarea',
@@ -284,15 +283,15 @@ try {
           'transparent'
         )
       if (
-        process.env.FILETERM_UI_ARTIFACT_DIR &&
+        process.env.KIMITERMINAL_UI_ARTIFACT_DIR &&
         ['path', 'connection', 'dropdown', 'command', 'terminal'].includes(kind) &&
         !theme.startsWith('custom')
       )
         await page.locator('main').screenshot({
-          path: join(process.env.FILETERM_UI_ARTIFACT_DIR, `fileterm-focus-${kind}-${theme}.png`)
+          path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, `kimiterminal-focus-${kind}-${theme}.png`)
         })
     }
-  for (const theme of ['fileterm-dark', 'fileterm-light', 'codex-dark', 'codex-light']) {
+  for (const theme of ['kimiterminal-dark', 'kimiterminal-light', 'codex-dark', 'codex-light']) {
     await render(page, 'runtime', theme)
     await page.locator('.ssh-tunnel-create-button').click()
     const input = page.locator('.ssh-tunnel-field-grid input').first()
@@ -314,21 +313,21 @@ try {
     await input.hover()
     await page.waitForTimeout(300)
     assert.equal(await input.evaluate((node) => getComputedStyle(node).borderColor), idle.border)
-    if (process.env.FILETERM_UI_ARTIFACT_DIR)
+    if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
       await page
         .locator('.ssh-tunnel-dialog')
-        .screenshot({ path: join(process.env.FILETERM_UI_ARTIFACT_DIR, `fileterm-focus-runtime-${theme}.png`) })
+        .screenshot({ path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, `kimiterminal-focus-runtime-${theme}.png`) })
     await render(page, 'commandpreview', theme)
     await page.getByLabel('Field').focus()
     const frame = page.locator('.command-code-area')
     assert.equal(await frame.evaluate((node) => getComputedStyle(node).borderLeftWidth), '1px')
     assert.equal(await page.getByLabel('Field').evaluate((node) => getComputedStyle(node).boxShadow), 'none')
-    if (process.env.FILETERM_UI_ARTIFACT_DIR)
+    if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
       await page
         .locator('main')
-        .screenshot({ path: join(process.env.FILETERM_UI_ARTIFACT_DIR, `fileterm-focus-preview-${theme}.png`) })
+        .screenshot({ path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, `kimiterminal-focus-preview-${theme}.png`) })
   }
-  for (const theme of ['fileterm-dark', 'fileterm-light']) {
+  for (const theme of ['kimiterminal-dark', 'kimiterminal-light']) {
     await render(page, 'dropdown', theme, true)
     const native = page.locator('select')
     await native.focus()
@@ -338,7 +337,7 @@ try {
     await native.selectOption('b')
     assert.equal(await page.evaluate(() => window.chosen), 'b')
   }
-  await render(page, 'dropdown', 'fileterm-dark')
+  await render(page, 'dropdown', 'kimiterminal-dark')
   await page.getByLabel('Field').click()
   assert.ok(
     (await style(page, '.dropdown-select-trigger')).shadow.includes('inset'),
@@ -350,7 +349,7 @@ try {
   )
   await page.getByRole('menuitem', { name: 'Remote files', exact: true }).click()
   assert.equal(await page.evaluate(() => window.chosen), 'b')
-  for (const theme of ['fileterm-light', 'codex-light', 'fileterm-dark'])
+  for (const theme of ['kimiterminal-light', 'codex-light', 'kimiterminal-dark'])
     for (const width of [1000, 620]) {
       await page.setViewportSize({ width, height: 700 })
       await render(page, 'proxy-manager', theme)
@@ -394,13 +393,13 @@ try {
         gutters.every((g) => g.right >= 12),
         `search shadow needs room at every clipping boundary: ${JSON.stringify(gutters)}`
       )
-      if (process.env.FILETERM_UI_ARTIFACT_DIR)
+      if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR)
         await page.locator('.connection-manager-header').screenshot({
-          path: join(process.env.FILETERM_UI_ARTIFACT_DIR, `fileterm-search-shadow-${theme}-${width}.png`)
+          path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, `kimiterminal-search-shadow-${theme}-${width}.png`)
         })
     }
   await page.emulateMedia({ forcedColors: 'active' })
-  await render(page, 'input', 'fileterm-light')
+  await render(page, 'input', 'kimiterminal-light')
   await page.getByLabel('Field').focus()
   assert.notEqual(await page.getByLabel('Field').evaluate((node) => getComputedStyle(node).outlineStyle), 'none')
   assert.deepEqual(errors, [])

@@ -1,14 +1,13 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useState } from 'react'
-import type { CreateTunnelProfileInput, TunnelProfile, UpdateTunnelProfileInput } from '@fileterm/core'
+import type { CreateTunnelProfileInput, TunnelProfile, UpdateTunnelProfileInput } from '@kimiterminal/core'
 
 export function useTunnelLibrary() {
   const [tunnels, setTunnels] = useState<TunnelProfile[]>([])
-  const [loading, setLoading] = useState(Boolean(window.fileterm))
+  const [loading, setLoading] = useState(Boolean(window.kimiterminal))
   const [error, setError] = useState<string | null>(null)
 
   const reload = useCallback(async () => {
-    const desktopApi = window.fileterm
+    const desktopApi = window.kimiterminal
     if (!desktopApi) {
       setTunnels([])
       setLoading(false)
@@ -26,12 +25,12 @@ export function useTunnelLibrary() {
 
   useEffect(() => {
     void reload()
-    const stop = window.fileterm?.onTunnelsChanged?.(() => void reload())
+    const stop = window.kimiterminal?.onTunnelsChanged?.(() => void reload())
     return () => stop?.()
   }, [reload])
 
   const saveTunnel = useCallback(async (input: CreateTunnelProfileInput | UpdateTunnelProfileInput) => {
-    const desktopApi = window.fileterm
+    const desktopApi = window.kimiterminal
     if (!desktopApi) throw new Error('桌面 API 不可用')
     const saved = await desktopApi.saveTunnelProfile(input)
     setTunnels((previous) => {
@@ -43,7 +42,7 @@ export function useTunnelLibrary() {
   }, [])
 
   const deleteTunnel = useCallback(async (id: string) => {
-    const desktopApi = window.fileterm
+    const desktopApi = window.kimiterminal
     if (!desktopApi) throw new Error('桌面 API 不可用')
     await desktopApi.deleteTunnelProfile(id)
     setTunnels((previous) => previous.filter((tunnel) => tunnel.id !== id))

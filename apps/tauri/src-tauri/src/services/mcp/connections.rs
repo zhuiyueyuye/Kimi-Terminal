@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Connection open/wait, session lifecycle, and remote command actions.
 async fn open_connection(
     app: &AppHandle,
@@ -28,7 +27,7 @@ async fn open_connection(
             Err(error) => {
                 app.state::<crate::services::workspace::WorkspaceState>()
                     .connection_operations
-                    .fail_for_operation(&operation.id, FILETERM_CONNECTION_FAILED)
+                    .fail_for_operation(&operation.id, KIMITERMINAL_CONNECTION_FAILED)
                     .await;
                 return Err(public_app_error(error));
             }
@@ -200,7 +199,7 @@ async fn wait_for_connection_operation(
             }
             Ok(Err(_)) => {
                 return Err(format!(
-                    "{FILETERM_CONNECTION_FAILED}: connection operation ended unexpectedly (operation_id={operation_id})"
+                    "{KIMITERMINAL_CONNECTION_FAILED}: connection operation ended unexpectedly (operation_id={operation_id})"
                 ));
             }
             Err(_) => {

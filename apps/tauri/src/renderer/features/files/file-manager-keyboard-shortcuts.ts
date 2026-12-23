@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import type { KeyboardEvent } from 'react'
-import type { LocalFileItem, RemoteFileItem } from '@fileterm/core'
+import type { LocalFileItem, RemoteFileItem } from '@kimiterminal/core'
 import { hasSelectedText } from '../../app/app-utils'
 import type { FilePane } from './file-manager-types'
 

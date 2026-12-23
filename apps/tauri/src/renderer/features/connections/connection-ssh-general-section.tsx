@@ -1,13 +1,12 @@
-// 本项目由 fileterm 二开而来
 import type {
   CreateProfileInput,
   SerialPortInfo,
   SessionType,
   SshConnectionDefaults,
   SshDeviceMode
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import './connection-low-resource-mode.css'
-import { normalizeConnectionHost } from '@fileterm/shared'
+import { normalizeConnectionHost } from '@kimiterminal/shared'
 import { localizeSerialTerminalText, t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
 import { DropdownSelect } from '../common/dropdown-select'

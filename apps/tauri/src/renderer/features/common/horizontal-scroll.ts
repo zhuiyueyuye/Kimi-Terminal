@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { WheelEvent } from 'react'
 
 function normalizeWheelDelta(event: WheelEvent<HTMLElement>, delta: number, width: number) {

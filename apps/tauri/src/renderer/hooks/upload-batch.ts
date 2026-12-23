@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /** Try every selected path even when an earlier task cannot be created. */
 export async function createUploadBatch<T>(paths: string[], upload: (path: string) => Promise<T>) {
   let latestSnapshot: T | null = null

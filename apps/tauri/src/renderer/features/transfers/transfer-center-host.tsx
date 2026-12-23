@@ -1,12 +1,11 @@
-// 本项目由 fileterm 二开而来
 import type {
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   TransferTask,
   SshProfile,
   WorkspaceSessionSource,
   WorkspaceSnapshot,
   WorkspaceTab
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import { TransferCenter } from './transfer-center'
 
 export function TransferCenterHost({
@@ -34,7 +33,7 @@ export function TransferCenterHost({
   activeJumpHosts?: SshProfile[]
   activeRouteTarget?: SshProfile
   activeTabSource: WorkspaceSessionSource | null
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   fullWidth: boolean
   isPending: boolean
   onHideToBackground?(tabId: string): void | Promise<void>

@@ -1,9 +1,8 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { FileTermDesktopApi, SudoPasswordRequest } from '@fileterm/core'
+import type { KimiTerminalDesktopApi, SudoPasswordRequest } from '@kimiterminal/core'
 
 export type UseSudoPasswordPromptOptions = {
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   onError(scope: string, error: unknown): void
 }
 

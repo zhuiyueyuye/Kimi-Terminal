@@ -1,8 +1,7 @@
-// 本项目由 fileterm 二开而来
 // 类型化的应用层 UI 事件总线。
 //
 // 这里收敛了原本散落在 useFileOperations / TerminalView / TerminalDock /
-// useWorkspaceTabs / FileManager 等组件里的 `fileterm:*` 字符串事件。
+// useWorkspaceTabs / FileManager 等组件里的 `kimiterminal:*` 字符串事件。
 // 收益有两点：
 //   1. 事件名拼写错误在编译期暴露，不会静默丢失监听。
 //   2. detail 类型与事件名绑定，dispatch / listen 两侧都无需手动 `as
@@ -11,27 +10,27 @@
 // 注意：这是 UI 层 pub/sub，不替代 Rust commands/events 边界（硬边界 #6
 // 针对的是系统能力走 Rust 的链路，UI 内部事件不在此列）。
 
-import type { TerminalZoomOperation } from '@fileterm/core'
+import type { TerminalZoomOperation } from '@kimiterminal/core'
 
 export const APP_EVENT = {
   /** Tauri 原生拖拽悬停（Finder/Explorer 拖入窗口时持续触发）。 */
-  tauriNativeDragOver: 'fileterm:tauri-native-drag-over',
+  tauriNativeDragOver: 'kimiterminal:tauri-native-drag-over',
   /** Tauri 原生拖放落下，携带绝对路径。 */
-  tauriNativeDrop: 'fileterm:tauri-native-drop',
+  tauriNativeDrop: 'kimiterminal:tauri-native-drop',
   /** 远端文件区被 DOM 拖入事件标记为可投放目标。 */
-  tauriRemoteDragOver: 'fileterm:tauri-remote-dragover',
+  tauriRemoteDragOver: 'kimiterminal:tauri-remote-dragover',
   /** 请求聚焦指定 tab 的终端。detail 为 tabId。 */
-  focusTerminal: 'fileterm:focus-terminal',
+  focusTerminal: 'kimiterminal:focus-terminal',
   /** 请求当前终端执行复制。 */
-  terminalCopy: 'fileterm:terminal-copy',
+  terminalCopy: 'kimiterminal:terminal-copy',
   /** 请求当前终端执行粘贴。 */
-  terminalPaste: 'fileterm:terminal-paste',
+  terminalPaste: 'kimiterminal:terminal-paste',
   /** 请求当前终端切换查找栏。 */
-  terminalFind: 'fileterm:terminal-find',
+  terminalFind: 'kimiterminal:terminal-find',
   /** 请求最后聚焦的终端调整字号。 */
-  terminalZoom: 'fileterm:terminal-zoom',
+  terminalZoom: 'kimiterminal:terminal-zoom',
   /** 导入字体的 @font-face 已更新，需要重新测量画布文字。 */
-  importedFontsChanged: 'fileterm:imported-fonts-changed'
+  importedFontsChanged: 'kimiterminal:imported-fonts-changed'
 } as const
 
 export type AppEventName = (typeof APP_EVENT)[keyof typeof APP_EVENT]

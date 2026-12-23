@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 impl MetricsRuntime {
     /// Keep the control receiver and SSH context outside the fallible collector.
     /// A completed/panicked collector can be replaced without restarting the shell.

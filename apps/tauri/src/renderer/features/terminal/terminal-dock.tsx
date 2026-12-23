@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import type { CommandExecutionOptions, TerminalCommandHistoryEntry, WorkspaceTab } from '@fileterm/core'
+import type { CommandExecutionOptions, TerminalCommandHistoryEntry, WorkspaceTab } from '@kimiterminal/core'
 import { APP_EVENT, dispatchAppEvent } from '../../lib/app-events'
 import { t } from '../../i18n'
 import { AppIcon } from '../common/app-icon'
@@ -87,17 +86,17 @@ export function TerminalDock({
   }, [])
 
   const persistHistory = async (entries: TerminalCommandHistoryEntry[]) => {
-    if (!window.fileterm?.setTerminalCommandHistory) {
+    if (!window.kimiterminal?.setTerminalCommandHistory) {
       return
     }
-    await window.fileterm.setTerminalCommandHistory(activeTab.profileId, entries)
+    await window.kimiterminal.setTerminalCommandHistory(activeTab.profileId, entries)
   }
 
   useEffect(() => {
     let canceled = false
 
     async function loadHistory() {
-      const desktopApi = window.fileterm
+      const desktopApi = window.kimiterminal
       if (!desktopApi?.getTerminalCommandHistory) {
         return
       }
@@ -136,13 +135,13 @@ export function TerminalDock({
   }, [panel])
 
   const handleToggleConnection = async () => {
-    if (!window.fileterm || activeTab.status === 'connecting' || isReconnectingRef.current) return
+    if (!window.kimiterminal || activeTab.status === 'connecting' || isReconnectingRef.current) return
     if (connected) {
-      await window.fileterm.disconnectTab(activeTab.id)
+      await window.kimiterminal.disconnectTab(activeTab.id)
     } else {
       isReconnectingRef.current = true
       try {
-        await window.fileterm.reconnectTab(activeTab.id)
+        await window.kimiterminal.reconnectTab(activeTab.id)
       } finally {
         isReconnectingRef.current = false
       }
@@ -313,7 +312,7 @@ export function TerminalDock({
     let canceled = false
 
     async function loadPreferences() {
-      const raw = await window.fileterm?.getUiStateItem?.(preferencesStorageKey(activeTab.profileId))
+      const raw = await window.kimiterminal?.getUiStateItem?.(preferencesStorageKey(activeTab.profileId))
       if (!raw || canceled) {
         if (!canceled) {
           setPreferences(DEFAULT_PREFERENCES)
@@ -343,7 +342,7 @@ export function TerminalDock({
   const updatePreferences = (updater: (prev: DockPreferences) => DockPreferences) => {
     setPreferences((prev) => {
       const next = updater(prev)
-      void window.fileterm?.setUiStateItem?.(preferencesStorageKey(activeTab.profileId), JSON.stringify(next))
+      void window.kimiterminal?.setUiStateItem?.(preferencesStorageKey(activeTab.profileId), JSON.stringify(next))
       return next
     })
   }
@@ -590,7 +589,7 @@ export function TerminalDock({
     </div>
   )
 
-  const isMac = window.fileterm?.platform === 'darwin'
+  const isMac = window.kimiterminal?.platform === 'darwin'
   const placeholderText = isMac ? t.terminalDockPlaceholderMac : t.terminalDockPlaceholderWin
   const isConnecting = activeTab.status === 'connecting'
   const connectionStateClass = isConnecting ? 'is-connecting' : connected ? 'is-connected' : 'is-disconnected'

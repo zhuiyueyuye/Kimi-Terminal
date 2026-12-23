@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Profile / folder / command CRUD operations with group/parentId self-healing.
 //!
 //! Mirrors the semantics of `FileProfileRepository` from the Electron backend:

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 export const STATUS_MESSAGE_TIMEOUT_MS = 15_000
 export const REMOTE_METHOD_ERROR_PREFIX = /Error invoking remote method '[^']+':\s*/i
 export const DEFAULT_SIDEBAR_WIDTH = 214

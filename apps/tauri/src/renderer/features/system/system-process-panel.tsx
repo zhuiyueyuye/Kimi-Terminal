@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import '../workspace/workspace-list-rows.css'
 import { useRef } from 'react'
-import type { SystemMetrics } from '@fileterm/core'
+import type { SystemMetrics } from '@kimiterminal/core'
 import { t } from '../../i18n'
 import { VerticalScrollbar } from '../common/vertical-scrollbar'
 import { MetricHoverDetail } from './system-resource-meters'

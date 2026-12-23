@@ -1,13 +1,12 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type {
   FileContentSnapshot,
   FileEditorWindowInput,
-  FileTermDesktopApi,
+  KimiTerminalDesktopApi,
   LocalFileItem,
   RemoteFileItem,
   WorkspaceSnapshot
-} from '@fileterm/core'
+} from '@kimiterminal/core'
 import type { AppLocale } from '../i18n'
 
 const TEXT_EDITOR_MAX_BYTES = 16 * 1024 * 1024
@@ -55,7 +54,7 @@ type FileEditorErrorDetails = {
 
 type UseFileEditorOptions = {
   activeTabId: string | null
-  desktopApi?: FileTermDesktopApi
+  desktopApi?: KimiTerminalDesktopApi
   formatError(scope: string, error: unknown, details?: FileEditorErrorDetails): string
   isFileEditorWindow: boolean
   onApplySnapshot(snapshot: WorkspaceSnapshot): void

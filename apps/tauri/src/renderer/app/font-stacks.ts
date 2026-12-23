@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 export const MONO_FONT_FALLBACK = '"JetBrains Mono", "Noto Sans SC", Menlo, Consolas, "Liberation Mono", monospace'
 export const UI_FONT_FALLBACK = '"Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
 
@@ -12,7 +11,7 @@ export const SYSTEM_FONT_CANDIDATES = {
 export function configuredFontStack(
   family: string,
   kind: 'code' | 'ui',
-  platform = typeof window === 'undefined' ? undefined : window.fileterm?.platform
+  platform = typeof window === 'undefined' ? undefined : window.kimiterminal?.platform
 ) {
   // Apple's protected UI fonts are exposed through generic system families,
   // not necessarily by their public marketing names or local() font faces.

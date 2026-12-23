@@ -1,9 +1,8 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import Editor, { loader, type Monaco, type OnMount } from '@monaco-editor/react'
 import OpenCC from 'opencc-js'
 import * as monacoEditor from 'monaco-editor'
-import type { FileContentSnapshot, RemoteSystemPlatform } from '@fileterm/core'
+import type { FileContentSnapshot, RemoteSystemPlatform } from '@kimiterminal/core'
 import { isDarkTheme, type ThemeMode } from '../../app/theme-config'
 import { t } from '../../i18n'
 import { getConfiguredMonoFontFamily, observeCanvasTextMetrics } from '../../app/font-metrics'
@@ -28,7 +27,7 @@ loader.config({ monaco: monacoEditor })
 
 type EditorInstance = Parameters<OnMount>[0]
 type EditorMenu = 'file' | 'edit' | 'search' | 'preferences' | 'encoding' | 'language' | 'line-ending'
-const MONACO_DARK_THEME = 'fileterm-default-dark'
+const MONACO_DARK_THEME = 'kimiterminal-default-dark'
 const WHITESPACE_STATE_KEY = 'file-editor.show-whitespace'
 
 function resolveCssColorToHex(cssValue: string): string | null {
@@ -88,7 +87,7 @@ function readMonacoColor(varName: string, fallbackVarName: string, defaultHex: s
   return defaultHex
 }
 
-function defineFileTermMonacoTheme(monaco: Monaco) {
+function defineKimiTerminalMonacoTheme(monaco: Monaco) {
   monaco.editor.defineTheme(MONACO_DARK_THEME, {
     base: 'vs-dark',
     inherit: true,
@@ -171,7 +170,7 @@ export function FileEditorModal({
 
   useEffect(() => {
     let disposed = false
-    void window.fileterm
+    void window.kimiterminal
       ?.getUiStateItem(WHITESPACE_STATE_KEY)
       .then((value) => {
         if (!disposed && !whitespaceChangedRef.current) setShowWhitespace(value === 'true')
@@ -248,7 +247,7 @@ export function FileEditorModal({
     })
     setLanguages(sortEditorLanguages(monaco.languages.getLanguages()))
 
-    defineFileTermMonacoTheme(monaco)
+    defineKimiTerminalMonacoTheme(monaco)
     monaco.editor.setTheme(isDarkTheme(themeMode) ? MONACO_DARK_THEME : 'vs')
     setLanguage(editor.getModel()?.getLanguageId() ?? 'plaintext')
 
@@ -288,7 +287,7 @@ export function FileEditorModal({
     if (!monacoRef.current) {
       return
     }
-    defineFileTermMonacoTheme(monacoRef.current)
+    defineKimiTerminalMonacoTheme(monacoRef.current)
     monacoRef.current.editor.setTheme(isDarkTheme(themeMode) ? MONACO_DARK_THEME : 'vs')
   }, [themeMode])
 
@@ -310,7 +309,7 @@ export function FileEditorModal({
     const next = !showWhitespace
     whitespaceChangedRef.current = true
     setShowWhitespace(next)
-    void window.fileterm
+    void window.kimiterminal
       ?.setUiStateItem(WHITESPACE_STATE_KEY, String(next))
       .catch((error: unknown) => console.warn('[Kimi Terminal] Save editor whitespace preference', error))
   }

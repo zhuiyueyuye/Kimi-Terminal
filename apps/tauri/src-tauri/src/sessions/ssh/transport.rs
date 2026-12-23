@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // SSH transport facade. Jump, proxy, credential/host verification, and session
 // opening remain private implementation fragments in this module directory.
 

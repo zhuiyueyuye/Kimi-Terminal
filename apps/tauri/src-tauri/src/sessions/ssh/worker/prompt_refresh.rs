@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Runtime shell markers, independent of terminal input and command history.
 #[derive(Default)]
 struct ShellPromptRefresh {
@@ -25,12 +24,12 @@ impl ShellPromptRefresh {
                 return;
             };
             match &tail[..end] {
-                "7777;FileTermCommandTracking=1" => self.command_tracking = true,
-                "7777;FileTermCommandTracking=0" => {
+                "7777;KimiTerminalCommandTracking=1" => self.command_tracking = true,
+                "7777;KimiTerminalCommandTracking=0" => {
                     self.command_tracking = false;
                     self.command_pending = false;
                 }
-                "7777;FileTermCommand" => self.command_pending = true,
+                "7777;KimiTerminalCommand" => self.command_pending = true,
                 _ => {}
             }
             self.buffer.drain(..body_start + end + terminator_length);
@@ -70,7 +69,7 @@ mod prompt_refresh_tests {
     #[test]
     fn completed_same_cwd_command_realigns_manually_browsed_parent() {
         let mut tracker = ShellPromptRefresh::default();
-        tracker.observe_output("\x1b]7777;FileTermCommandTracking=1\x07");
+        tracker.observe_output("\x1b]7777;KimiTerminalCommandTracking=1\x07");
         // The shell stays in /home/stoffel/work while the pane browses its parent.
         let mut path = "/home/stoffel".to_owned();
         let mut files = Vec::new();
@@ -82,7 +81,7 @@ mod prompt_refresh_tests {
             ),
             None
         );
-        tracker.observe_output("\x1b]7777;FileTermCommand\x07");
+        tracker.observe_output("\x1b]7777;KimiTerminalCommand\x07");
         let (cwd, silent) = tracker
             .take_prompt(
                 Some("/home/stoffel/work".into()),
@@ -153,7 +152,7 @@ mod prompt_refresh_tests {
     #[test]
     fn empty_prompts_do_not_refresh_but_completed_commands_do() {
         let mut tracker = ShellPromptRefresh::default();
-        tracker.observe_output("\x1b]7777;FileTermCommandTracking=1\x07");
+        tracker.observe_output("\x1b]7777;KimiTerminalCommandTracking=1\x07");
         assert_eq!(
             tracker.take_prompt(Some("/a".into()), None, true),
             Some(("/a".into(), false))
@@ -164,7 +163,7 @@ mod prompt_refresh_tests {
                 None
             );
         }
-        tracker.observe_output("\x1b]7777;FileTermCommand\x07command output");
+        tracker.observe_output("\x1b]7777;KimiTerminalCommand\x07command output");
         assert_eq!(tracker.take_prompt(None, Some("/a"), false), None);
         assert_eq!(
             tracker.take_prompt(Some("/a".into()), Some("/a"), true),
@@ -180,7 +179,7 @@ mod prompt_refresh_tests {
     fn command_markers_survive_every_packet_boundary_and_both_terminators() {
         for ending in ["\x07", "\x1b\\"] {
             let markers = format!(
-                "\x1b]7777;FileTermCommandTracking=1{ending}\x1b]7777;FileTermCommand{ending}"
+                "\x1b]7777;KimiTerminalCommandTracking=1{ending}\x1b]7777;KimiTerminalCommand{ending}"
             );
             for split in 0..=markers.len() {
                 let mut tracker = ShellPromptRefresh::default();
@@ -205,7 +204,7 @@ mod prompt_refresh_tests {
     #[test]
     fn changed_cwd_waits_for_identity_and_unsupported_shells_refresh_silently() {
         let mut tracker = ShellPromptRefresh::default();
-        tracker.observe_output("\x1b]7777;FileTermCommandTracking=1\x07");
+        tracker.observe_output("\x1b]7777;KimiTerminalCommandTracking=1\x07");
         assert_eq!(
             tracker.take_prompt(Some("/b".into()), Some("/a"), false),
             None
@@ -214,7 +213,7 @@ mod prompt_refresh_tests {
             tracker.take_prompt(None, Some("/b"), true),
             Some(("/b".into(), false))
         );
-        tracker.observe_output("\x1b]7777;FileTermCommandTracking=0\x07");
+        tracker.observe_output("\x1b]7777;KimiTerminalCommandTracking=0\x07");
         assert_eq!(
             tracker.take_prompt(Some("/b".into()), Some("/b"), true),
             Some(("/b".into(), true))

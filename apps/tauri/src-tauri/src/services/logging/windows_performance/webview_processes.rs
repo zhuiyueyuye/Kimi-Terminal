@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Cache browser identities at window creation; native sampling never waits on the UI.
 use super::processes::creation_time;
 use serde_json::{json, Value};

@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Remote file, transfer, and SSH tunnel actions.
 async fn write_remote_file(app: &AppHandle, params: &Value) -> Result<Value, String> {
     let tab_id = required_string(params, "tab_id", 256)?;

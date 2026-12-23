@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CopySource {
@@ -231,7 +230,7 @@ mod copy_tests {
             "tabId":"target-tab", "profileId":"target-profile", "copySource": {
                 "tabId":"source-tab", "profileId":"source-profile", "name":"Source", "targetName":"Target", "sourceEndpoint":"source", "targetEndpoint":"target", "replaceExisting":false
             }, "manifest": {"version":1, "directories":[], "files":[{
-                "relativePath":"data", "sourcePath":"/a/data", "destinationPath":"/b/data", "partialPath":"/b/data.transfer-copy.fileterm-part", "sourceIdentity":{"size":3}, "status":"pending", "transferredBytes":0
+                "relativePath":"data", "sourcePath":"/a/data", "destinationPath":"/b/data", "partialPath":"/b/data.transfer-copy.kimiterminal-part", "sourceIdentity":{"size":3}, "status":"pending", "transferredBytes":0
             }]}
         })).unwrap();
         let mut reserved = task.clone();

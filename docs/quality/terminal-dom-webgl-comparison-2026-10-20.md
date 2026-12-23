@@ -6,14 +6,14 @@
 
 本报告先记录独立 Chromium 对照；2026-10-21 已补上真实 Tauri WebView2 中的短 smoke。
 真实 PTY、输入法和 Claude Code 长测仍待交互验证。
-Windows Tauri 的 renderer 由上述设置决定；`VITE_FILETERM_TERMINAL_RENDERER=dom|webgl` 仅用于开发构建的显式对照。
+Windows Tauri 的 renderer 由上述设置决定；`VITE_KIMITERMINAL_TERMINAL_RENDERER=dom|webgl` 仅用于开发构建的显式对照。
 插件 `@xterm/addon-webgl@0.19.0` 仍只列在 Tauri workspace 的 devDependencies。实际 Claude Code 长任务和中文 IME 仍待交互验证。
 
 ## 块字形兼容：2026-10-21
 
 > 以下为历史实现。后续已移除块字符触发的 DOM 回退，改为保留 WebGL custom glyphs，并修复共享图集清理后其他终端坐标未失效的问题。复现和当前验证见[本轮报告](terminal-webgl-fallback-shared-atlas-2026-10-21.md)。
 
-OpenCode 截图中的像素风块字可能被 WebGL 图集按字体字面度量错位。沿用 Ghostty 按终端 cell 尺寸和 glyph bearing 定位字形的思路，FileTerm 在 WebGL 终端检测到可见 U+2580–U+259F 后，让该终端回退到现有 DOM 字形适配器；适配器按列宽和设备像素网格绘制块字，不更改文本缓冲、字体或默认 renderer。参考：[Ghostty cell text shader](https://github.com/ghostty-org/ghostty/blob/main/src/renderer/shaders/glsl/cell_text.v.glsl)。
+OpenCode 截图中的像素风块字可能被 WebGL 图集按字体字面度量错位。沿用 Ghostty 按终端 cell 尺寸和 glyph bearing 定位字形的思路，KimiTerminal 在 WebGL 终端检测到可见 U+2580–U+259F 后，让该终端回退到现有 DOM 字形适配器；适配器按列宽和设备像素网格绘制块字，不更改文本缓冲、字体或默认 renderer。参考：[Ghostty cell text shader](https://github.com/ghostty-org/ghostty/blob/main/src/renderer/shaders/glsl/cell_text.v.glsl)。
 
 生命周期回归使用 OpenCode 风格的块字组合，确认该终端回退 DOM、单元格字形 canvas 已绘制且缓冲文本完整。尚未在真实 OpenCode 长会话中验证其余 TUI 元素和性能影响。
 
@@ -45,7 +45,7 @@ CJK/emoji、选区、搜索和回放；每组检查 GL viewport 与 backing buff
 
 ### 生产网格的 Windows Chromium 配对复测
 
-FILETERM_GRID_MODE=production，原生 DOM 对修正后的 WebGL；相同 90×10、8.4×18px 网格，
+KIMITERMINAL_GRID_MODE=production，原生 DOM 对修正后的 WebGL；相同 90×10、8.4×18px 网格，
 画布 756×180px，其他负载和交替顺序沿用前述方法。常速 4,000 批与 6× 节流 200 批各三对，
 以下为三轮中位数；原始记录 `terminal-renderer-production-comparison.json` 已归档在
 [Windows renderer 原始数据目录](terminal-renderer-windows-2026-10-20/README.md#artifacts)。
@@ -108,7 +108,7 @@ WebView2 155.0.4283.62 / Chromium 155、RTX 3070 Laptop GPU、driver 32.0.16.174
 未发现 renderer-error、React #185 / maximum update depth 文本、context loss 或 DOM 回退。另有
 一个终端在 03:01 后也进入 WebGL，因此 canvas backing estimate 从 10.1 MiB 增至 20.2 MiB。
 
-359 条 Windows 原生采样均覆盖 FileTerm 与 6 个登记的 WebView2 进程，无截断且内存读取完整。
+359 条 Windows 原生采样均覆盖 KimiTerminal 与 6 个登记的 WebView2 进程，无截断且内存读取完整。
 进程组 private bytes 为 397.0–766.1 MiB，08:20 窗口末为 495.1 MiB；working set 为
 606.7–910.5 MiB，末值 682.2 MiB。进程组 CPU 均值 1.60%、中位数 1.41%、p95 1.80%，峰值
 25.05%（均按单个逻辑核=100%）。JS heap 为 53.0–89.2 MiB，窗口末 73.5 MiB。峰值后回落且
@@ -135,7 +135,7 @@ CPU、42,749,083,648 字节 RAM；`Win32_VideoController` 报告 NVIDIA GeForce 
 实际 WebGL renderer 为 NVIDIA ANGLE D3D11，
 `webglStatus=enabled`、加速启发式为 true。Chromium 156.0.8078.4，Playwright headless；GPU/驱动
 字段来自 Chromium CDP `SystemInfo.getInfo`，不是 `Win32_VideoController` 全机枚举，也不能说明
-FileTerm WebView2 使用完全相同的设备选择或 GPU 策略。
+KimiTerminal WebView2 使用完全相同的设备选择或 GPU 策略。
 
 ### 对照条件与网格
 
@@ -178,7 +178,7 @@ FileTerm WebView2 使用完全相同的设备选择或 GPU 策略。
 每轮 4,000 批或 200 批均完整解析并确认，结束时待解析批次、待 ACK、待字符数和 parse/ACK 失败均为零；
 最大解析在途四批、context loss 和着色失败均为零。夹具的 ACK 是立即完成的模拟回调，测得等待 0–2ms；
 它不模拟 WebView2→Rust IPC 的 ACK 等待。CDP `PaintDuration` 不可用，绘制成本只能结合 renderer/GPU
-CPU、布局/style 指标和 FileTerm 的 `work` 阶段日志分析。
+CPU、布局/style 指标和 KimiTerminal 的 `work` 阶段日志分析。
 
 销毁后 JS heap 中位数约 4.8/5.0 MiB、backing storage 约 1.0 MiB，但进程树 working set 仍约
 375/318 MiB。Chrome 缓存、共享页和原生/GPU 分配都未被销毁后数字拆分；这些短测不能证明或否定长时间
@@ -186,7 +186,7 @@ CPU、布局/style 指标和 FileTerm 的 `work` 阶段日志分析。
 
 字体/DPI JSON、逐秒进程/输入/解析/ACK 原始记录、生命周期日志和全部截图保存在
 [`terminal-renderer-windows-2026-10-20/`](terminal-renderer-windows-2026-10-20/)。真实输入法不支持
-headless；没有在本轮实测 FileTerm WebView2、原生窗口 DPI、实际 Claude Code 输出或原生 IPC。
+headless；没有在本轮实测 KimiTerminal WebView2、原生窗口 DPI、实际 Claude Code 输出或原生 IPC。
 生命周期夹具将生产 `terminal-lifecycle-core.ts` 打包到 Chromium 中，验证 WebGL 激活、CJK/emoji/选区、
 模块加载失败/初始化失败/context loss 后 DOM 回退及主动 dispose 后 context 丢失；这仍不等于 Tauri WebView2。
 
@@ -350,7 +350,7 @@ GPU/驱动分配。两组结束后 GC 的 JS 堆相近，而 RSS 包含浏览器
 
 [校准后的逐轮汇总与字体校验](terminal-dom-webgl-comparison-2026-10-20-calibrated.json)
 包含源文件 SHA-256、网格、CPU/内存/交互数据和检查状态。完整采样为
-`/tmp/fileterm-renderer-comparison-calibrated.json`，SHA-256 写入汇总；未混入先前被中断的
+`/tmp/kimiterminal-renderer-comparison-calibrated.json`，SHA-256 写入汇总；未混入先前被中断的
 不完整试跑或未校准的历史数据。
 
 ### 历史：未校准网格的对照
@@ -363,7 +363,7 @@ GPU/驱动分配。两组结束后 GC 的 JS 堆相近，而 RSS 包含浏览器
 | 常速     |       19.11s |         10.44s |       28.07 / 9.60 |          36.4 / 29.1ms |
 | 6 倍降速 |      126.29s |         47.04s |     143.85 / 52.56 |         106.2 / 56.9ms |
 
-旧的完整采样位于 `/tmp/fileterm-renderer-comparison-full.json`，SHA-256 已写入原始汇总。
+旧的完整采样位于 `/tmp/kimiterminal-renderer-comparison-full.json`，SHA-256 已写入原始汇总。
 这两种条件的旧数据不能与同网格对照混算中位数，也不能据旧结果宣称已消除了网格差异。
 
 ## 复现
@@ -388,8 +388,8 @@ CDP。6× CPU 节流探针默认 200 批，若修改批数必须同时检查 Pla
 - 本次改动的 TypeScript/JavaScript、JSON、Markdown Prettier 检查与定向 ESLint 通过。仓库级
   `npm run lint` 和全范围 Prettier 检查失败于广泛的 CRLF/格式问题（Prettier 报告 491 个文件）；
   未为通过全仓检查重写无关文件。
-- 当前 WebGL 开发版由 `VITE_FILETERM_TERMINAL_RENDERER=webgl` 启动：PID 45964，执行文件
-  `apps/tauri/src-tauri/target/debug/fileterm.exe`，产品版本 `2.3.1-beta.11`，启动时间
+- 当前 WebGL 开发版由 `VITE_KIMITERMINAL_TERMINAL_RENDERER=webgl` 启动：PID 45964，执行文件
+  `apps/tauri/src-tauri/target/debug/kimiterminal.exe`，产品版本 `2.3.1-beta.11`，启动时间
   2026-10-21 02:06。Vite 端口 5188，WebView2 9223 调试端口仅本机监听。源码基点为
   `e8c5932b49f7f937de17c70a559c4828e40489ba`，运行时含未提交工作区修改。
 - Edge WebView2 155、NVIDIA RTX 3070 Laptop GPU / driver `32.0.16.1742`、ANGLE D3D11

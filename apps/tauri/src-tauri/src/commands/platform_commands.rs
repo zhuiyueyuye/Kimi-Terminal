@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Platform, local CLI discovery, architecture, clipboard, and update commands.
 #[tauri::command]
 pub fn app_get_platform() -> String {
@@ -376,11 +375,11 @@ fn push_unique_cli_search_path(
     search_paths.push(path);
 }
 
-fn resolve_fileterm_executable_path() -> Result<std::path::PathBuf, AppError> {
+fn resolve_kimiterminal_executable_path() -> Result<std::path::PathBuf, AppError> {
     #[cfg(target_os = "macos")]
     {
         let standard_app =
-            std::path::PathBuf::from("/Applications/Kimi Terminal.app/Contents/MacOS/fileterm");
+            std::path::PathBuf::from("/Applications/Kimi Terminal.app/Contents/MacOS/kimiterminal");
         if standard_app.exists() {
             if let Ok(current) = std::env::current_exe() {
                 let current_str = current.to_string_lossy();
@@ -406,8 +405,8 @@ fn resolve_fileterm_executable_path() -> Result<std::path::PathBuf, AppError> {
 /// three desktop platforms.
 #[tauri::command]
 pub fn app_get_mcp_agent_setup() -> Result<McpAgentSetup, AppError> {
-    let fileterm_path = resolve_fileterm_executable_path()?;
-    let fileterm_command = shell_quote_path(&fileterm_path);
+    let kimiterminal_path = resolve_kimiterminal_executable_path()?;
+    let kimiterminal_command = shell_quote_path(&kimiterminal_path);
     let make_client = |id: &str, label: &str, command: &str, registration_command: String| {
         let path = resolve_local_cli(command);
         McpAgentClientStatus {
@@ -423,25 +422,25 @@ pub fn app_get_mcp_agent_setup() -> Result<McpAgentSetup, AppError> {
     Ok(McpAgentSetup {
         // Registration uses a path argument; direct CLI/MCP execution needs
         // PowerShell's call operator in front of that quoted path.
-        fileterm_command: executable_invocation(&fileterm_command, cfg!(target_os = "windows")),
+        kimiterminal_command: executable_invocation(&kimiterminal_command, cfg!(target_os = "windows")),
         clients: vec![
             make_client(
                 "claude-code",
                 "Claude Code",
                 "claude",
-                format!("claude mcp add --scope user fileterm -- {fileterm_command} mcp"),
+                format!("claude mcp add --scope user kimiterminal -- {kimiterminal_command} mcp"),
             ),
             make_client(
                 "codex-cli",
                 "Codex CLI",
                 "codex",
-                format!("codex mcp add fileterm -- {fileterm_command} mcp"),
+                format!("codex mcp add kimiterminal -- {kimiterminal_command} mcp"),
             ),
             make_client(
                 "opencode",
                 "OpenCode",
                 "opencode",
-                format!("opencode mcp add fileterm -- {fileterm_command} mcp"),
+                format!("opencode mcp add kimiterminal -- {kimiterminal_command} mcp"),
             ),
         ],
     })

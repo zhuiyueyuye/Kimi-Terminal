@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 fn select_legacy_directory(
     current_dir: &Path,
     config_dir: Option<&Path>,
@@ -6,16 +5,16 @@ fn select_legacy_directory(
 ) -> Result<PathBuf, AppError> {
     let mut candidates = Vec::new();
     if let Some(parent) = current_dir.parent() {
-        candidates.push(parent.join("FileTerm"));
+        candidates.push(parent.join("KimiTerminal"));
     }
     if let Some(parent) = config_dir.and_then(Path::parent) {
-        let candidate = parent.join("FileTerm");
+        let candidate = parent.join("KimiTerminal");
         if !candidates.contains(&candidate) {
             candidates.push(candidate);
         }
     }
     if let Some(parent) = data_dir.and_then(Path::parent) {
-        let candidate = parent.join("FileTerm");
+        let candidate = parent.join("KimiTerminal");
         if !candidates.contains(&candidate) {
             candidates.push(candidate);
         }
@@ -59,7 +58,7 @@ fn migrate_legacy_store(
     }
 
     let transaction_dir = current_dir.join(format!(
-        ".legacy-fileterm-migration-{}",
+        ".legacy-kimiterminal-migration-{}",
         uuid::Uuid::new_v4()
     ));
     let staged_dir = transaction_dir.join("staged");

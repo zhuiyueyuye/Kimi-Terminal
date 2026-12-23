@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { LocalFileItem, PermissionChangeOptions, RemoteFileItem } from '@fileterm/core'
+import type { LocalFileItem, PermissionChangeOptions, RemoteFileItem } from '@kimiterminal/core'
 import type { FileOperationsRuntime, FilePane } from './file-operations-types'
 import { t } from '../i18n'
 

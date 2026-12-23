@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // `group` identifies folders by name, so names must be unique across the library.
 fn validate_folder_name(folders: &[Value], name: &str, exclude_id: Option<&str>) -> Result<String, AppError> {
     let name = name.trim();

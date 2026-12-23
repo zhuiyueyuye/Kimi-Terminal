@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 type Rgb = [number, number, number]
 
 function parseHex(value: string): { rgb: Rgb; alpha: number } | null {

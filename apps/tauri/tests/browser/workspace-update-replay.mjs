@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -13,8 +12,8 @@ import { build } from 'esbuild'
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
 const root = fileURLToPath(new URL('../../../../', import.meta.url)).replaceAll('\\', '/')
-const baseline = process.env.FILETERM_PERF_BASELINE === '1'
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-update-replay-'))
+const baseline = process.env.KIMITERMINAL_PERF_BASELINE === '1'
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-update-replay-'))
 let server, browser
 try {
   await build({
@@ -32,12 +31,12 @@ const listeners=new Map()
 const subscribe=(name,callback)=>{listeners.set(name,callback);return ()=>listeners.delete(name)}
 const monitoring={generation:1,revision:1,phase:'healthy',attempt:0,maxAttempts:5,intervalSeconds:1}
 const snapshot={...emptyState,activeTabId:'tab',sessions:{tab:{profileId:'p',connected:true,remotePath:'/',remoteFiles:[],monitoring,capabilities:{resourceMonitoring:true}}}}
-window.fileterm=new Proxy({platform:'win32',getSnapshot:async()=>snapshot,getUiPreferences:async()=>({terminalZoomLocked:false}),getUiStateItem:async()=>null,setUiStateItem:async()=>{},setUiPreferences:async()=>{},getSecuritySettings:async()=>({lockEnabled:false,idleLockMinutes:0}),listImportedFonts:async()=>[],listLocalDirectory:async()=>({path:'/',items:[]}),isCurrentWindowMaximized:async()=>false,writeDiagnosticLog:async()=>{},onWorkspaceSnapshot:async callback=>subscribe('snapshot',callback),onTransferUpdate:callback=>subscribe('transfer',callback),onSessionMetrics:callback=>subscribe('metrics',callback)}, {get:(target,key)=>key in target?target[key]:String(key).startsWith('on')?()=>noop:undefined})
+window.kimiterminal=new Proxy({platform:'win32',getSnapshot:async()=>snapshot,getUiPreferences:async()=>({terminalZoomLocked:false}),getUiStateItem:async()=>null,setUiStateItem:async()=>{},setUiPreferences:async()=>{},getSecuritySettings:async()=>({lockEnabled:false,idleLockMinutes:0}),listImportedFonts:async()=>[],listLocalDirectory:async()=>({path:'/',items:[]}),isCurrentWindowMaximized:async()=>false,writeDiagnosticLog:async()=>{},onWorkspaceSnapshot:async callback=>subscribe('snapshot',callback),onTransferUpdate:callback=>subscribe('transfer',callback),onSessionMetrics:callback=>subscribe('metrics',callback)}, {get:(target,key)=>key in target?target[key]:String(key).startsWith('on')?()=>noop:undefined})
 let release
 const gate=new Promise(resolve=>release=resolve)
 window.hold=true
 function Fixture(){
- const shell=useAppShellState({searchParams:new URLSearchParams(),initialUiPreferences:{},desktopApi:window.fileterm,isConnectionFormWindow:false,isMainWorkspaceWindow:true,isConnectionManagerWindow:false,rendererPlatform:'win32'})
+ const shell=useAppShellState({searchParams:new URLSearchParams(),initialUiPreferences:{},desktopApi:window.kimiterminal,isConnectionFormWindow:false,isMainWorkspaceWindow:true,isConnectionManagerWindow:false,rendererPlatform:'win32'})
  window.current=shell.workspace
  if(window.hold&&shell.workspace.transfers.length)throw gate
  return <output>{shell.workspace.sessions.tab?.monitoring?.revision}</output>
@@ -74,7 +73,7 @@ window.run=async()=>{
                   'git',
                   [
                     'show',
-                    `${process.env.FILETERM_PERF_BASELINE_REF || 'HEAD'}:apps/tauri/src/renderer/hooks/use-workspace-ipc-sync.ts`
+                    `${process.env.KIMITERMINAL_PERF_BASELINE_REF || 'HEAD'}:apps/tauri/src/renderer/hooks/use-workspace-ipc-sync.ts`
                   ],
                   { cwd: root, encoding: 'utf8' }
                 ),

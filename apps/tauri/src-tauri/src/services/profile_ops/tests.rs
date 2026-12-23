@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -124,7 +123,7 @@ mod tests {
     #[test]
     fn rebuilding_secrets_prunes_deleted_profile_ids_and_encrypts_values() {
         let directory =
-            std::env::temp_dir().join(format!("fileterm-profile-secrets-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-profile-secrets-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&directory).unwrap();
         let path = directory.join("profile-secrets.json");
         let profiles = vec![serde_json::json!({
@@ -163,7 +162,7 @@ mod tests {
     #[test]
     fn hydrates_encrypted_profile_secrets_only_into_internal_profile_values() {
         let directory =
-            std::env::temp_dir().join(format!("fileterm-profile-hydrate-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-profile-hydrate-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&directory).unwrap();
         let path = directory.join("profile-secrets.json");
         let source = vec![json!({
@@ -349,7 +348,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let directory =
-            std::env::temp_dir().join(format!("fileterm-profile-secrets-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-profile-secrets-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&directory).unwrap();
         let path = directory.join("profile-secrets.json");
         let profiles = vec![serde_json::json!({

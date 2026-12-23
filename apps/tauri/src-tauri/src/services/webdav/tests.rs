@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[cfg(test)]
 mod tests {
     use super::{
@@ -70,8 +69,8 @@ mod tests {
     fn allows_connection_tests_without_enabling_webdav_sync() {
         let config = StoredConfig {
             enabled: false,
-            url: "https://dav.example.test/remote.php/dav/files/fileterm".to_string(),
-            remote_path: "fileterm/connections.json".to_string(),
+            url: "https://dav.example.test/remote.php/dav/files/kimiterminal".to_string(),
+            remote_path: "kimiterminal/connections.json".to_string(),
             ..StoredConfig::default()
         };
         assert!(validate_config(&config, false).is_ok());
@@ -97,7 +96,7 @@ mod tests {
     #[test]
     fn plaintext_webdav_password_is_migrated_to_encrypted_storage() {
         let directory =
-            std::env::temp_dir().join(format!("fileterm-webdav-secret-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("kimiterminal-webdav-secret-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&directory).expect("fixture directory should be created");
         let path = directory.join("webdav-sync.json");
         let legacy = StoredConfig {

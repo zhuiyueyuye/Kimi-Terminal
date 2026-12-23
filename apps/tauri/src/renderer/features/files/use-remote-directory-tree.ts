@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { RemoteFileItem } from '@fileterm/core'
+import type { RemoteFileItem } from '@kimiterminal/core'
 import { remoteDirectories, remoteDirectoryAncestors } from './remote-directory-tree-model'
 
 export function useRemoteDirectoryTree(tabId: string, currentPath: string, files: RemoteFileItem[], refresh: number) {
@@ -36,7 +35,7 @@ export function useRemoteDirectoryTree(tabId: string, currentPath: string, files
       })
       const request = Promise.resolve().then(async () => {
         try {
-          const items = await window.fileterm!.listRemoteDirectory(tabId, path)
+          const items = await window.kimiterminal!.listRemoteDirectory(tabId, path)
           if (epoch.current !== requestEpoch || (!force && currentPathRef.current === path)) return
           cacheRef.current = { ...cacheRef.current, [path]: remoteDirectories(items) }
           setCache(cacheRef.current)

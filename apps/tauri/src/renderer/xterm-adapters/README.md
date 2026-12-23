@@ -1,6 +1,5 @@
 # xterm 适配与扩展
 
-> 本项目由 fileterm 二开而来。
 
 这里集中维护 Kimi Terminal 对 xterm 6 的渲染、输入和缓冲区适配。使用私有字段或依赖 xterm DOM 的实现应放在这里，升级 xterm 时一起复核。
 
@@ -37,7 +36,7 @@
 
 单元测试在 `apps/tauri/tests/terminal-*.test.mjs`；真实 xterm 的字体、字宽、符号、框线和鼠标选区回归在 `apps/tauri/tests/browser/terminal-*.mjs`。这些 fixture 直接加载生产模块，移动文件时须同步路径。
 
-`node apps/tauri/tests/browser/terminal-webgl-glyph-layouts.mjs` 扩展检查 10 档倍率、7 种单窗/分屏布局、4 种字体和 8–28px 全部整数档位，另含超范围字号、主题/行高切换、共享图集重建与隐藏恢复。`FILETERM_WEBGL_DPR=1.2` 可定位单档倍率。覆盖层仍按显示网格定位，但其 `_refreshCharAtlas` 必须使用整数单元尺寸；上游共享图集的 key 没有比较单元尺寸，不能让覆盖层先创建小数图集。升级 xterm 时一起复核此边界。
+`node apps/tauri/tests/browser/terminal-webgl-glyph-layouts.mjs` 扩展检查 10 档倍率、7 种单窗/分屏布局、4 种字体和 8–28px 全部整数档位，另含超范围字号、主题/行高切换、共享图集重建与隐藏恢复。`KIMITERMINAL_WEBGL_DPR=1.2` 可定位单档倍率。覆盖层仍按显示网格定位，但其 `_refreshCharAtlas` 必须使用整数单元尺寸；上游共享图集的 key 没有比较单元尺寸，不能让覆盖层先创建小数图集。升级 xterm 时一起复核此边界。
 
 `terminal-webgl-atlas-cache.ts` 修正 addon-webgl 0.19 的清理引用与合并页复用，由 grid 适配器在绘制前按共享终端最大视口回收历史颜色变体；小视口预算下限为 4 MiB，大视口保留四份可见 RGBA surface 的空间。清理时复用最大普通页、保留 oversized glyph 专用页，释放其余空白页的 backing pixels；各 context 的闲置纹理槽由 texture 适配器缩为 1×1。预算是缓存回收触发线，不是进程总内存上限。升级 xterm 时复核私有结构与 RGB/重复清理回归。
 

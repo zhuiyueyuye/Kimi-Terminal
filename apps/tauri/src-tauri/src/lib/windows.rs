@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub fn open_child_window(app: &AppHandle, input: OpenWindowInput) -> Result<(), AppError> {
     if input.kind == "file-editor"
         && input.source.as_deref() == Some("remote")

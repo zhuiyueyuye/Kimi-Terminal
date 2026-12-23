@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Serial controls, transfers, and session-log commands.
 fn parse_serial_control_action(
     action: &str,

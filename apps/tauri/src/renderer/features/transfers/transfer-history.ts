@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
-import type { TransferTask } from '@fileterm/core'
-import { TRANSFER_HISTORY_LIMIT } from '@fileterm/shared'
+import type { TransferTask } from '@kimiterminal/core'
+import { TRANSFER_HISTORY_LIMIT } from '@kimiterminal/shared'
 
 /** Match the durable journal: never expire unfinished work or recoverable artifacts. */
 export function retainTransferHistory(tasks: TransferTask[]): TransferTask[] {

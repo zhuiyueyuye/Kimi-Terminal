@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { lazy, Suspense } from 'react'
 import { CommandEditorModal, emptyCommandForm, toCommandTemplateInput } from '../commands/command-editor-modal'
 import { CommandManagerModal } from '../commands/command-manager-modal'
@@ -134,7 +133,7 @@ export function AppStandaloneWindows({ model }: { model: AppViewModel }) {
             onUpdateOrder={updateConnectionOrder}
             onImportConnections={openConnectionImportPreview}
             onExportConnections={() => {
-              const request = desktopApi?.exportConnections('fileterm')
+              const request = desktopApi?.exportConnections('kimiterminal')
               void request?.catch((error) => reportError('导出连接', error))
             }}
           />

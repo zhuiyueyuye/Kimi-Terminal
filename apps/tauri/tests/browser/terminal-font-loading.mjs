@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Run with Node and Playwright installed, or set PLAYWRIGHT_MODULE_PATH.
 /* global window, document, requestAnimationFrame, FontFace */
 import assert from 'node:assert/strict'
@@ -56,7 +55,7 @@ try {
     // as when a user selects/imports a font after opening the terminal.
     const face = new FontFace('Late, Selected Font', `url(data:font/ttf;base64,${font})`)
     document.fonts.add(face)
-    window.dispatchEvent(new Event('fileterm:imported-fonts-changed'))
+    window.dispatchEvent(new Event('kimiterminal:imported-fonts-changed'))
     await document.fonts.load(`16px ${family}`)
     await document.fonts.ready
     await settle()
@@ -83,10 +82,10 @@ try {
     const restoredColumns = terminal.cols
     // Repeated import events must still refresh, without leaving an altered
     // family or delivering queued callbacks after the terminal is disposed.
-    window.dispatchEvent(new Event('fileterm:imported-fonts-changed'))
+    window.dispatchEvent(new Event('kimiterminal:imported-fonts-changed'))
     await settle()
     const repeatedRefreshCount = refreshCount
-    window.dispatchEvent(new Event('fileterm:imported-fonts-changed'))
+    window.dispatchEvent(new Event('kimiterminal:imported-fonts-changed'))
     await new Promise(requestAnimationFrame)
     dispose()
     document.fonts.dispatchEvent(new Event('loadingdone'))

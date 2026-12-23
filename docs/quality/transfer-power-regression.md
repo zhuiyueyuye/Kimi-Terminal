@@ -10,9 +10,9 @@
 
 ## 桌面手测
 
-从目标工作树启动 FileTerm Dev，核对进程路径和开发身份；使用测试服务器与足够大的文件。
+从目标工作树启动 KimiTerminal Dev，核对进程路径和开发身份；使用测试服务器与足够大的文件。
 
-1. 空闲状态：Windows 执行 `powercfg /requests`（该诊断可能需要管理员终端），macOS 执行 `pmset -g assertions`，Linux 执行 `systemd-inhibit --list`。FileTerm 不应持有传输防睡请求。
+1. 空闲状态：Windows 执行 `powercfg /requests`（该诊断可能需要管理员终端），macOS 执行 `pmset -g assertions`，Linux 执行 `systemd-inhibit --list`。KimiTerminal 不应持有传输防睡请求。
 2. 启动一个上传和一个下载。应仅有一个共享防睡请求；目录扫描、传输、校验和替换期间持续持有。
 3. 暂停其中一个任务，另一个继续时请求仍在；最后一个暂停、完成、失败或取消后请求消失。继续任务会重新申请。
 4. 将系统自动睡眠时间设为较短值，确认有活动传输时系统保持运行，屏幕仍可按原设置关闭；最后一个任务结束后恢复原来的空闲睡眠行为。验收完成后恢复原电源设置。

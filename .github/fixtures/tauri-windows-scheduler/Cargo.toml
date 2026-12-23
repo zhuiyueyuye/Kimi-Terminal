@@ -1,5 +1,5 @@
 [package]
-name = "fileterm-windows-scheduler-fixture"
+name = "kimiterminal-windows-scheduler-fixture"
 version = "0.0.0"
 edition = "2021"
 publish = false
@@ -8,7 +8,7 @@ publish = false
 windows-scheduler-fixture = []
 
 [[bin]]
-name = "fileterm"
+name = "kimiterminal"
 path = "src/main.rs"
 
 [dependencies]

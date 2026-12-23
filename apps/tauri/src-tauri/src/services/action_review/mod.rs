@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Shared one-time action approval and bounded remote command support.
 //!
 //! MCP requests originate outside the renderer, while Copilot starts from a

@@ -1,9 +1,8 @@
-/* 本项目由 fileterm 二开而来 */
 /* Gruvbox Light reference tokens.
  * Palette source and attribution: docs/quality/iterm2-color-scheme-attribution.md.
  */
 
-:root[data-theme='fileterm-light'][data-theme-preset='iterm2-gruvbox'] {
+:root[data-theme='kimiterminal-light'][data-theme-preset='iterm2-gruvbox'] {
   /* Solid tinted canvas and sections, tinted panels, controls, and input surfaces. */
   --ref-surface-canvas: #fbf1c7;
   --ref-surface-sidebar: #eee2bf;

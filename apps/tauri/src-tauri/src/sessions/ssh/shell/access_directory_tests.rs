@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 mod access_directory_tests {
     use super::*;
 
@@ -8,7 +7,7 @@ mod access_directory_tests {
     impl Fixture {
         fn new() -> Self {
             let path =
-                std::env::temp_dir().join(format!("fileterm-root-compat-{}", uuid::Uuid::new_v4()));
+                std::env::temp_dir().join(format!("kimiterminal-root-compat-{}", uuid::Uuid::new_v4()));
             std::fs::create_dir(&path).unwrap();
             Self(path)
         }
@@ -92,13 +91,13 @@ mod access_directory_tests {
     #[test]
     fn ignores_profile_noise_but_rejects_invalid_directory_frames() {
         assert_eq!(
-            parse_root_access_directory("warning\n__FILETERM_ACCESS_DIRECTORY__/srv/app\r\n")
+            parse_root_access_directory("warning\n__KIMITERMINAL_ACCESS_DIRECTORY__/srv/app\r\n")
                 .unwrap(),
             "/srv/app"
         );
         assert!(parse_root_access_directory("/srv/app").is_err());
-        assert!(parse_root_access_directory("__FILETERM_ACCESS_DIRECTORY__relative").is_err());
-        assert!(parse_root_access_directory("__FILETERM_ACCESS_DIRECTORY__/srv\nnoise").is_err());
+        assert!(parse_root_access_directory("__KIMITERMINAL_ACCESS_DIRECTORY__relative").is_err());
+        assert!(parse_root_access_directory("__KIMITERMINAL_ACCESS_DIRECTORY__/srv\nnoise").is_err());
     }
 
     #[test]

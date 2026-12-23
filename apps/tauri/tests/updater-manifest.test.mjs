@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
@@ -10,18 +9,18 @@ import { fileURLToPath } from 'node:url'
 const script = new URL('../scripts/create-updater-manifest.mjs', import.meta.url)
 
 test('Windows manifest separates installer and portable signed payloads', async () => {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'fileterm-updater-'))
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'kimiterminal-updater-'))
   try {
     for (const [name, signature] of [
-      ['FileTerm-9.0.0-windows-x64-setup.exe', 'installer-signature'],
-      ['FileTerm-9.0.0-windows-x64-portable.exe', 'portable-signature']
+      ['KimiTerminal-9.0.0-windows-x64-setup.exe', 'installer-signature'],
+      ['KimiTerminal-9.0.0-windows-x64-portable.exe', 'portable-signature']
     ]) {
       await fs.writeFile(path.join(directory, name), 'payload')
       await fs.writeFile(path.join(directory, `${name}.sig`), signature)
     }
     const run = () =>
       spawnSync(process.execPath, [fileURLToPath(script), directory], {
-        env: { ...process.env, GITHUB_REPOSITORY: 'St0ff3l/fileterm', GITHUB_REF_NAME: 'v9.0.0' },
+        env: { ...process.env, GITHUB_REPOSITORY: 'zhuiyueyuye/Kimi-Terminal', GITHUB_REF_NAME: 'v9.0.0' },
         encoding: 'utf8'
       })
     assert.equal(run().status, 0)
@@ -31,9 +30,9 @@ test('Windows manifest separates installer and portable signed payloads', async 
     assert.equal(manifest.platforms['windows-x86_64-portable'].signature, 'portable-signature')
     assert.match(
       manifest.platforms['windows-x86_64-portable'].url,
-      /\/v9\.0\.0\/FileTerm-9\.0\.0-windows-x64-portable\.exe$/
+      /\/v9\.0\.0\/KimiTerminal-9\.0\.0-windows-x64-portable\.exe$/
     )
-    await fs.unlink(path.join(directory, 'FileTerm-9.0.0-windows-x64-portable.exe.sig'))
+    await fs.unlink(path.join(directory, 'KimiTerminal-9.0.0-windows-x64-portable.exe.sig'))
     assert.notEqual(run().status, 0, 'missing portable signature must stop publication')
   } finally {
     await fs.rm(directory, { recursive: true, force: true })
@@ -41,7 +40,7 @@ test('Windows manifest separates installer and portable signed payloads', async 
 })
 
 test('combined manifest includes all twelve Windows, macOS and Linux targets', async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'fileterm-updater-merge-'))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'kimiterminal-updater-merge-'))
   try {
     const architectures = ['x64', 'arm64']
     const directories = []
@@ -53,7 +52,7 @@ test('combined manifest includes all twelve Windows, macOS and Linux targets', a
         ['setup', `${architecture}-installer-signature`],
         ['portable', `${architecture}-portable-signature`]
       ]) {
-        const filename = `FileTerm-9.0.0-windows-${architecture}-${kind}.exe`
+        const filename = `KimiTerminal-9.0.0-windows-${architecture}-${kind}.exe`
         await fs.writeFile(path.join(directory, filename), 'payload')
         await fs.writeFile(path.join(directory, `${filename}.sig`), signature)
       }
@@ -63,7 +62,7 @@ test('combined manifest includes all twelve Windows, macOS and Linux targets', a
       const directory = path.join(root, `macos-${architecture}`)
       directories.push(directory)
       await fs.mkdir(directory)
-      const archive = `FileTerm-9.0.0-macos-${architecture}.app.tar.gz`
+      const archive = `KimiTerminal-9.0.0-macos-${architecture}.app.tar.gz`
       await fs.writeFile(path.join(directory, archive), 'payload')
       await fs.writeFile(path.join(directory, `${archive}.sig`), `${architecture}-macos-signature`)
     }
@@ -74,7 +73,7 @@ test('combined manifest includes all twelve Windows, macOS and Linux targets', a
       for (const format of ['AppImage', 'deb', 'rpm']) {
         const nested = path.join(directory, format.toLowerCase())
         await fs.mkdir(nested, { recursive: true })
-        const asset = `FileTerm-9.0.0-linux-${architecture}.${format}`
+        const asset = `KimiTerminal-9.0.0-linux-${architecture}.${format}`
         await fs.writeFile(path.join(nested, asset), 'payload')
         await fs.writeFile(path.join(nested, `${asset}.sig`), `${architecture}-${format}-signature`)
       }
@@ -82,7 +81,7 @@ test('combined manifest includes all twelve Windows, macOS and Linux targets', a
 
     const result = spawnSync(process.execPath, [fileURLToPath(script), '--merge', ...directories], {
       cwd: root,
-      env: { ...process.env, GITHUB_REPOSITORY: 'St0ff3l/fileterm', GITHUB_REF_NAME: 'v9.0.0' },
+      env: { ...process.env, GITHUB_REPOSITORY: 'zhuiyueyuye/Kimi-Terminal', GITHUB_REF_NAME: 'v9.0.0' },
       encoding: 'utf8'
     })
     assert.equal(result.status, 0, result.stderr)
@@ -107,7 +106,7 @@ test('combined manifest includes all twelve Windows, macOS and Linux targets', a
         assert.equal(target.signature, `${architecture}-${format}-signature`)
         assert.equal(
           new URL(target.url).pathname,
-          `/St0ff3l/fileterm/releases/download/v9.0.0/FileTerm-9.0.0-linux-${architecture}.${format}`
+          `/zhuiyueyuye/Kimi-Terminal/releases/download/v9.0.0/KimiTerminal-9.0.0-linux-${architecture}.${format}`
         )
       }
     }
@@ -117,24 +116,24 @@ test('combined manifest includes all twelve Windows, macOS and Linux targets', a
 })
 
 test('Linux manifest refuses unsigned, incomplete, duplicate or incorrectly named payloads', async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'fileterm-linux-updater-'))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'kimiterminal-linux-updater-'))
   try {
     const formats = ['AppImage', 'deb', 'rpm']
     for (const format of formats) {
-      const asset = path.join(root, `FileTerm-9.0.0-linux-x86_64.${format}`)
+      const asset = path.join(root, `KimiTerminal-9.0.0-linux-x86_64.${format}`)
       await fs.writeFile(asset, 'payload')
       await fs.writeFile(`${asset}.sig`, 'signature')
     }
     const run = (directories = [root]) =>
       spawnSync(process.execPath, [fileURLToPath(script), '--merge', ...directories], {
         cwd: root,
-        env: { ...process.env, GITHUB_REPOSITORY: 'St0ff3l/fileterm', GITHUB_REF_NAME: 'v9.0.0' },
+        env: { ...process.env, GITHUB_REPOSITORY: 'zhuiyueyuye/Kimi-Terminal', GITHUB_REF_NAME: 'v9.0.0' },
         encoding: 'utf8'
       })
     assert.equal(run().status, 0)
     assert.notEqual(run([root, root]).status, 0, 'duplicate target must stop publication')
     for (const format of formats) {
-      const asset = path.join(root, `FileTerm-9.0.0-linux-x86_64.${format}`)
+      const asset = path.join(root, `KimiTerminal-9.0.0-linux-x86_64.${format}`)
       await fs.writeFile(asset, '')
       assert.notEqual(run().status, 0, `empty ${format} payload must stop publication`)
       await fs.unlink(asset)
@@ -142,18 +141,18 @@ test('Linux manifest refuses unsigned, incomplete, duplicate or incorrectly name
       assert.notEqual(run().status, 0, `a directory cannot be published as ${format}`)
       await fs.rmdir(asset)
       await fs.writeFile(asset, 'payload')
-      const signature = path.join(root, `FileTerm-9.0.0-linux-x86_64.${format}.sig`)
+      const signature = path.join(root, `KimiTerminal-9.0.0-linux-x86_64.${format}.sig`)
       await fs.writeFile(signature, '  ')
       assert.notEqual(run().status, 0, `empty ${format} signature must stop publication`)
       await fs.unlink(signature)
       assert.notEqual(run().status, 0, `missing ${format} signature must stop publication`)
       await fs.writeFile(signature, 'signature')
     }
-    const asset = path.join(root, 'FileTerm-9.0.0-linux-x86_64.deb')
+    const asset = path.join(root, 'KimiTerminal-9.0.0-linux-x86_64.deb')
     for (const invalid of [
-      'FileTerm-8.0.0-linux-x86_64.deb',
-      'FileTerm-9.0.0-linux-riscv64.deb',
-      'FileTerm-9.0.0-linux-arm64.deb'
+      'KimiTerminal-8.0.0-linux-x86_64.deb',
+      'KimiTerminal-9.0.0-linux-riscv64.deb',
+      'KimiTerminal-9.0.0-linux-arm64.deb'
     ]) {
       await fs.rename(asset, path.join(root, invalid))
       await fs.copyFile(`${asset}.sig`, path.join(root, `${invalid}.sig`))
@@ -169,21 +168,21 @@ test('Linux manifest refuses unsigned, incomplete, duplicate or incorrectly name
 })
 
 test('combined manifest adds both signed macOS architectures and rejects missing or empty signatures', async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'fileterm-macos-updater-'))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'kimiterminal-macos-updater-'))
   try {
     const directories = []
     for (const architecture of ['arm64', 'x64']) {
       const directory = path.join(root, architecture)
       directories.push(directory)
       await fs.mkdir(directory)
-      const archive = `FileTerm-9.0.0-macos-${architecture}.app.tar.gz`
+      const archive = `KimiTerminal-9.0.0-macos-${architecture}.app.tar.gz`
       await fs.writeFile(path.join(directory, archive), 'payload')
       await fs.writeFile(path.join(directory, `${archive}.sig`), `${architecture}-signature`)
     }
     const run = (inputs = directories) =>
       spawnSync(process.execPath, [fileURLToPath(script), '--merge', ...inputs], {
         cwd: root,
-        env: { ...process.env, GITHUB_REPOSITORY: 'St0ff3l/fileterm', GITHUB_REF_NAME: 'v9.0.0' },
+        env: { ...process.env, GITHUB_REPOSITORY: 'zhuiyueyuye/Kimi-Terminal', GITHUB_REF_NAME: 'v9.0.0' },
         encoding: 'utf8'
       })
     const result = run()
@@ -191,9 +190,9 @@ test('combined manifest adds both signed macOS architectures and rejects missing
     const manifest = JSON.parse(await fs.readFile(path.join(root, 'latest.json'), 'utf8'))
     assert.equal(manifest.platforms['darwin-aarch64'].signature, 'arm64-signature')
     assert.equal(manifest.platforms['darwin-x86_64'].signature, 'x64-signature')
-    assert.match(manifest.platforms['darwin-aarch64'].url, /\/v9\.0\.0\/FileTerm-9\.0\.0-macos-arm64\.app\.tar\.gz$/)
+    assert.match(manifest.platforms['darwin-aarch64'].url, /\/v9\.0\.0\/KimiTerminal-9\.0\.0-macos-arm64\.app\.tar\.gz$/)
     assert.notEqual(run([directories[0], directories[0]]).status, 0, 'duplicate architecture must stop publication')
-    const signature = path.join(directories[1], 'FileTerm-9.0.0-macos-x64.app.tar.gz.sig')
+    const signature = path.join(directories[1], 'KimiTerminal-9.0.0-macos-x64.app.tar.gz.sig')
     await fs.writeFile(signature, '  ')
     assert.notEqual(run().status, 0, 'empty signature must stop publication')
     await fs.unlink(signature)

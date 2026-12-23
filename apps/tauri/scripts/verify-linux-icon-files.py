@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# 本项目由 fileterm 二开而来
 """Check actual extracted Linux desktop and icon payloads."""
 
 import argparse
@@ -9,12 +8,12 @@ import struct
 
 
 ICON_FILES = {
-    "usr/share/pixmaps/fileterm.png": ("app/shared/classic-1024.png", 1024),
-    "usr/share/pixmaps/com.fileterm.desktop.png": ("app/shared/classic-1024.png", 1024),
-    "usr/share/icons/hicolor/32x32/apps/fileterm.png": ("app/linux/32x32.png", 32),
-    "usr/share/icons/hicolor/128x128/apps/fileterm.png": ("app/linux/128x128.png", 128),
-    "usr/share/icons/hicolor/256x256@2/apps/fileterm.png": ("app/linux/128x128@2x.png", 256),
-    "usr/share/icons/hicolor/1024x1024/apps/fileterm.png": ("app/shared/classic-1024.png", 1024),
+    "usr/share/pixmaps/kimiterminal.png": ("app/shared/classic-1024.png", 1024),
+    "usr/share/pixmaps/com.kimiterminal.desktop.png": ("app/shared/classic-1024.png", 1024),
+    "usr/share/icons/hicolor/32x32/apps/kimiterminal.png": ("app/linux/32x32.png", 32),
+    "usr/share/icons/hicolor/128x128/apps/kimiterminal.png": ("app/linux/128x128.png", 128),
+    "usr/share/icons/hicolor/256x256@2/apps/kimiterminal.png": ("app/linux/128x128@2x.png", 256),
+    "usr/share/icons/hicolor/1024x1024/apps/kimiterminal.png": ("app/shared/classic-1024.png", 1024),
 }
 
 
@@ -29,8 +28,8 @@ def verify(root, icons_dir, appimage=False):
         if struct.unpack(">II", payload[16:24]) != (size, size):
             raise ValueError(f"Incorrect icon dimensions: {relative}")
 
-    executable = "fileterm" if appimage else "/usr/bin/fileterm"
-    for name, hidden in [("FileTerm.desktop", False), ("com.fileterm.desktop.desktop", True)]:
+    executable = "kimiterminal" if appimage else "/usr/bin/kimiterminal"
+    for name, hidden in [("KimiTerminal.desktop", False), ("com.kimiterminal.desktop.desktop", True)]:
         entry = configparser.ConfigParser(interpolation=None)
         path = root / "usr/share/applications" / name
         if b"\r" in path.read_bytes():
@@ -39,9 +38,9 @@ def verify(root, icons_dir, appimage=False):
             entry.read_file(file)
         values = entry["Desktop Entry"]
         for key, expected in {
-            "Type": "Application", "Name": "Kimi Terminal", "Icon": "fileterm",
+            "Type": "Application", "Name": "Kimi Terminal", "Icon": "kimiterminal",
             "Exec": f"{executable} %U", "TryExec": None if appimage else executable,
-            "StartupWMClass": "fileterm",
+            "StartupWMClass": "kimiterminal",
         }.items():
             if values.get(key) != expected:
                 raise ValueError(f"Incorrect {key} in {name}: {values.get(key)!r}")
@@ -54,14 +53,14 @@ def verify(root, icons_dir, appimage=False):
 
 def verify_appimage(root):
     desktops = list(root.glob("*.desktop"))
-    if len(desktops) != 1 or desktops[0].name != "FileTerm.desktop":
-        raise ValueError("AppDir must expose exactly one root desktop entry: FileTerm.desktop")
-    if desktops[0].read_bytes() != (root / "usr/share/applications/FileTerm.desktop").read_bytes():
+    if len(desktops) != 1 or desktops[0].name != "KimiTerminal.desktop":
+        raise ValueError("AppDir must expose exactly one root desktop entry: KimiTerminal.desktop")
+    if desktops[0].read_bytes() != (root / "usr/share/applications/KimiTerminal.desktop").read_bytes():
         raise ValueError("AppDir root desktop entry differs from the packaged launcher")
-    for executable in ["AppRun", "AppRun.wrapped", "usr/bin/fileterm"]:
+    for executable in ["AppRun", "AppRun.wrapped", "usr/bin/kimiterminal"]:
         if not (root / executable).is_file():
             raise ValueError(f"AppDir executable is missing: {executable}")
-    for name, expected_size in (("fileterm.png", None), (".DirIcon", 1024)):
+    for name, expected_size in (("kimiterminal.png", None), (".DirIcon", 1024)):
         data = (root / name).read_bytes()
         if data[:8] != b"\x89PNG\r\n\x1a\n" or len(data) < 24:
             raise ValueError(f"AppDir icon must be a valid PNG: {name}")

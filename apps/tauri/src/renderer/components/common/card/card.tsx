@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import './card.css'
 

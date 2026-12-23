@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Session worker spawning and local terminal startup.
 /// 为指定 profile 创建并启动一个新的 session（tab + session + worker）。
 /// 返回新 tab_id。调用者负责更新 active_tab_id、paneRoot 以及 emit snapshot。

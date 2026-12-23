@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 #[tauri::command]
 pub fn app_list_tunnel_profiles(app: AppHandle) -> Result<Vec<serde_json::Value>, AppError> {
     crate::services::tunnels::list(&app)

@@ -1,6 +1,6 @@
 # Git Branch and Release Convention
 
-FileTerm 采用标准 GitHub 流程：所有功能、修复和版本号更新先通过 Pull Request 合入 `main`；`release/*` 仅保存从 `main` 切出的、用于打包发布的不可变版本快照。
+KimiTerminal 采用标准 GitHub 流程：所有功能、修复和版本号更新先通过 Pull Request 合入 `main`；`release/*` 仅保存从 `main` 切出的、用于打包发布的不可变版本快照。
 
 ## Branch responsibilities
 

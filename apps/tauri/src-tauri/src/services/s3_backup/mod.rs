@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Manual S3-compatible backup for the complete Kimi Terminal connection bundle.
 //!
 //! The renderer only receives non-secret connection settings. Access keys and
@@ -26,7 +25,7 @@ use crate::AppError;
 
 type HmacSha256 = Hmac<Sha256>;
 
-const DEFAULT_REMOTE_PATH: &str = "fileterm/connections.json";
+const DEFAULT_REMOTE_PATH: &str = "kimiterminal/connections.json";
 const PROVIDER_CUSTOM: &str = "custom";
 const PROVIDER_CLOUDFLARE_R2: &str = "cloudflare-r2";
 const PROVIDER_BITIFUL_S4: &str = "bitiful-s4";

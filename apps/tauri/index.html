@@ -1,5 +1,4 @@
 <!doctype html>
-<!-- 本项目由 fileterm 二开而来 -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -28,8 +27,8 @@
         const queryTheme = searchParams.get('theme')
         const queryLocale = searchParams.get('locale')
         const isLight =
-          queryTheme === 'default-light' || queryTheme === 'fileterm-light' || queryTheme === 'codex-light'
-        const theme = queryTheme || (isLight ? 'fileterm-light' : 'fileterm-dark')
+          queryTheme === 'default-light' || queryTheme === 'kimiterminal-light' || queryTheme === 'codex-light'
+        const theme = queryTheme || (isLight ? 'kimiterminal-light' : 'kimiterminal-dark')
         const preferredLocale =
           navigator.languages?.find((value) => typeof value === 'string' && value.length > 0) || navigator.language
         const locale =

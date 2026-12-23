@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::*;
 
 fn full_frame(tab: usize, sequence: usize) -> String {

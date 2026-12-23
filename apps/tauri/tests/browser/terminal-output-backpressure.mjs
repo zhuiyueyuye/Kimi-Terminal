@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -15,7 +14,7 @@ const browser = await engine.launch({ headless: true, executablePath: process.en
 let progressTimer
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1200 } })
-  const cpuSlowdown = Number(process.env.FILETERM_CPU_SLOWDOWN || 1)
+  const cpuSlowdown = Number(process.env.KIMITERMINAL_CPU_SLOWDOWN || 1)
   if (cpuSlowdown > 1) {
     const cdp = await page.context().newCDPSession(page)
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuSlowdown })
@@ -192,7 +191,7 @@ try {
       window.sent = window.acknowledged = 0
     }
   })
-  const total = Number(process.env.FILETERM_BATCH_COUNT || 4000)
+  const total = Number(process.env.KIMITERMINAL_BATCH_COUNT || 4000)
   assert.ok(Number.isSafeInteger(total) && total > 0)
   await page.evaluate(() =>
     Promise.race([

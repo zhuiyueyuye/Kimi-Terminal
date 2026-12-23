@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use super::processes::OwnedHandle;
 use super::scheduler_model::ThreadIdentity;
 use std::collections::BTreeSet;
@@ -21,7 +20,7 @@ pub(super) struct Threads {
 
 fn role(handle: &OwnedHandle, tid: u32, ui_tid: u32) -> &'static str {
     if tid == ui_tid {
-        return "fileterm-ui";
+        return "kimiterminal-ui";
     }
     let mut description = std::ptr::null_mut();
     if unsafe { GetThreadDescription(handle.0, &mut description) } < 0 || description.is_null() {

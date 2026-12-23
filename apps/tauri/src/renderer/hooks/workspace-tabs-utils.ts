@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { PaneFocusDirection, PaneNode, WorkspaceSnapshot, WorkspaceTab } from '@fileterm/core'
+import type { PaneFocusDirection, PaneNode, WorkspaceSnapshot, WorkspaceTab } from '@kimiterminal/core'
 import { t } from '../i18n'
 import type { LocalTab, StoredMainTabUiState, TerminalDockSendState } from './workspace-tabs-types'
 import type { OrderedTabEntry } from '../features/layout/tab-bar'

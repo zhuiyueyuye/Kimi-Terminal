@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Register and start the SSH tunnel rules owned by this session.
 ///
 /// Tunnel control has its own serialized queue so server-side forwarding

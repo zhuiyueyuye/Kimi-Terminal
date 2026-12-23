@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useRef } from 'react'
 import { clearTerminalGlobalState, createTerminalLifecycleRuntime } from './terminal-lifecycle-core'
 import { registerTerminalInputHandlers } from './terminal-lifecycle-input'

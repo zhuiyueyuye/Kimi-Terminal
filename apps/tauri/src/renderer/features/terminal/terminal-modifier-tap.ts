@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 export function createTerminalModifierTapTracker() {
   let pressedKey: string | null = null
   let usedInChord = false

@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import type { ConnectionProfile } from '@fileterm/core'
+import type { ConnectionProfile } from '@kimiterminal/core'
 import { buildHostGroups, resolveActiveHostGroupKey, type HostGroup } from './host-groups'
 import type { OrderedTabEntry } from './tab-bar'
 

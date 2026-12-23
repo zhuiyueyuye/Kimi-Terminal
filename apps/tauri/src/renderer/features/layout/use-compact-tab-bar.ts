@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useState } from 'react'
-import { DEFAULT_COMPACT_TAB_BAR, type FileTermDesktopApi } from '@fileterm/core'
+import { DEFAULT_COMPACT_TAB_BAR, type KimiTerminalDesktopApi } from '@kimiterminal/core'
 
 function normalizeCompactTabBar(value: unknown): boolean {
   return typeof value === 'boolean' ? value : DEFAULT_COMPACT_TAB_BAR
@@ -11,7 +10,7 @@ function normalizeCompactTabBar(value: unknown): boolean {
  * preference events. Only the settings page writes it; the setter is for its
  * optimistic updates.
  */
-export function useCompactTabBar(desktopApi: FileTermDesktopApi | undefined, initialValue?: boolean) {
+export function useCompactTabBar(desktopApi: KimiTerminalDesktopApi | undefined, initialValue?: boolean) {
   const [compactTabBar, setCompactTabBar] = useState(() => normalizeCompactTabBar(initialValue))
   const hasInitialValue = initialValue !== undefined
 

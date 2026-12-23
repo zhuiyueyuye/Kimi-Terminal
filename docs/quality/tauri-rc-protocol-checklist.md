@@ -1,6 +1,6 @@
 # Tauri 发行候选协议验收清单
 
-本清单只记录不能由当前 macOS 本机自动化伪造的验收项。自动化覆盖见 `tauri-phase4-validation.md`；勾选本清单前，先保存对应平台、服务版本、FileTerm commit 和失败日志。
+本清单只记录不能由当前 macOS 本机自动化伪造的验收项。自动化覆盖见 `tauri-phase4-validation.md`；勾选本清单前，先保存对应平台、服务版本、KimiTerminal commit 和失败日志。
 
 ## SSH / SFTP
 

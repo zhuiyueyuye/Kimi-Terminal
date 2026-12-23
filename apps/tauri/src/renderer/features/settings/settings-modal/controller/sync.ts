@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来。
 import { useEffect } from 'react'
 import { waitForMinimumBusyDuration } from '../../../common/operation-timing'
 import type { SettingsModalState } from './state'

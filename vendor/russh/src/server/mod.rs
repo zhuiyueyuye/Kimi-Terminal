@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 // Copyright 2016 Pierre-Étienne Meunier
 //
 // Licensed under the Apache License, Version 2.0 (the "License");

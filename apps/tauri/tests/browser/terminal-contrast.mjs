@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, getComputedStyle, requestAnimationFrame, Image */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -10,22 +9,22 @@ import { fileURLToPath } from 'node:url'
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-terminal-contrast-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-terminal-contrast-'))
 await build({
   stdin: {
     resolveDir: fileURLToPath(new URL('../../../../', import.meta.url)),
     loader: 'ts',
     contents: `
-import { createDefaultThemeConfig, createCodexThemeConfig } from '@fileterm/core'
+import { createDefaultThemeConfig, createCodexThemeConfig } from '@kimiterminal/core'
 import { applyThemeVariables, getThemeConfigFromTokenPreset } from './apps/tauri/src/renderer/app/theme-config'
 import { createTerminalLifecycleRuntime } from './apps/tauri/src/renderer/components/terminal-lifecycle-core'
 import './apps/tauri/src/renderer/styles/index.css'
 import '@xterm/xterm/css/xterm.css'
 window.readTheme = (base, variant) => {
-  const config = base === 'fileterm' ? createDefaultThemeConfig(variant)
+  const config = base === 'kimiterminal' ? createDefaultThemeConfig(variant)
     : base === 'codex' ? createCodexThemeConfig(variant)
     : getThemeConfigFromTokenPreset(base, variant)
-  applyThemeVariables((base === 'codex' ? 'codex-' : 'fileterm-') + variant, config)
+  applyThemeVariables((base === 'codex' ? 'codex-' : 'kimiterminal-') + variant, config)
   return config.theme.terminal
 }
 window.createRuntime = (host, theme) => createTerminalLifecycleRuntime({
@@ -56,7 +55,7 @@ try {
   page.on('pageerror', (error) => errors.push(error.message))
   await page.setContent('<html data-platform="win32"><body></body></html>')
   await page.evaluate(() => {
-    window.fileterm = { platform: 'win32' }
+    window.kimiterminal = { platform: 'win32' }
   })
   await page.addStyleTag({ content: readFileSync(join(directory, 'bundle.css'), 'utf8') })
   await page.addScriptTag({ content: readFileSync(join(directory, 'bundle.js'), 'utf8') })
@@ -128,7 +127,7 @@ try {
     )
     const grid = colors.map(({ sgr }, i) => '\x1b[' + sgr + 'mA\x1b[0m ' + ((i + 1) % 32 === 0 ? '\r\n' : '')).join('')
     const themes = [
-      'fileterm',
+      'kimiterminal',
       'codex',
       ...['dracula', 'nord', 'gruvbox', 'catppuccin', 'solarized', 'tokyonight'].map((name) => 'iterm2-' + name)
     ]

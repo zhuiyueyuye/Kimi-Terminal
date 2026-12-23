@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 //! Exercise production scheduler code without loading Tauri's desktop DLLs.
 #[cfg(any(target_os = "windows", test))]
 #[allow(dead_code)]
@@ -14,7 +13,7 @@ fn main() {
     #[cfg(target_os = "windows")]
     if std::env::args_os()
         .nth(1)
-        .is_some_and(|arg| arg == "--fileterm-scheduler-diagnostic")
+        .is_some_and(|arg| arg == "--kimiterminal-scheduler-diagnostic")
     {
         windows_performance::run_helper();
     }

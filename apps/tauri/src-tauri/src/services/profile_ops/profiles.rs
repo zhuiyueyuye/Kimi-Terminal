@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 pub fn create_folder(
     app: &AppHandle,
     name: &str,

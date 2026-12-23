@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /* global window, document, getComputedStyle, requestAnimationFrame */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -10,14 +9,14 @@ import { fileURLToPath } from 'node:url'
 const require = createRequire(import.meta.url)
 const { build } = require(process.env.ESBUILD_MODULE_PATH || 'esbuild')
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
-const directory = mkdtempSync(join(tmpdir(), 'fileterm-terminal-theme-'))
+const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-terminal-theme-'))
 await build({
   stdin: {
     resolveDir: fileURLToPath(new URL('../../../../', import.meta.url)),
     loader: 'ts',
     contents: `
 import { Terminal } from '@xterm/xterm'
-import { createDefaultThemeConfig, createCodexThemeConfig } from '@fileterm/core'
+import { createDefaultThemeConfig, createCodexThemeConfig } from '@kimiterminal/core'
 import { applyThemeVariables, getThemeConfigFromTokenPreset } from './apps/tauri/src/renderer/app/theme-config'
 import { registerTerminalForegroundAdapter } from './apps/tauri/src/renderer/xterm-adapters/terminal-foreground-adapter'
 import { TerminalLogColorizer, getTerminalLogColorPalette } from './apps/tauri/src/renderer/xterm-adapters/terminal-log-colorizer'
@@ -29,10 +28,10 @@ window.colorizeLogs = (terminal) => new TerminalLogColorizer(terminal, getTermin
 window.logPalette = getTerminalLogColorPalette
 window.setTheme = (base, variant, customForeground) => {
   const config = base === 'codex' ? createCodexThemeConfig(variant)
-    : base === 'fileterm' ? createDefaultThemeConfig(variant)
+    : base === 'kimiterminal' ? createDefaultThemeConfig(variant)
     : getThemeConfigFromTokenPreset(base, variant)
   if (customForeground) config.theme.terminal.foreground = customForeground
-  applyThemeVariables(base === 'codex' ? 'codex-' + variant : 'fileterm-' + variant, config)
+  applyThemeVariables(base === 'codex' ? 'codex-' + variant : 'kimiterminal-' + variant, config)
   const tokens = getComputedStyle(document.documentElement)
   const read = (name) => tokens.getPropertyValue('--terminal-' + name).trim()
   return { background: read('background'), foreground: read('foreground'),
@@ -55,7 +54,7 @@ try {
   page.on('pageerror', (error) => errors.push(error.message))
   await page.setContent('<html data-platform="win32"><body></body></html>')
   await page.evaluate(() => {
-    window.fileterm = { platform: 'win32' }
+    window.kimiterminal = { platform: 'win32' }
   })
   await page.addStyleTag({ content: readFileSync(join(directory, 'bundle.css'), 'utf8') })
   await page.addScriptTag({ content: readFileSync(join(directory, 'bundle.js'), 'utf8') })
@@ -108,7 +107,7 @@ try {
       })
       // Change themes with existing text and no new output. These are the
       // actual root tokens used by TerminalView's xterm theme builder.
-      for (const base of ['codex', 'fileterm', 'iterm2-nord']) {
+      for (const base of ['codex', 'kimiterminal', 'iterm2-nord']) {
         for (const variant of ['dark', 'light']) {
           terminal.options.theme = window.setTheme(base, variant)
           logColorizer.setPalette(window.logPalette(terminal.options.theme))

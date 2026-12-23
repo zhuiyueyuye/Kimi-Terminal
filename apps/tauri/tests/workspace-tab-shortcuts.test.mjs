@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -28,7 +27,7 @@ function fixture(platform, entries = tabs, activeKey = entries[0]?.key, actions 
   const state = { modal: false, remoteInputs: 0 }
   let cleanup
   const window = {
-    fileterm: { platform },
+    kimiterminal: { platform },
     addEventListener(type, handler, capture) {
       listeners.push({ type, handler, capture })
     },

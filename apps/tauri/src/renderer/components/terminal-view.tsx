@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来。
 import { memo } from 'react'
 import '@xterm/xterm/css/xterm.css'
 import '../xterm-adapters/xterm-compat.css'

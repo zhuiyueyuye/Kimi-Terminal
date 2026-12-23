@@ -1,6 +1,5 @@
-// 本项目由 fileterm 二开而来
 import { useCallback, useEffect, useState } from 'react'
-import type { SerialLineStatus } from '@fileterm/core'
+import type { SerialLineStatus } from '@kimiterminal/core'
 import { AppIcon } from '../common/app-icon'
 import { ConfirmActionDialog } from '../common/confirm-action-dialog'
 import { localizeSerialTerminalText, t } from '../../i18n'
@@ -43,11 +42,11 @@ export function SerialToolbar({
   const serialBusy = busy || transferBusy
 
   const refreshStatus = useCallback(async () => {
-    if (!connected || transferBusy || !window.fileterm?.serialControl) {
+    if (!connected || transferBusy || !window.kimiterminal?.serialControl) {
       return
     }
     try {
-      const next = await window.fileterm.serialControl(tabId, 'status')
+      const next = await window.kimiterminal.serialControl(tabId, 'status')
       setStatus(next)
     } catch {
       setStatus(INITIAL_STATUS)
@@ -69,13 +68,13 @@ export function SerialToolbar({
       action: 'set-dtr' | 'set-rts' | 'pulse-dtr' | 'pulse-rts' | 'send-break' | 'clear-buffers' | 'reset',
       value?: boolean
     ) => {
-      if (!connected || transferBusy || !window.fileterm?.serialControl) {
+      if (!connected || transferBusy || !window.kimiterminal?.serialControl) {
         return
       }
       setBusy(true)
       setError(null)
       try {
-        const next = await window.fileterm.serialControl(
+        const next = await window.kimiterminal.serialControl(
           tabId,
           action,
           value,

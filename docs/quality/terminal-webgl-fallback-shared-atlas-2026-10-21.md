@@ -59,8 +59,8 @@ xterm 的相同字体/颜色配置终端会共享字形图集。公开 `clearTex
 
 - `terminal-webgl-grid.test.mjs`：同图集同步失效、不同图集隔离、字体切换和释放恢复。
 - `renderer-work-diagnostics.test.mjs`：共享图集去重、未知结构与 64 页统计上限。
-- `terminal-webgl-lifecycle.mjs`：用 `FILETERM_WEBGL_DPR=1|1.25|2` 指定 Chromium 原生倍率；验证块字、共享图集、隐藏恢复、三类失败回退及 WARN 级别。
-- `terminal-renderer-runtime-load.mjs`：默认同批 3,000 次回放；`FILETERM_RUNTIME_SOAK_MS=300000` 增加 WebGL 五分钟持续输出，`FILETERM_RUNTIME_OUTPUT` 指定 JSON 结果。
+- `terminal-webgl-lifecycle.mjs`：用 `KIMITERMINAL_WEBGL_DPR=1|1.25|2` 指定 Chromium 原生倍率；验证块字、共享图集、隐藏恢复、三类失败回退及 WARN 级别。
+- `terminal-renderer-runtime-load.mjs`：默认同批 3,000 次回放；`KIMITERMINAL_RUNTIME_SOAK_MS=300000` 增加 WebGL 五分钟持续输出，`KIMITERMINAL_RUNTIME_OUTPUT` 指定 JSON 结果。
 
 浏览器夹具沿用现有 `ESBUILD_MODULE_PATH`、`PLAYWRIGHT_MODULE_PATH`、`PLAYWRIGHT_EXECUTABLE_PATH` 环境配置，没有新增项目依赖。
 
@@ -70,4 +70,4 @@ xterm 的相同字体/颜色配置终端会共享字形图集。公开 `clearTex
 
 现场继续排查 React 崩溃时，React 异常本身默认保留；建议只开启“工作区”“性能与卡顿”“终端”详情，记录复现时间、`react-error`、`terminal-renderer`、异常前后的 `renderer-health` 和系统中同一 WebView2 进程的内存曲线。无需打开 SSH 协议详情，也无需记录会话正文。新图集估计仅用于区分占用来源，不能替代 native/GPU 采样。
 
-原始 JSON 归档在本任务输出目录 `terminal-webgl-investigation/`：`fileterm-webgl-before.json`、`fileterm-webgl-native-dpr1.json`、`fileterm-webgl-native-dpr125.json`、`fileterm-webgl-native-dpr2.json`、`fileterm-webgl-load-native-scale.json`（五分钟轮）、`fileterm-webgl-load-native-quiet.json`（独立短批轮）。
+原始 JSON 归档在本任务输出目录 `terminal-webgl-investigation/`：`kimiterminal-webgl-before.json`、`kimiterminal-webgl-native-dpr1.json`、`kimiterminal-webgl-native-dpr125.json`、`kimiterminal-webgl-native-dpr2.json`、`kimiterminal-webgl-load-native-scale.json`（五分钟轮）、`kimiterminal-webgl-load-native-quiet.json`（独立短批轮）。

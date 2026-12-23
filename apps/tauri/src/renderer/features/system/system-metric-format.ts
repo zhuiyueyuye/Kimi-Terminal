@@ -1,5 +1,4 @@
-// 本项目由 fileterm 二开而来
-import type { SystemMetrics } from '@fileterm/core'
+import type { SystemMetrics } from '@kimiterminal/core'
 
 interface SystemLoadLabels {
   busyLogicalProcessorsUnit: string

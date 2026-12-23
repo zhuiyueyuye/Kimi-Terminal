@@ -1,7 +1,6 @@
-// 本项目由 fileterm 二开而来
 import { useEffect, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import type { CreateProxyProfileInput, ProxyProfile, UpdateProxyProfileInput } from '@fileterm/core'
+import type { CreateProxyProfileInput, ProxyProfile, UpdateProxyProfileInput } from '@kimiterminal/core'
 import { AppIcon } from '../common/app-icon'
 import { CloseButton } from '../common/close-button'
 import { DropdownSelect } from '../common/dropdown-select'

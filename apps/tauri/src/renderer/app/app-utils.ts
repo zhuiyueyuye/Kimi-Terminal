@@ -1,13 +1,12 @@
-// 本项目由 fileterm 二开而来
 import type { DragEvent, MouseEvent } from 'react'
-import type { LocalFileItem, TransferTask, WorkspaceTab } from '@fileterm/core'
+import type { LocalFileItem, TransferTask, WorkspaceTab } from '@kimiterminal/core'
 import { APP_ICON_ASSETS, type AppIconName } from '../features/common/app-icon-assets'
 import { iconSvgMarkup } from '../features/common/icon-svg-markup'
 import { formatMessage, localizeErrorScope, t } from '../i18n'
 
-export const localFileDragType = 'application/x-fileterm-local-file'
-export const remoteFileDragType = 'application/x-fileterm-remote-file'
-export const WINDOWS_DRIVES_PATH = 'fileterm://windows-drives'
+export const localFileDragType = 'application/x-kimiterminal-local-file'
+export const remoteFileDragType = 'application/x-kimiterminal-remote-file'
+export const WINDOWS_DRIVES_PATH = 'kimiterminal://windows-drives'
 
 function clipboardError(lastError: unknown) {
   return lastError instanceof Error ? lastError : new Error('Clipboard is unavailable')
@@ -22,7 +21,7 @@ function browserReadClipboard(): Promise<string> | null {
 }
 
 function nativeReadClipboard(): Promise<string> | null {
-  return window.fileterm?.readClipboardText?.() ?? null
+  return window.kimiterminal?.readClipboardText?.() ?? null
 }
 
 function browserWriteClipboard(value: string): Promise<void> | null {
@@ -34,7 +33,7 @@ function browserWriteClipboard(value: string): Promise<void> | null {
 }
 
 function nativeWriteClipboard(value: string): Promise<void> | null {
-  return window.fileterm?.writeClipboardText?.(value) ?? null
+  return window.kimiterminal?.writeClipboardText?.(value) ?? null
 }
 
 function legacyWriteClipboard(value: string): boolean {
@@ -67,7 +66,7 @@ function legacyWriteClipboard(value: string): boolean {
 export async function readClipboardText(): Promise<string> {
   let lastError: unknown = null
   const readers =
-    window.fileterm?.platform === 'linux'
+    window.kimiterminal?.platform === 'linux'
       ? [browserReadClipboard, nativeReadClipboard]
       : [nativeReadClipboard, browserReadClipboard]
 
@@ -90,7 +89,7 @@ export async function readClipboardText(): Promise<string> {
 export async function writeClipboardText(value: string): Promise<void> {
   let lastError: unknown = null
   const writers =
-    window.fileterm?.platform === 'linux'
+    window.kimiterminal?.platform === 'linux'
       ? [browserWriteClipboard, nativeWriteClipboard]
       : [nativeWriteClipboard, browserWriteClipboard]
 

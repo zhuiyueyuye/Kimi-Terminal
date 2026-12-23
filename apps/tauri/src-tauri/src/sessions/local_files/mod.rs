@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 use crate::AppError;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -14,7 +13,7 @@ use std::sync::{Mutex, OnceLock};
 const SMB_CREDENTIALS_REQUIRED: &str = "SMB_CREDENTIALS_REQUIRED";
 
 /// Synthetic path for the Windows "This PC" drive list.
-pub const WINDOWS_DRIVES_PATH: &str = "fileterm://windows-drives";
+pub const WINDOWS_DRIVES_PATH: &str = "kimiterminal://windows-drives";
 
 #[derive(Serialize, Debug)]
 #[serde(rename_all = "camelCase")]

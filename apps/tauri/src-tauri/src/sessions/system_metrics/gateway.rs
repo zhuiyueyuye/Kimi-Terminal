@@ -1,4 +1,3 @@
-// 本项目由 fileterm 二开而来
 /// Result of the short platform probe that runs before the terminal worker
 /// enters its main event loop.
 ///
