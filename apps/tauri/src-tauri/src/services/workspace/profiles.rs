@@ -193,13 +193,6 @@ pub struct WorkspaceState {
     /// independent Tauri windows. Unlike Electron's single main event loop,
     /// Tauri commands can otherwise overwrite each other's JSON snapshots.
     pub library_mutation: Arc<Mutex<()>>,
-    pub update_status: Arc<RwLock<Option<serde_json::Value>>>,
-    /// Matches Electron's update check single-flight promise. Concurrent UI
-    /// clicks wait for the active check and reuse its final status.
-    pub update_check: Arc<Mutex<()>>,
-    /// Serializes updater downloads and installation so a double click cannot
-    /// start competing installers or overwrite a verified package in memory.
-    pub update_operation: Arc<Mutex<()>>,
     /// Serializes snapshot assembly so the revision assigned to a snapshot
     /// follows the order in which snapshots are captured, even when multiple
     /// Tauri commands and background workers request one concurrently.
@@ -215,9 +208,4 @@ pub struct WorkspaceState {
     /// identity, or shell CWD changes so a reviewed snapshot cannot silently
     /// cross a reconnect or target transition.
     pub terminal_session_revisions: Arc<RwLock<HashMap<String, u64>>>,
-    /// Supported desktop packages keep the verified updater payload in memory until the user
-    /// confirms the restart. It is intentionally never persisted to user data.
-    #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-    pub downloaded_update:
-        Arc<Mutex<Option<crate::services::updates::DownloadedUpdate>>>,
 }

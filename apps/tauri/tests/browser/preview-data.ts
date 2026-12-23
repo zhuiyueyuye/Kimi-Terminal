@@ -68,8 +68,6 @@ export const preferences = {
   resourceMonitoringMetrics: [],
   resourceMonitoringMetricOrder: [],
   overviewSectionOrder: ['stats', 'recent', 'allConnections', 'quickActions'],
-  autoCheckUpdates: false,
-  updateChannel: 'beta',
   terminalRenderer: 'dom',
   terminalFontWeight: 400,
   terminalZoomLocked: false,
@@ -105,7 +103,6 @@ export function installPreviewApi() {
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
-    getUpdateStatus: async () => ({ state: 'idle' }),
     getUiStateItem: async () => null,
     getGistSyncConfig: async () => ({ gistId: '', hasToken: false, hasEncryptionPassword: false }),
     getVersion: async () => '1.0.0'

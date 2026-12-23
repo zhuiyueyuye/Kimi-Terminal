@@ -51,7 +51,6 @@ ${[
   'FeedbackText',
   'AppIcon',
   'VerticalScrollbar',
-  'PortableUpdateDialog',
   'QuickLinksPage',
   'ProxyManagerPage',
   'CommandManagerModal',
@@ -103,7 +102,7 @@ ${[
     await page.addStyleTag({ path: join(root, 'apps/tauri/src/renderer/styles/features', name) })
   }
   await page.evaluate(() => {
-    window.kimiterminal = { platform: 'darwin', getUpdateStatus: async () => null, onUpdateStatus: () => () => {} }
+    window.kimiterminal = { platform: 'win32' }
     window.entrances = []
     document.addEventListener('animationstart', (event) => window.entrances.push(event.animationName))
   })

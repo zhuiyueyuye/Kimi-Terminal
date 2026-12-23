@@ -62,12 +62,15 @@ fn format_storage_usage(value: &str) -> String {
 }
 
 fn format_storage_value(value: &str) -> String {
+    static STORAGE_VALUE_PATTERN: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| {
+            regex::Regex::new(r"(?i)^(\d+(?:\.\d+)?)([KMGT])(?:I?B)?$").unwrap()
+        });
     let trimmed = value.trim();
     if trimmed.is_empty() || trimmed == "-" || trimmed.contains(' ') {
         return trimmed.to_string();
     }
-    let re = regex::Regex::new(r"(?i)^(\d+(?:\.\d+)?)([KMGT])(?:I?B)?$").unwrap();
-    if let Some(caps) = re.captures(trimmed) {
+    if let Some(caps) = STORAGE_VALUE_PATTERN.captures(trimmed) {
         let val_num: f64 = caps[1].parse().unwrap_or(0.0);
         let unit = caps[2].to_uppercase();
         let power = match unit.as_str() {
@@ -91,13 +94,16 @@ fn format_storage_value(value: &str) -> String {
 }
 
 fn parse_gpu_memory_bytes(value: &str) -> Option<f64> {
+    static GPU_MEMORY_PATTERN: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| {
+            regex::Regex::new(r"(?i)^([0-9]+(?:\.[0-9]+)?)([KMGT]?)(?:I?B)?$").unwrap()
+        });
     let normalized = value.trim().replace(' ', "");
     if normalized.is_empty() || normalized == "-" {
         return None;
     }
 
-    let re = regex::Regex::new(r"(?i)^([0-9]+(?:\.[0-9]+)?)([KMGT]?)(?:I?B)?$").unwrap();
-    let caps = re.captures(&normalized)?;
+    let caps = GPU_MEMORY_PATTERN.captures(&normalized)?;
     let amount = caps.get(1)?.as_str().parse::<f64>().ok()?;
     let unit = caps.get(2).map(|m| m.as_str().to_ascii_uppercase());
     let power = match unit.as_deref() {

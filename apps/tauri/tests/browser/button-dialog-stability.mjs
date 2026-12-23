@@ -97,7 +97,6 @@ import {SmbCredentialsModal} from '${root}${renderer}features/files/smb-credenti
 import {SmbSharePickerModal} from '${root}${renderer}features/files/smb-share-picker-modal.tsx';
 import {FilePermissionModal} from '${root}${renderer}features/files/file-permission-modal.tsx';
 import {SshKeyNoteDialog} from '${root}${renderer}features/ssh-keys/ssh-key-note-dialog.tsx';
-import {PortableUpdateDialog} from '${root}${renderer}features/common/portable-update-dialog.tsx';
 import {applyThemeVariables} from '${root}${renderer}app/theme-config.ts';
 import {createDefaultThemeConfig} from '${root}packages/core/src/index.ts';
 import {setLocale,t} from '${root}${renderer}i18n.ts';
@@ -136,7 +135,6 @@ else if(kind==='tunnel-editor')content=<TunnelEditDialog isOpen isSubmitting={fa
 else if(kind==='settings')content=<SettingsModal theme={theme} themeConfig={createDefaultThemeConfig(theme.endsWith('light')?'light':'dark')} customThemes={[]} locale={locale} onSetTheme={noop} onSetThemeConfig={noop} onSetCustomThemes={noop} onSetLocale={noop} onOpenCommandManager={noop} onOpenConnectionManager={noop} onOpenLogsDirectory={noop} onClose={noop}/>;
 else if(kind==='permission')content=<FilePermissionModal {...shared} fileName="config.json" fileType="file" initialPermission="-rw-r--r--" supportsRecursive={false} targetPath="/srv/config.json" onSubmit={noop}/>;
 else if(kind==='ssh-key')content=<SshKeyNoteDialog {...shared} mode="edit" initialNote="production" onSubmit={noop}/>;
-else if(kind==='update')content=<PortableUpdateDialog onClose={noop} onOpenReleasePage={noop}/>;
 else if(kind==='monitor')content=<div className="system-sidebar-layout" style={{width:280,height:440,position:'relative'}}><MonitoringToggle tabId="a" session={{connected:true,monitoring:{phase:'stopped',generation:1}}} onSnapshot={noop}/><MonitoringOverlay tabId="a" session={{connected:true,monitoring:{phase:'failed',generation:1,attempt:3,maxAttempts:3}}} collapsed={false} onSnapshot={noop}/></div>;
 else if(kind==='bookmarks')content=<PathBookmarksButton scope="local" path={model.path||"/srv"} onOpen={item=>window.calls.push(['open-bookmark',item.path])}/>;
 else if(kind==='sidebar')content=<SidebarToggle collapsed={false} label="Toggle sidebar" onClick={noop}/>;

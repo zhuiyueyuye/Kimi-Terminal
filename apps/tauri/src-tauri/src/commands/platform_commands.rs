@@ -1,4 +1,4 @@
-// Platform, local CLI discovery, architecture, clipboard, and update commands.
+// Platform, architecture, clipboard, and local diagnostics commands.
 #[tauri::command]
 pub fn app_get_platform() -> String {
     std::env::consts::OS.to_string()
@@ -48,37 +48,9 @@ fn canonical_arch(arch: &str) -> String {
     }
 }
 
-fn resolve_native_arch(platform: &str, process_arch: &str, macos_arm64_capable: bool) -> String {
-    if platform == "macos" && macos_arm64_capable {
-        return "arm64".to_string();
-    }
-
-    canonical_arch(process_arch)
-}
-
-#[cfg(target_os = "macos")]
-fn macos_arm64_capable() -> bool {
-    std::process::Command::new("/usr/sbin/sysctl")
-        .args(["-n", "hw.optional.arm64"])
-        .output()
-        .ok()
-        .filter(|output| output.status.success())
-        .and_then(|output| String::from_utf8(output.stdout).ok())
-        .is_some_and(|value| value.trim() == "1")
-}
-
-#[cfg(not(target_os = "macos"))]
-fn macos_arm64_capable() -> bool {
-    false
-}
-
 #[tauri::command]
 pub fn app_get_arch() -> String {
-    resolve_native_arch(
-        std::env::consts::OS,
-        std::env::consts::ARCH,
-        macos_arm64_capable(),
-    )
+    canonical_arch(std::env::consts::ARCH)
 }
 
 #[tauri::command]
@@ -112,26 +84,6 @@ pub async fn app_open_external_url(app: AppHandle, url: String) -> Result<(), Ap
 
 fn validate_external_url(url: &str) -> Result<url::Url, AppError> {
     crate::services::external_links::validate_url(url)
-}
-
-#[tauri::command]
-pub async fn app_get_update_status(app: AppHandle) -> Result<serde_json::Value, AppError> {
-    Ok(crate::services::updates::get_status(&app).await)
-}
-
-#[tauri::command]
-pub async fn app_check_for_updates(app: AppHandle) -> Result<serde_json::Value, AppError> {
-    crate::services::updates::check(&app).await
-}
-
-#[tauri::command]
-pub async fn app_download_update(app: AppHandle) -> Result<(), AppError> {
-    crate::services::updates::download(&app).await
-}
-
-#[tauri::command]
-pub async fn app_install_update(app: AppHandle) -> Result<(), AppError> {
-    crate::services::updates::install(&app).await
 }
 
 #[tauri::command]

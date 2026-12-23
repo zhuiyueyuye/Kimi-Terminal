@@ -21,10 +21,8 @@ pub fn app_get_ui_preferences(app: AppHandle) -> Result<UiPreferences, AppError>
             diagnostic_log_defaults_version: 2,
             theme_config: default_theme_config(),
             custom_themes: Vec::new(),
-            auto_check_updates: default_auto_check_updates(),
             show_macos_menu_bar_icon: default_show_macos_menu_bar_icon(),
             app_icon: default_app_icon(),
-            update_channel: default_update_channel(),
             terminal_zoom_locked: false,
             ui_zoom_locked: false,
             ui_zoom_percent: default_ui_zoom_percent(),
@@ -106,17 +104,11 @@ pub fn app_set_ui_preferences(
     if let Some(custom_themes) = input.custom_themes {
         preferences.custom_themes = custom_themes;
     }
-    if let Some(auto_check_updates) = input.auto_check_updates {
-        preferences.auto_check_updates = auto_check_updates;
-    }
     if let Some(show_macos_menu_bar_icon) = input.show_macos_menu_bar_icon {
         preferences.show_macos_menu_bar_icon = show_macos_menu_bar_icon;
     }
     if let Some(app_icon) = input.app_icon {
         preferences.app_icon = app_icon;
-    }
-    if let Some(update_channel) = input.update_channel {
-        preferences.update_channel = update_channel;
     }
     if let Some(terminal_zoom_locked) = input.terminal_zoom_locked {
         preferences.terminal_zoom_locked = terminal_zoom_locked;
@@ -354,10 +346,8 @@ pub fn app_toggle_terminal_zoom_lock(app: AppHandle) -> Result<UiPreferences, Ap
             basic_logging_enabled: None,
             theme_config: None,
             custom_themes: None,
-            auto_check_updates: None,
             show_macos_menu_bar_icon: None,
             app_icon: None,
-            update_channel: None,
             terminal_zoom_locked: Some(!current.terminal_zoom_locked),
             ui_zoom_locked: None,
             ui_zoom_percent: None,
@@ -395,10 +385,8 @@ pub fn app_toggle_ui_zoom_lock(app: AppHandle) -> Result<UiPreferences, AppError
             basic_logging_enabled: None,
             theme_config: None,
             custom_themes: None,
-            auto_check_updates: None,
             show_macos_menu_bar_icon: None,
             app_icon: None,
-            update_channel: None,
             terminal_zoom_locked: None,
             ui_zoom_locked: Some(!current.ui_zoom_locked),
             ui_zoom_percent: None,
@@ -443,10 +431,8 @@ pub fn app_adjust_ui_zoom(app: AppHandle, operation: &str) -> Result<UiPreferenc
             basic_logging_enabled: None,
             theme_config: None,
             custom_themes: None,
-            auto_check_updates: None,
             show_macos_menu_bar_icon: None,
             app_icon: None,
-            update_channel: None,
             terminal_zoom_locked: None,
             ui_zoom_locked: None,
             ui_zoom_percent: Some(next),

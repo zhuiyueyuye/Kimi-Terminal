@@ -51,14 +51,10 @@ pub struct UiPreferences {
     pub theme_config: ThemeConfig,
     #[serde(default)]
     pub custom_themes: Vec<SavedTheme>,
-    #[serde(default = "default_auto_check_updates")]
-    pub auto_check_updates: bool,
     #[serde(default = "default_show_macos_menu_bar_icon")]
     pub show_macos_menu_bar_icon: bool,
     #[serde(default = "default_app_icon")]
     pub app_icon: String,
-    #[serde(default = "default_update_channel")]
-    pub update_channel: String,
     #[serde(default)]
     pub terminal_zoom_locked: bool,
     #[serde(default, alias = "fileListZoomLocked")]
@@ -110,10 +106,8 @@ pub struct UiPreferencesInput {
     pub basic_logging_enabled: Option<bool>,
     pub theme_config: Option<ThemeConfig>,
     pub custom_themes: Option<Vec<SavedTheme>>,
-    pub auto_check_updates: Option<bool>,
     pub show_macos_menu_bar_icon: Option<bool>,
     pub app_icon: Option<String>,
-    pub update_channel: Option<String>,
     pub terminal_zoom_locked: Option<bool>,
     pub ui_zoom_locked: Option<bool>,
     pub ui_zoom_percent: Option<i32>,
@@ -175,20 +169,12 @@ fn default_basic_logging_enabled() -> bool {
     true
 }
 
-fn default_auto_check_updates() -> bool {
-    false
-}
-
 fn default_show_macos_menu_bar_icon() -> bool {
     true
 }
 
 fn default_app_icon() -> String {
     "classic".to_string()
-}
-
-fn default_update_channel() -> String {
-    "stable".to_string()
 }
 
 fn default_windows_local_terminal_shell() -> String {
@@ -471,7 +457,6 @@ fn normalize_ui_preferences(mut preferences: UiPreferences) -> UiPreferences {
         preferences.close_behavior = "ask".into();
     }
     preferences.keyboard_shortcuts.retain(|key, value| key.len() <= 40 && value.len() <= 60);
-    preferences.auto_check_updates = false;
     preferences.connection_defaults.enable_resource_monitoring = false;
     if preferences.diagnostic_log_defaults_version < 2 {
         preferences.diagnostic_log_categories = crate::services::logging::migrate_categories(preferences.diagnostic_log_categories);
@@ -518,9 +503,6 @@ fn normalize_ui_preferences(mut preferences: UiPreferences) -> UiPreferences {
     }
     if !matches!(preferences.locale.as_str(), "zhCN" | "enUS") {
         preferences.locale = default_ui_locale().to_string();
-    }
-    if !matches!(preferences.update_channel.as_str(), "stable" | "beta") {
-        preferences.update_channel = default_update_channel();
     }
     if !matches!(
         preferences

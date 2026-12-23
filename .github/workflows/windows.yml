@@ -13,6 +13,7 @@ jobs:
       contents: write
     outputs:
       tag: ${{ steps.version.outputs.tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -24,21 +25,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          if ($version -notmatch '^[0-9]+[.][0-9]+[.][0-9]+$') { throw 'Expected a stable version' }
+          if ($version -notmatch '^[0-9]+[.][0-9]+[.][0-9]+(-[0-9A-Za-z.-]+)?$') { throw "Invalid version: $version" }
           $tag = "v$version"
+          $prerelease = if ($version -match '-') { 'true' } else { 'false' }
           if ($env:GITHUB_REF -eq 'refs/heads/main') {
             $existing = git tag --list $tag
             if ($existing -and (git rev-list -1 $tag) -ne $env:GITHUB_SHA) {
               Write-Host 'Version already tagged on another commit. No release.'
               exit 0
             }
-            if (-not (Test-Path "docs/releases/$tag.md")) { throw 'Missing release notes' }
+            if (-not (Test-Path "docs/releases/$tag.md")) { throw "Missing release notes: docs/releases/$tag.md" }
             if (-not $existing) {
               gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$tag" -f "sha=$env:GITHUB_SHA"
               if ($LASTEXITCODE -ne 0) { throw 'Tag creation failed' }
             }
           }
           "tag=$tag" >> $env:GITHUB_OUTPUT
+          "prerelease=$prerelease" >> $env:GITHUB_OUTPUT
   package:
     needs: version
     if: needs.version.outputs.tag != ''
@@ -59,8 +62,14 @@ jobs:
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw 'Tag and version differ' }
           "VERSION=$version" >> $env:GITHUB_ENV
       - run: rustup default stable-x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/tauri/src-tauri -> target
       - run: npm ci --include=dev
       - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:renderer -w @kimiterminal/tauri
+      - run: npm run test:tauri
       - run: npm run release:win
       - name: Verify installer and write checksum
         shell: pwsh
@@ -99,4 +108,13 @@ jobs:
         run: |
           $files = @(Get-ChildItem out -File | ForEach-Object { $_.FullName })
           $tag = "${{ needs.version.outputs.tag }}"
-          gh release create $tag @files --repo "$env:GITHUB_REPOSITORY" --verify-tag --title "Kimi Terminal $($tag.TrimStart('v'))" --notes-file "docs/releases/$tag.md"
+          $releaseArgs = @($tag) + $files + @(
+            '--repo', $env:GITHUB_REPOSITORY,
+            '--verify-tag',
+            '--title', "Kimi Terminal $($tag.TrimStart('v'))",
+            '--notes-file', "docs/releases/$tag.md"
+          )
+          if ('${{ needs.version.outputs.prerelease }}' -eq 'true') {
+            $releaseArgs += '--prerelease'
+          }
+          gh release create @releaseArgs

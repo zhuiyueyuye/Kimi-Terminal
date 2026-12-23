@@ -83,7 +83,6 @@ fn commands_source() -> &'static str {
         include_str!("../src/commands/ui_preferences_commands.rs"),
         include_str!("../src/commands/profile_commands.rs"),
         include_str!("../src/commands/remote_file_commands.rs"),
-        include_str!("../src/commands/ai_commands.rs"),
     )
 }
 
@@ -638,28 +637,24 @@ fn native_drop_fallback_is_cleared_only_after_renderer_consumption() {
 }
 
 #[test]
-fn macos_main_window_is_hidden_until_native_layout_is_ready() {
-    let config: Value = serde_json::from_str(include_str!("../tauri.macos.conf.json")).unwrap();
-    let main = &config["app"]["windows"][0];
-    assert_eq!(main["visible"], false);
-    assert_eq!(main["decorations"], true);
-    assert_eq!(main["titleBarStyle"], "Overlay");
+fn windows_release_bundle_skips_online_webview2_download() {
+    let config: Value =
+        serde_json::from_str(include_str!("../tauri.release.windows.conf.json")).unwrap();
+    assert_eq!(
+        config["bundle"]["windows"]["webviewInstallMode"]["type"],
+        "skip"
+    );
+    assert_eq!(config["bundle"]["createUpdaterArtifacts"], false);
 }
 
 #[test]
 fn desktop_main_windows_wait_for_renderer_first_paint_before_showing() {
-    for config_source in [
-        include_str!("../tauri.macos.conf.json"),
-        include_str!("../tauri.windows.conf.json"),
-        include_str!("../tauri.linux.conf.json"),
-        include_str!("../tauri.release.linux.conf.json"),
-    ] {
-        let config: Value = serde_json::from_str(config_source).unwrap();
-        assert_eq!(
-            config["app"]["windows"][0]["visible"], false,
-            "main window must start hidden on every desktop platform"
-        );
-    }
+    let config: Value =
+        serde_json::from_str(include_str!("../tauri.windows.conf.json")).unwrap();
+    assert_eq!(
+        config["app"]["windows"][0]["visible"], false,
+        "main window must start hidden on Windows until first paint"
+    );
 
     let renderer = include_str!("../../src/renderer/lib/main-window-reveal.tsx");
     assert!(renderer.contains("useWindowReveal(true)"));

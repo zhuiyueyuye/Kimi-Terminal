@@ -58,7 +58,9 @@ export function useTerminalView({
   onBroadcastInput
 }: TerminalViewProps) {
   const hydratedBootText =
-    sessionType === 'local' ? normalizeLocalTerminalStartupTranscript(bootText, window.kimiterminal?.platform) : bootText
+    sessionType === 'local'
+      ? normalizeLocalTerminalStartupTranscript(bootText, window.kimiterminal?.platform)
+      : bootText
   const hostRef = useRef<HTMLDivElement | null>(null)
   const [terminalScrollableElement, setTerminalScrollableElement] = useState<HTMLElement | null>(null)
   const terminalRef = useRef<Terminal | null>(null)
@@ -426,7 +428,13 @@ export function useTerminalView({
 
     const { width, height } = host.getBoundingClientRect()
     if (width > 0 && height > 0) {
-      void window.kimiterminal?.resizeTerminal(tabId, terminal.cols, terminal.rows, Math.floor(width), Math.floor(height))
+      void window.kimiterminal?.resizeTerminal(
+        tabId,
+        terminal.cols,
+        terminal.rows,
+        Math.floor(width),
+        Math.floor(height)
+      )
     }
   }, [connected, hydratedBootText, tabId])
 

@@ -1,6 +1,6 @@
 {
   "name": "@kimiterminal/shared",
-  "version": "1.0.1",
+  "version": "1.0.1-beta",
   "private": true,
   "type": "module",
   "main": "dist/index.js",

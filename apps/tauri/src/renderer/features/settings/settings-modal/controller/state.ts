@@ -4,7 +4,6 @@ import {
   DEFAULT_LOCAL_TERMINAL_SHELLS,
   DEFAULT_OVERVIEW_SECTION_ORDER,
   DEFAULT_SSH_CONNECTION_DEFAULTS,
-  type AppUpdateStatus,
   type AppIconVariant,
   type BackupDownloadMode,
   type ImportedFont,
@@ -22,11 +21,6 @@ import { type SettingsTab, type SyncFeedback as SettingsSyncFeedback } from '../
 export function useSettingsModalState(initialTab: SettingsTab) {
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab)
   const [settingsSearchQuery, setSettingsSearchQuery] = useState('')
-  const [updateStatus, setUpdateStatus] = useState<AppUpdateStatus | null>(null)
-  const [autoCheckUpdates, setAutoCheckUpdates] = useState(false)
-  const [updateChannel, setUpdateChannel] = useState<'stable' | 'beta'>('stable')
-  const [isSavingUpdatePreference, setIsSavingUpdatePreference] = useState(false)
-  const [updatePreferenceError, setUpdatePreferenceError] = useState<string | null>(null)
   const [terminalZoomLocked, setTerminalZoomLocked] = useState(false)
   const [terminalRenderer, setTerminalRenderer] = useState<TerminalRenderer>(getTerminalRendererPreference)
   const [isSavingTerminalRendererPreference, setIsSavingTerminalRendererPreference] = useState(false)
@@ -111,16 +105,6 @@ export function useSettingsModalState(initialTab: SettingsTab) {
     setActiveTab,
     settingsSearchQuery,
     setSettingsSearchQuery,
-    updateStatus,
-    setUpdateStatus,
-    autoCheckUpdates,
-    setAutoCheckUpdates,
-    updateChannel,
-    setUpdateChannel,
-    isSavingUpdatePreference,
-    setIsSavingUpdatePreference,
-    updatePreferenceError,
-    setUpdatePreferenceError,
     terminalZoomLocked,
     setTerminalZoomLocked,
     terminalRenderer,
@@ -243,8 +227,7 @@ export function useSettingsModalState(initialTab: SettingsTab) {
     syncOperationRef,
     overviewDragStateRef,
     suppressOverviewCardClickRef,
-    desktopApi: window.kimiterminal,
-    updatePreviewState: import.meta.env.DEV ? import.meta.env.VITE_UPDATE_PREVIEW : undefined
+    desktopApi: window.kimiterminal
   }
 }
 

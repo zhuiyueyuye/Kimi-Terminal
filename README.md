@@ -2,17 +2,17 @@
 
 面向 Windows x64 的远程终端与文件管理工具。可以在同一个工作区里切换多台主机，用 SSH 执行命令，同时在侧栏浏览远程目录、上传或下载文件。
 
-## 安装 1.0.1
+## 安装 1.0.1-beta
 
-1. 登录有仓库访问权限的 GitHub 账号，打开 [Windows 下载页](https://github.com/zhuiyueyuye/Kimi-Terminal/releases/tag/v1.0.1)。
-2. 下载 `Kimi-Terminal-1.0.1-Windows-x64-Setup.exe` 和同名的 `.sha256` 校验文件。
+1. 登录有仓库访问权限的 GitHub 账号，打开 [Windows 下载页](https://github.com/zhuiyueyuye/Kimi-Terminal/releases/tag/v1.0.1-beta)。
+2. 下载 `Kimi-Terminal-1.0.1-beta-Windows-x64-Setup.exe` 和同名的 `.sha256` 校验文件。
 3. 在下载目录运行下面的 PowerShell 命令。确认输出的哈希与校验文件一致，再运行安装程序。安装目录需要当前用户有写入权限。
 
 ```powershell
-Get-FileHash .\Kimi-Terminal-1.0.1-Windows-x64-Setup.exe -Algorithm SHA256
+Get-FileHash .\Kimi-Terminal-1.0.1-beta-Windows-x64-Setup.exe -Algorithm SHA256
 ```
 
-此版本未配置代码签名。应用使用 WebView2，安装时如需补装运行环境，请保持联网。
+此版本未配置代码签名。安装程序采用内网免联网模式（`webviewInstallMode: skip`），不会尝试联网下载 WebView2 运行时；目标主机需已自带 WebView2（Windows 10 21H2+ / Windows 11 通常默认内置）。
 
 ## 第一次连接
 

@@ -408,9 +408,13 @@ try {
     await page.getByRole('menuitem', { name: label, exact: true }).waitFor()
   }
   if (process.env.KIMITERMINAL_UI_ARTIFACT_DIR) {
-    await page.screenshot({ path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, 'kimiterminal-transfer-menu-light.png') })
+    await page.screenshot({
+      path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, 'kimiterminal-transfer-menu-light.png')
+    })
     await page.evaluate(() => window.setTheme('kimiterminal-dark'))
-    await page.screenshot({ path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, 'kimiterminal-transfer-menu-dark.png') })
+    await page.screenshot({
+      path: join(process.env.KIMITERMINAL_UI_ARTIFACT_DIR, 'kimiterminal-transfer-menu-dark.png')
+    })
     await page.evaluate(() => window.setTheme('kimiterminal-light'))
   }
   await page.getByRole('menuitem', { name: '复制路径', exact: true }).click()

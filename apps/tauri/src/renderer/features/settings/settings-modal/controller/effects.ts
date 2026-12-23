@@ -19,10 +19,6 @@ export function useSettingsModalEffects({
     setActiveTab,
     settingsSearchQuery,
     desktopApi,
-    updatePreviewState,
-    setUpdateStatus,
-    setAutoCheckUpdates,
-    setUpdateChannel,
     setTerminalZoomLocked,
     setTerminalRenderer,
     setUiZoomLocked,
@@ -39,7 +35,6 @@ export function useSettingsModalEffects({
     setOverviewShowAllConnections,
     setOverviewShowQuickActions,
     setOverviewSectionOrder,
-    setUpdatePreferenceError,
     setImportedFonts,
     setFontImportError,
     localTerminalShellScanVersion,
@@ -93,27 +88,6 @@ export function useSettingsModalEffects({
   }, [activeTab, settingsSearchQuery, visibleSettingsTabs])
 
   useEffect(() => {
-    if (updatePreviewState) {
-      setUpdateStatus({
-        currentVersion: desktopApi?.appVersion ?? '1.0.0',
-        state:
-          updatePreviewState === 'downloading' || updatePreviewState === 'downloaded' || updatePreviewState === 'error'
-            ? updatePreviewState
-            : 'available',
-        availableVersion: '1.1.0',
-        progress: updatePreviewState === 'downloading' ? 62 : updatePreviewState === 'downloaded' ? 100 : undefined,
-        message: updatePreviewState === 'error' ? t.updateServerUnavailable : undefined
-      })
-      return
-    }
-    if (!desktopApi) {
-      return
-    }
-    void desktopApi.getUpdateStatus().then(setUpdateStatus)
-    return desktopApi.onUpdateStatus(setUpdateStatus)
-  }, [desktopApi, updatePreviewState])
-
-  useEffect(() => {
     if (!desktopApi) {
       return
     }
@@ -121,8 +95,6 @@ export function useSettingsModalEffects({
     let canceled = false
     const applyUiPreferences = (preferences: UiPreferences) => {
       if (canceled) return
-      setAutoCheckUpdates(preferences.autoCheckUpdates)
-      setUpdateChannel(preferences.updateChannel)
       setTerminalZoomLocked(preferences.terminalZoomLocked)
       setTerminalRenderer(preferences.terminalRenderer)
       setUiZoomLocked(preferences.uiZoomLocked)
@@ -148,11 +120,7 @@ export function useSettingsModalEffects({
     void desktopApi
       .getUiPreferences()
       .then(applyUiPreferences)
-      .catch(() => {
-        if (!canceled) {
-          setUpdatePreferenceError(t.updatePreferenceLoadFailed)
-        }
-      })
+      .catch(() => undefined)
 
     const unsubscribe = desktopApi.onUiPreferencesChanged(applyUiPreferences)
 

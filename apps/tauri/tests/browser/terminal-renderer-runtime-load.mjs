@@ -22,7 +22,9 @@ const clearCycles = Number(process.env.KIMITERMINAL_RUNTIME_CLEAR_CYCLES || 0)
 assert.ok(Number.isInteger(clearCycles) && clearCycles >= 0 && clearCycles <= 1000)
 assert.ok(Number.isInteger(batches) && batches >= 100 && batches <= 20000)
 assert.ok(Number.isInteger(soakMs) && soakMs >= 0 && soakMs <= 600000)
-const output = resolve(process.env.KIMITERMINAL_RUNTIME_OUTPUT || join(tmpdir(), 'kimiterminal-renderer-runtime-load.json'))
+const output = resolve(
+  process.env.KIMITERMINAL_RUNTIME_OUTPUT || join(tmpdir(), 'kimiterminal-renderer-runtime-load.json')
+)
 const directory = mkdtempSync(join(tmpdir(), 'kimiterminal-renderer-runtime-load-'))
 const bundle = join(directory, 'bundle.js')
 const entry = `

@@ -45,7 +45,10 @@ test('Linux package verification checks installed launchers and portable AppImag
     put(icon, expected)
     const companion = 'usr/share/applications/com.kimiterminal.desktop.desktop'
     const desktop = readFileSync(join(fixture, companion), 'utf8')
-    put(companion, desktop.replace('Exec=/usr/bin/kimiterminal %U', 'Exec=/usr/lib/kimiterminal/runtime/kimiterminal %U'))
+    put(
+      companion,
+      desktop.replace('Exec=/usr/bin/kimiterminal %U', 'Exec=/usr/lib/kimiterminal/runtime/kimiterminal %U')
+    )
     assert.match(run().stderr, /Incorrect Exec/)
     put(companion, desktop.replace('NoDisplay=true', 'NoDisplay=false'))
     assert.match(run().stderr, /Incorrect launcher visibility/)
@@ -57,7 +60,7 @@ test('Linux package verification checks installed launchers and portable AppImag
     put(companion, desktop)
     assert.match(run('--appimage').stderr, /Incorrect Exec/)
     for (const name of ['KimiTerminal.desktop', 'com.kimiterminal.desktop.desktop']) {
-      const source = join("linux", "appimage", name)
+      const source = join('linux', 'appimage', name)
       put(`usr/share/applications/${name}`, readFileSync(join(root, 'src-tauri', source)))
     }
     const appimageDesktop = readFileSync(join(fixture, 'usr/share/applications/KimiTerminal.desktop'))

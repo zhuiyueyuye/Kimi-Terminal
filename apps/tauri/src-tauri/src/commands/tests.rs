@@ -323,18 +323,12 @@ mod linux_window_corner_tests {
 
 #[cfg(test)]
 mod architecture_tests {
-    use super::resolve_native_arch;
-
-    #[test]
-    fn reports_apple_silicon_when_x64_process_runs_under_rosetta() {
-        assert_eq!(resolve_native_arch("macos", "x86_64", true), "arm64");
-    }
+    use super::canonical_arch;
 
     #[test]
     fn canonicalizes_native_rust_architecture_names() {
-        assert_eq!(resolve_native_arch("macos", "aarch64", true), "arm64");
-        assert_eq!(resolve_native_arch("macos", "x86_64", false), "x64");
-        assert_eq!(resolve_native_arch("linux", "x86_64", false), "x64");
+        assert_eq!(canonical_arch("aarch64"), "arm64");
+        assert_eq!(canonical_arch("x86_64"), "x64");
     }
 }
 
@@ -401,7 +395,7 @@ mod ui_preferences_tests {
         default_terminal_renderer, default_terminal_font_weight,
         default_compact_tab_bar, default_tab_bar_layout, default_ui_locale,
         default_resource_monitoring_metric_order, default_resource_monitoring_metrics,
-        default_theme_config, default_update_channel, normalize_local_terminal_shells,
+        default_theme_config, normalize_local_terminal_shells,
         normalize_resource_monitoring_metric_order,
         normalize_theme_config, normalize_ui_preferences, ui_locale_for_system_tag,
         resolve_profile_with_connection_defaults,
@@ -588,10 +582,8 @@ mod ui_preferences_tests {
                     variants: BTreeMap::new(),
                 },
             ],
-            auto_check_updates: true,
             show_macos_menu_bar_icon: true,
             app_icon: default_app_icon(),
-            update_channel: default_update_channel(),
             terminal_zoom_locked: false,
             ui_zoom_locked: false,
             local_terminal_shells: default_local_terminal_shells(),
@@ -640,10 +632,8 @@ mod ui_preferences_tests {
             diagnostic_log_defaults_version: 2,
             theme_config: custom_theme,
             custom_themes: Vec::new(),
-            auto_check_updates: true,
             show_macos_menu_bar_icon: true,
             app_icon: default_app_icon(),
-            update_channel: default_update_channel(),
             terminal_zoom_locked: false,
             ui_zoom_locked: false,
             local_terminal_shells: default_local_terminal_shells(),
@@ -683,10 +673,8 @@ mod ui_preferences_tests {
             diagnostic_log_defaults_version: 2,
             theme_config: default_theme_config(),
             custom_themes: Vec::new(),
-            auto_check_updates: false,
             show_macos_menu_bar_icon: true,
             app_icon: default_app_icon(),
-            update_channel: "nightly".to_string(),
             terminal_zoom_locked: false,
             ui_zoom_locked: false,
             local_terminal_shells: default_local_terminal_shells(),
@@ -713,7 +701,6 @@ mod ui_preferences_tests {
         assert_eq!(preferences.theme, "kimiterminal-dark");
         assert_eq!(preferences.locale, default_ui_locale());
         assert_eq!(preferences.terminal_renderer, "dom");
-        assert_eq!(preferences.update_channel, "stable");
         assert_eq!(preferences.tab_bar_layout, "single-row");
         assert!(preferences.overview_show_recent);
         assert!(preferences.overview_show_all_connections);
@@ -796,10 +783,8 @@ mod ui_preferences_tests {
             diagnostic_log_defaults_version: 2,
             theme_config: default_theme_config(),
             custom_themes: Vec::new(),
-            auto_check_updates: false,
             show_macos_menu_bar_icon: true,
             app_icon: default_app_icon(),
-            update_channel: "beta".to_string(),
             terminal_zoom_locked: true,
             ui_zoom_locked: false,
             local_terminal_shells: default_local_terminal_shells(),
@@ -827,8 +812,6 @@ mod ui_preferences_tests {
         assert_eq!(preferences.theme, "default-light");
         assert_eq!(preferences.locale, "enUS");
         assert_eq!(preferences.terminal_renderer, "webgl");
-        assert_eq!(preferences.update_channel, "beta");
-        assert!(!preferences.auto_check_updates);
         assert!(preferences.terminal_zoom_locked);
         assert!(!preferences.overview_show_stats);
         assert!(!preferences.overview_show_recent);
@@ -907,21 +890,18 @@ mod ui_preferences_tests {
             "connectionDefaults": {"enableResourceMonitoring": true}
         })).unwrap();
         let preferences = normalize_ui_preferences(stored);
-        assert!(!preferences.auto_check_updates);
         assert!(!preferences.connection_defaults.enable_resource_monitoring);
         assert!(preferences.connection_defaults.enable_exec_channel);
     }
 
     #[test]
-    fn defaults_to_manual_update_checks_for_existing_preferences() {
+    fn defaults_to_intranet_preferences_for_existing_files() {
         let preferences: UiPreferences = serde_json::from_value(serde_json::json!({
             "theme": "default-dark",
             "locale": "zhCN"
         }))
         .expect("legacy UI preferences should still deserialize");
 
-        assert!(!preferences.auto_check_updates);
-        assert_eq!(preferences.update_channel, "stable");
         assert_eq!(preferences.terminal_renderer, "webgl");
         assert!(preferences.overview_show_stats);
         assert!(preferences.overview_show_recent);
@@ -1005,9 +985,7 @@ mod ui_preferences_tests {
 
         let input: UiPreferencesInput = serde_json::from_value(serde_json::json!({
             "terminalRenderer": "dom",
-            "autoCheckUpdates": false,
             "showMacosMenuBarIcon": false,
-            "updateChannel": "beta",
             "tabBarLayout": "host-groups",
             "compactTabBar": true,
             "overviewShowStats": false,
@@ -1019,9 +997,7 @@ mod ui_preferences_tests {
         }))
         .expect("renderer preference input should deserialize");
         assert_eq!(input.terminal_renderer.as_deref(), Some("dom"));
-        assert_eq!(input.auto_check_updates, Some(false));
         assert_eq!(input.show_macos_menu_bar_icon, Some(false));
-        assert_eq!(input.update_channel.as_deref(), Some("beta"));
         assert_eq!(input.tab_bar_layout.as_deref(), Some("host-groups"));
         assert_eq!(input.compact_tab_bar, Some(true));
         assert_eq!(input.overview_show_stats, Some(false));
@@ -1057,10 +1033,8 @@ mod ui_preferences_tests {
             diagnostic_log_defaults_version: 2,
             theme_config: default_theme_config(),
             custom_themes: Vec::new(),
-            auto_check_updates: false,
             show_macos_menu_bar_icon: false,
             app_icon: default_app_icon(),
-            update_channel: "beta".to_string(),
             terminal_zoom_locked: true,
             ui_zoom_locked: false,
             local_terminal_shells: default_local_terminal_shells(),
@@ -1085,9 +1059,7 @@ mod ui_preferences_tests {
             ],
         })
         .expect("preferences should serialize");
-        assert_eq!(preferences["autoCheckUpdates"], false);
         assert_eq!(preferences["showMacosMenuBarIcon"], false);
-        assert_eq!(preferences["updateChannel"], "beta");
         assert_eq!(preferences["terminalRenderer"], "dom");
         assert_eq!(preferences["terminalFontWeight"], 400);
         assert_eq!(preferences["diagnosticLogCategories"]["connection"], false);

@@ -37,15 +37,10 @@ impl Default for WorkspaceState {
             connection_tests_in_flight: Arc::new(Mutex::new(HashSet::new())),
             connection_tests_last_started: Arc::new(Mutex::new(HashMap::new())),
             library_mutation: Arc::new(Mutex::new(())),
-            update_status: Arc::new(RwLock::new(None)),
-            update_check: Arc::new(Mutex::new(())),
-            update_operation: Arc::new(Mutex::new(())),
             workspace_snapshot_lock: Arc::new(Mutex::new(())),
             next_workspace_snapshot_revision: Arc::new(AtomicU64::new(0)),
             active_pane_tab_id_by_root: Arc::new(RwLock::new(HashMap::new())),
             terminal_session_revisions: Arc::new(RwLock::new(HashMap::new())),
-            #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-            downloaded_update: Arc::new(Mutex::new(None)),
         }
     }
 }

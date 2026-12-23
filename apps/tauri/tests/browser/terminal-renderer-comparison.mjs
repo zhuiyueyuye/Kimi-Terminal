@@ -25,7 +25,9 @@ assert.equal(addonVersion, '0.19.0')
 const output = resolve(
   process.env.KIMITERMINAL_COMPARISON_OUTPUT || join(archiveRoot, 'results', 'terminal-renderer-comparison.json')
 )
-const screenshotDirectory = resolve(process.env.KIMITERMINAL_RENDERER_SCREENSHOT_DIR || join(archiveRoot, 'screenshots'))
+const screenshotDirectory = resolve(
+  process.env.KIMITERMINAL_RENDERER_SCREENSHOT_DIR || join(archiveRoot, 'screenshots')
+)
 mkdirSync(screenshotDirectory, { recursive: true })
 mkdirSync(dirname(output), { recursive: true })
 const normalBatchCount = Number(process.env.KIMITERMINAL_BATCH_COUNT || 4000)

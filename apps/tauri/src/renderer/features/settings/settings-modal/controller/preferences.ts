@@ -14,15 +14,6 @@ import type { SettingsModalState } from './state'
 export function useSettingsPreferencesController({ state }: { state: SettingsModalState }) {
   const {
     desktopApi,
-    updateStatus,
-    setAutoCheckUpdates,
-    autoCheckUpdates,
-    updateChannel,
-    setUpdateChannel,
-    isSavingUpdatePreference,
-    setIsSavingUpdatePreference,
-    updatePreferenceError,
-    setUpdatePreferenceError,
     terminalZoomLocked,
     setTerminalZoomLocked,
     terminalRenderer,
@@ -114,46 +105,6 @@ export function useSettingsPreferencesController({ state }: { state: SettingsMod
   const currentLocalTerminalShellOptions = currentLocalTerminalShellConfig
     ? localTerminalShellOptionsFor(localTerminalShellOptions)
     : []
-
-  const setUpdateCheckPreference = (nextValue: boolean) => {
-    if (!desktopApi || isSavingUpdatePreference || nextValue === autoCheckUpdates) {
-      return
-    }
-
-    const previousValue = autoCheckUpdates
-    setAutoCheckUpdates(nextValue)
-    setUpdatePreferenceError(null)
-    setIsSavingUpdatePreference(true)
-    void desktopApi
-      .setUiPreferences({ autoCheckUpdates: nextValue })
-      .then((preferences) => setAutoCheckUpdates(preferences.autoCheckUpdates))
-      .catch(() => {
-        setAutoCheckUpdates(previousValue)
-        setUpdatePreferenceError(t.updatePreferenceSaveFailed)
-      })
-      .finally(() => setIsSavingUpdatePreference(false))
-  }
-
-  const setUpdateChannelPreference = (nextValue: UiPreferences['updateChannel']) => {
-    if (!desktopApi || isSavingUpdatePreference || nextValue === updateChannel) {
-      return
-    }
-
-    const previousValue = updateChannel
-    setUpdateChannel(nextValue)
-    setUpdatePreferenceError(null)
-    setIsSavingUpdatePreference(true)
-    void desktopApi
-      .setUiPreferences({ updateChannel: nextValue })
-      .then((preferences) => {
-        setUpdateChannel(preferences.updateChannel)
-      })
-      .catch(() => {
-        setUpdateChannel(previousValue)
-        setUpdatePreferenceError(t.updatePreferenceSaveFailed)
-      })
-      .finally(() => setIsSavingUpdatePreference(false))
-  }
 
   const setConnectionDefault = <K extends keyof SshConnectionDefaults>(key: K, value: SshConnectionDefaults[K]) => {
     if (!desktopApi || isSavingConnectionDefaults || connectionDefaults[key] === value) {
@@ -383,13 +334,6 @@ export function useSettingsPreferencesController({ state }: { state: SettingsMod
   }
 
   return {
-    updateStatus,
-    autoCheckUpdates,
-    isSavingUpdatePreference,
-    updatePreferenceError,
-    setUpdateCheckPreference,
-    updateChannel,
-    setUpdateChannelPreference,
     platformLabel,
     currentLocalTerminalPlatform,
     isLoadingLocalTerminalShellOptions,

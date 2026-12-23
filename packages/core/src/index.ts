@@ -2136,10 +2136,8 @@ export interface UiPreferences {
   themeConfig: ThemeConfig
   kimiterminalThemeResetAppVersion: string | null
   customThemes: SavedTheme[]
-  autoCheckUpdates: boolean
   showMacosMenuBarIcon: boolean
   appIcon: AppIconVariant
-  updateChannel: AppUpdateChannel
   terminalZoomLocked: boolean
   uiZoomLocked: boolean
   uiZoomPercent: number
@@ -2170,10 +2168,8 @@ export interface UiPreferencesInput {
   diagnosticLogCategories?: Partial<DiagnosticLogCategories>
   themeConfig?: ThemeConfig
   customThemes?: SavedTheme[]
-  autoCheckUpdates?: boolean
   showMacosMenuBarIcon?: boolean
   appIcon?: AppIconVariant
-  updateChannel?: UiPreferences['updateChannel']
   terminalZoomLocked?: boolean
   uiZoomLocked?: boolean
   uiZoomPercent?: number
@@ -2262,11 +2258,6 @@ export interface KimiTerminalDesktopApi {
   runtimeName: 'Electron' | 'Tauri'
   runtimeVersion: string
   isDesktop: boolean
-  getUpdateStatus(): Promise<AppUpdateStatus>
-  checkForUpdates(): Promise<AppUpdateStatus>
-  downloadUpdate(): Promise<void>
-  installUpdate(): Promise<void>
-  onUpdateStatus(listener: (status: AppUpdateStatus) => void): () => void
   readClipboardText(): Promise<string>
   writeClipboardText(text: string): Promise<void>
   getPathBookmarks(scope: string): Promise<PathBookmark[]>
@@ -2551,27 +2542,6 @@ export interface KimiTerminalDesktopApi {
   onTerminalZoomRequest(listener: (operation: TerminalZoomOperation) => void): () => void
   onTerminalGestureZoomRequest(listener: (operation: TerminalZoomOperation) => void): () => void
   confirmCloseWindow(action: 'quit' | 'hide' | 'cancel'): Promise<void>
-}
-
-export type AppUpdateState =
-  'idle' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'not-available' | 'error' | 'unsupported'
-
-export type AppUpdateMode = 'in-app' | 'release-page'
-
-export type AppUpdateChannel = 'stable' | 'beta'
-
-export interface AppUpdateStatus {
-  state: AppUpdateState
-  currentVersion: string
-  updateMode?: AppUpdateMode
-  /** Whether this status came from the self-contained Windows portable build. */
-  isPortable?: boolean
-  updateChannel?: AppUpdateChannel
-  availableVersion?: string
-  releaseTag?: string
-  releaseUrl?: string
-  progress?: number
-  message?: string
 }
 
 export interface SessionController {

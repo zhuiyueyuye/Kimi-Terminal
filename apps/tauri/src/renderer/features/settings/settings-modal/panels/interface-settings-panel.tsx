@@ -4,7 +4,13 @@ import { getThemeControlSurfaces } from '../../../../app/theme-config'
 import './interface-font-settings.css'
 import './interface-settings-panel.css'
 import type { Dispatch, SetStateAction } from 'react'
-import type { KimiTerminalDesktopApi, ImportedFont, SavedTheme, TerminalAnsiColorName, ThemeConfig } from '@kimiterminal/core'
+import type {
+  KimiTerminalDesktopApi,
+  ImportedFont,
+  SavedTheme,
+  TerminalAnsiColorName,
+  ThemeConfig
+} from '@kimiterminal/core'
 import { AppIcon } from '../../../common/app-icon'
 import { ConfirmActionDialog } from '../../../common/confirm-action-dialog'
 import { DropdownSelect } from '../../../common/dropdown-select'

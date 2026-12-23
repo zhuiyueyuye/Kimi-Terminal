@@ -27,7 +27,9 @@ const browser = await chromium.launch({
 const output = resolve(
   process.env.KIMITERMINAL_GRID_OUTPUT || join(archiveRoot, 'results', 'terminal-renderer-font-grid.json')
 )
-const screenshotDirectory = resolve(process.env.KIMITERMINAL_RENDERER_SCREENSHOT_DIR || join(archiveRoot, 'screenshots'))
+const screenshotDirectory = resolve(
+  process.env.KIMITERMINAL_RENDERER_SCREENSHOT_DIR || join(archiveRoot, 'screenshots')
+)
 const screenshot = resolve(
   process.env.KIMITERMINAL_GRID_SCREENSHOT || join(screenshotDirectory, 'terminal-renderer-font-grid.png')
 )

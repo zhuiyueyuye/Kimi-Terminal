@@ -17,7 +17,6 @@ pub mod ssh_config;
 pub mod ssh_keys;
 pub mod transfers;
 pub mod tunnels;
-pub mod updates;
 pub mod webdav;
 pub mod workspace;
 
