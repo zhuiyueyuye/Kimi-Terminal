@@ -1,6 +1,6 @@
 [package]
 name = "kimiterminal"
-version = "1.0.1-beta"
+version = "1.0.1"
 description = "Kimi Terminal desktop workspace"
 authors = ["Kimi Terminal Contributors"]
 edition = "2021"

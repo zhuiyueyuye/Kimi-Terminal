@@ -1,6 +1,6 @@
 {
   "name": "@kimiterminal/tauri",
-  "version": "1.0.1-beta",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Kimi Terminal — modern remote workspace for SSH, SFTP, and FTP.",
@@ -26,8 +26,8 @@
     "release:win:portable:arm64": "node ./scripts/run-tauri.mjs build --target aarch64-pc-windows-msvc --config src-tauri/tauri.release.windows.conf.json --no-bundle"
   },
   "dependencies": {
-    "@kimiterminal/core": "1.0.1-beta",
-    "@kimiterminal/shared": "1.0.1-beta",
+    "@kimiterminal/core": "1.0.1",
+    "@kimiterminal/shared": "1.0.1",
     "@monaco-editor/react": "4.7.0",
     "@tanstack/react-virtual": "^3.14.3",
     "@tauri-apps/api": "^2.5.0",

@@ -1,6 +1,6 @@
 {
   "name": "kimiterminal",
-  "version": "1.0.1-beta",
+  "version": "1.0.1",
   "private": true,
   "license": "MIT",
   "description": "Kimi Terminal — modern remote workspace for SSH, SFTP, and FTP.",
