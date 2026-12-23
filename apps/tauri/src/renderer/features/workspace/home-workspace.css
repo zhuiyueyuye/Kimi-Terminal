@@ -1,0 +1,23 @@
+/* 本项目由 fileterm 二开而来 */
+.home-sidebar .sidebar-nav-link.active {
+  background: var(--surface-hover);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.home-sidebar .sidebar-nav-link > span:not(.material-symbols-outlined) {
+  min-width: 0;
+  padding-block: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-sidebar .sidebar-brand {
+  overflow: hidden;
+}
+
+.home-sidebar .brand-version {
+  white-space: nowrap;
+}

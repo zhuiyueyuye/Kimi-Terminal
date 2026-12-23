@@ -1,0 +1,9 @@
+/* 本项目由 fileterm 二开而来 */
+@import './material-symbols.css';
+@import './text-fonts.css';
+@import './reset.css';
+@import './tokens/index.css';
+@import './app.css';
+
+@import '../components/common/input/input-focus.css';
+@import '../components/common/surfaces/rounded-surfaces.css';

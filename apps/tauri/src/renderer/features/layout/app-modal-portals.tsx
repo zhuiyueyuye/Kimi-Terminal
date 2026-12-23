@@ -1,0 +1,470 @@
+// 本项目由 fileterm 二开而来
+import { useEffect, useMemo, useState } from 'react'
+import { SelectionControl } from '../common/selection-control'
+import { ExternalOperationConfirmation } from '../connections/external-operation-confirmation'
+import { ConnectionImportPreviewModal } from '../connections/connection-import-preview-modal'
+import { ModalPortalManager, type FileActionModalBinding } from './modal-portal-manager'
+import type { AppViewModel } from './app-view-model'
+import { setLocale, t } from '../../i18n'
+
+export function AppModalPortals({ model }: { model: AppViewModel }) {
+  const { route, shell, workspace: workspaceState, data } = model
+  const { isMainWorkspaceWindow } = route
+  const {
+    workspace,
+    desktopApi,
+    isBusy,
+    themeMode,
+    themeConfig,
+    customThemes,
+    locale,
+    setLocaleState,
+    connectionDefaults,
+    connectionImportPlan,
+    setConnectionImportPlan,
+    commitConnectionJsonPreview,
+    actionApprovalRequests,
+    resolvingActionApprovalId,
+    riskAcknowledgedRequestId,
+    setRiskAcknowledgedRequestId,
+    resolveActionApproval,
+    setThemeConfig,
+    setCustomThemes,
+    settingsInitialTab
+  } = shell
+  const {
+    connectionGroupOptions,
+    editingProfileId,
+    form,
+    formError,
+    updateForm,
+    closeConnectionForm,
+    showCommandManager,
+    showConnectionForm,
+    showConnectionManager,
+    showSettings,
+    setShowCommandManager,
+    setShowConnectionManager,
+    setShowSettings,
+    openCreateConnection,
+    openEditConnection,
+    openProfile,
+    openConnectionManagerFromSettings,
+    openCommandManagerFromSettings,
+    windowCloseConfirm,
+    resolveWindowCloseConfirmation,
+    fileEditor,
+    fileEditorError,
+    isFileEditorBusy,
+    isFileEditorDirty,
+    isFileEditorSaving,
+    closeFileEditor,
+    checkFileEditorDirty,
+    reloadFileEditorWithEncoding,
+    saveFileEditor,
+    tabContextMenu,
+    closeTabContextMenu,
+    handleTabContextAction,
+    sshInteractionPortalProps,
+    backupPasswordRequest,
+    backupPasswordError,
+    isBackupPasswordResolving,
+    cancelBackupPassword,
+    submitBackupPassword,
+    sudoPasswordRequest,
+    sudoPasswordError,
+    isSudoPasswordResolving,
+    cancelSudoPassword,
+    submitSudoPassword,
+    permissionDialog,
+    permissionDialogError,
+    isPermissionSubmitting,
+    dismissPermissionDialog,
+    handleSubmitPermissions,
+    rootAccessDialog,
+    rootAccessDialogError,
+    isRootAccessSubmitting,
+    dismissRootAccessDialog,
+    handleConfirmRootAccess,
+    localNetworkCredentialsDialog,
+    localNetworkCredentialsDialogError,
+    isLocalNetworkCredentialsSubmitting,
+    dismissLocalNetworkCredentialsDialog,
+    handleSubmitLocalNetworkCredentials,
+    localNetworkShareDialog,
+    localNetworkShareDialogError,
+    dismissLocalNetworkShareDialog,
+    handleSubmitLocalNetworkShare,
+    changeLocalNetworkCredentials,
+    fileActionDialog,
+    fileActionError,
+    isFileActionSubmitting,
+    dismissFileActionDialog,
+    handleSubmitFileAction,
+    localTabs,
+    visibleWorkspaceTabs
+  } = workspaceState
+  const {
+    saveCommandTemplate,
+    createCommandFolder,
+    deleteCommandFolder,
+    updateCommandFolder,
+    updateCommandOrder,
+    deleteCommandTemplate,
+    createConnectionFolder,
+    deleteConnectionFolder,
+    updateConnectionFolder,
+    updateConnectionOrder,
+    handleDeleteProfile,
+    copyConnectionProfile,
+    handleClearHostFingerprint,
+    openLogsDirectory
+  } = data
+
+  const fileActionProps = useMemo<FileActionModalBinding>(() => {
+    if (!fileActionDialog) return null
+    if (fileActionDialog.kind === 'delete') {
+      return {
+        kind: 'delete',
+        props: {
+          confirmLabel: t.delete,
+          description:
+            fileActionDialog.targets.length > 1
+              ? `${t.deleteConfirmPrefix}${fileActionDialog.targets.length} ${t.itemsSuffix}${t.deleteConfirmSuffix}`
+              : `${t.deleteConfirmPrefix}${fileActionDialog.targets[0]?.name ?? ''}${t.deleteConfirmSuffix}`,
+          errorMessage: fileActionError,
+          isSubmitting: isFileActionSubmitting,
+          onClose: dismissFileActionDialog,
+          onConfirm: () => void handleSubmitFileAction(''),
+          title: t.delete
+        }
+      }
+    }
+    return {
+      kind: 'action',
+      props: {
+        confirmLabel: t.confirm,
+        errorMessage: fileActionError,
+        hint: fileActionDialog.kind === 'new-file' ? t.newFileExtensionHint : undefined,
+        initialValue: fileActionDialog.kind === 'rename' ? fileActionDialog.target.name : '',
+        isSubmitting: isFileActionSubmitting,
+        inputLabel: t.fileName,
+        inputPlaceholder: fileActionDialog.kind === 'new-folder' ? t.folderName : t.fileName,
+        onClose: dismissFileActionDialog,
+        onConfirm: (value: string) => void handleSubmitFileAction(value),
+        title:
+          fileActionDialog.kind === 'new-folder'
+            ? t.newFolder
+            : fileActionDialog.kind === 'new-file'
+              ? t.newFile
+              : t.rename
+      }
+    }
+  }, [dismissFileActionDialog, fileActionDialog, fileActionError, handleSubmitFileAction, isFileActionSubmitting])
+
+  const [rememberClose, setRememberClose] = useState(false)
+  const [closeBusy, setCloseBusy] = useState(false)
+  const [closeError, setCloseError] = useState('')
+  useEffect(() => {
+    setRememberClose(false)
+    setCloseError('')
+  }, [windowCloseConfirm])
+  const resolveClose = async (action: 'quit' | 'hide' | 'cancel') => {
+    if (closeBusy) return
+    setCloseBusy(true)
+    setCloseError('')
+    try {
+      await resolveWindowCloseConfirmation(action, rememberClose)
+    } catch (error) {
+      setCloseError(String(error))
+    } finally {
+      setCloseBusy(false)
+    }
+  }
+  const windowCloseConfirmProps = windowCloseConfirm
+    ? {
+        confirmLabel: t.closeConfirmQuit,
+        isSubmitting: closeBusy,
+        errorMessage: closeError,
+        confirmVariant: 'danger' as const,
+        description: (
+          <>
+            {windowCloseConfirm.hasActiveConnections ? (
+              <div className="confirm-action-dialog__warning">{t.closeConfirmActiveWarn}</div>
+            ) : windowCloseConfirm.isQuit ? (
+              <div>{t.closeConfirmQuitMsg}</div>
+            ) : null}
+            {!windowCloseConfirm.isQuit ? <div>{t.closeConfirmWindowsMsg}</div> : null}
+            <label className="ssh-checkbox">
+              <SelectionControl
+                type="checkbox"
+                checked={rememberClose}
+                disabled={closeBusy}
+                onChange={(event) => setRememberClose(event.target.checked)}
+              />
+              {t.rememberCloseChoice}
+            </label>
+            <div>{t.rememberCloseChoiceHint}</div>
+          </>
+        ),
+        extraActions: !windowCloseConfirm.isQuit ? (
+          <button
+            className="confirm-action-dialog__button confirm-action-dialog__button--primary"
+            onClick={() => void resolveClose('hide')}
+            type="button"
+          >
+            {t.closeConfirmHide}
+          </button>
+        ) : null,
+        initialFocus: 'none' as const,
+        onClose: () => void resolveClose('cancel'),
+        onConfirm: () => void resolveClose('quit'),
+        title: t.closeConfirmTitle
+      }
+    : null
+
+  return (
+    <>
+      {connectionImportPlan ? (
+        <ConnectionImportPlanPortal
+          plan={connectionImportPlan}
+          onClose={() => setConnectionImportPlan(null)}
+          onCommit={commitConnectionJsonPreview}
+        />
+      ) : null}
+      <ModalPortalManager
+        commandManager={
+          showCommandManager
+            ? {
+                commandFolders: workspace.commandFolders || [],
+                commandTemplates: workspace.commandTemplates || [],
+                onClose: () => setShowCommandManager(false),
+                onCreateFolder: createCommandFolder,
+                onDeleteFolder: deleteCommandFolder,
+                onUpdateFolder: updateCommandFolder,
+                onUpdateOrder: updateCommandOrder,
+                onCreateCommand: (input) => saveCommandTemplate(null, input),
+                onUpdateCommand: (commandId, input) => saveCommandTemplate(commandId, input),
+                onDeleteCommand: deleteCommandTemplate
+              }
+            : null
+        }
+        connectionForm={
+          showConnectionForm
+            ? {
+                editingProfileId,
+                errorMessage: formError,
+                connectionDefaults,
+                groupOptions: connectionGroupOptions,
+                mode: editingProfileId ? 'edit' : 'create',
+                form,
+                isSubmitting: isBusy,
+                profiles: workspace.profiles,
+                setForm: updateForm,
+                onClearHostFingerprint: (profile) => void handleClearHostFingerprint(profile),
+                onTestConnection: data.handleTestConnection,
+                onSubmit: data.handleSaveProfile,
+                onClose: closeConnectionForm
+              }
+            : null
+        }
+        connectionManager={
+          showConnectionManager
+            ? {
+                profiles: workspace.profiles,
+                folders: workspace.folders || [],
+                onClose: () => setShowConnectionManager(false),
+                onCreate: () => {
+                  setShowConnectionManager(false)
+                  openCreateConnection()
+                },
+                onCopyProfile: copyConnectionProfile,
+                onDeleteProfile: handleDeleteProfile,
+                onEditProfile: (profile) => {
+                  setShowConnectionManager(false)
+                  openEditConnection(profile)
+                },
+                onOpenProfile: (profileId) => {
+                  setShowConnectionManager(false)
+                  void openProfile(profileId)
+                },
+                onCreateFolder: createConnectionFolder,
+                onDeleteFolder: deleteConnectionFolder,
+                onUpdateFolder: updateConnectionFolder,
+                onUpdateOrder: updateConnectionOrder,
+                onImportConnections: shell.openConnectionImportPreview,
+                onExportConnections: () => {
+                  const request = desktopApi?.exportConnections('fileterm')
+                  void request?.catch((error) => shell.reportError('导出连接', error))
+                }
+              }
+            : null
+        }
+        fileAction={fileActionProps}
+        fileEditor={
+          fileEditor
+            ? {
+                errorMessage: fileEditorError,
+                file: fileEditor,
+                remotePlatform:
+                  workspace.sessions[fileEditor.tabId ?? workspace.activeTabId ?? '']?.systemMetrics?.platform,
+                isBusy: isFileEditorBusy,
+                isDirty: isFileEditorDirty,
+                isSaving: isFileEditorSaving,
+                onClose: closeFileEditor,
+                onDraftChange: checkFileEditorDirty,
+                onReloadWithEncoding: (encoding) => void reloadFileEditorWithEncoding(encoding),
+                onSave: saveFileEditor,
+                themeMode
+              }
+            : null
+        }
+        filePermission={
+          permissionDialog
+            ? {
+                errorMessage: permissionDialogError,
+                fileName: permissionDialog.target.name,
+                fileType: permissionDialog.target.type,
+                initialPermission: permissionDialog.target.permission,
+                isSubmitting: isPermissionSubmitting,
+                onClose: dismissPermissionDialog,
+                onSubmit: (options) => void handleSubmitPermissions(options),
+                ownerGroup: permissionDialog.target.ownerGroup,
+                supportsRecursive: permissionDialog.supportsRecursive,
+                targetPath: permissionDialog.target.path
+              }
+            : null
+        }
+        rootAccess={
+          rootAccessDialog
+            ? {
+                defaultRootAccessMethod: rootAccessDialog.rootAccessMethod,
+                defaultSshUser: rootAccessDialog.sshUser,
+                defaultSudoUser: rootAccessDialog.sudoUser,
+                errorMessage: rootAccessDialogError,
+                hasSavedSudoPassword: rootAccessDialog.hasSavedSudoPassword,
+                hasSavedSuPassword: rootAccessDialog.hasSavedSuPassword,
+                isSubmitting: isRootAccessSubmitting,
+                onClose: dismissRootAccessDialog,
+                onSubmit: handleConfirmRootAccess
+              }
+            : null
+        }
+        smbCredentials={
+          localNetworkCredentialsDialog
+            ? {
+                errorMessage: localNetworkCredentialsDialogError,
+                isSubmitting: isLocalNetworkCredentialsSubmitting,
+                path: localNetworkCredentialsDialog.path,
+                onCancel: dismissLocalNetworkCredentialsDialog,
+                onSubmit: handleSubmitLocalNetworkCredentials
+              }
+            : null
+        }
+        smbSharePicker={
+          localNetworkShareDialog
+            ? {
+                errorMessage: localNetworkShareDialogError,
+                isSubmitting: isLocalNetworkCredentialsSubmitting,
+                path: localNetworkShareDialog.path,
+                shares: localNetworkShareDialog.shares,
+                onCancel: dismissLocalNetworkShareDialog,
+                onChangeCredentials: changeLocalNetworkCredentials,
+                onSubmit: handleSubmitLocalNetworkShare
+              }
+            : null
+        }
+        settings={
+          showSettings
+            ? {
+                theme: themeMode,
+                themeConfig,
+                customThemes,
+                onSetTheme: shell.handleSetTheme,
+                onSetThemeConfig: setThemeConfig,
+                onSetCustomThemes: setCustomThemes,
+                locale,
+                onSetLocale: (nextLocale) => {
+                  setLocale(nextLocale)
+                  setLocaleState(nextLocale)
+                },
+                onOpenCommandManager: openCommandManagerFromSettings,
+                onOpenConnectionManager: openConnectionManagerFromSettings,
+                onOpenLogsDirectory: openLogsDirectory,
+                initialTab: settingsInitialTab,
+                onClose: () => setShowSettings(false)
+              }
+            : null
+        }
+        {...sshInteractionPortalProps}
+        backupPassword={
+          backupPasswordRequest
+            ? {
+                request: backupPasswordRequest,
+                errorMessage: backupPasswordError,
+                isSubmitting: isBackupPasswordResolving,
+                onCancel: () => void cancelBackupPassword(),
+                onSubmit: (value) => void submitBackupPassword(value)
+              }
+            : null
+        }
+        sudoPasswordPrompt={
+          sudoPasswordRequest
+            ? {
+                request: sudoPasswordRequest,
+                errorMessage: sudoPasswordError,
+                isSubmitting: isSudoPasswordResolving,
+                onCancel: () => void cancelSudoPassword(),
+                onSubmit: (value, save) => void submitSudoPassword(value, save)
+              }
+            : null
+        }
+        tabContextMenu={
+          tabContextMenu
+            ? {
+                canConnectAll: visibleWorkspaceTabs.some(
+                  (tab) => tab.status !== 'connected' && tab.status !== 'connecting'
+                ),
+                canCloseAll: localTabs.length + visibleWorkspaceTabs.length > 0,
+                canCloseCurrent:
+                  tabContextMenu.target.kind === 'session' ? true : localTabs.length + visibleWorkspaceTabs.length > 1,
+                canCloseOthers: localTabs.length + visibleWorkspaceTabs.length > 1,
+                canSaveSessionLog:
+                  tabContextMenu.target.kind === 'session' && tabContextMenu.target.sessionType !== 'ftp',
+                isSessionTab: tabContextMenu.target.kind === 'session',
+                onAction: (action) => void handleTabContextAction(action),
+                onClose: closeTabContextMenu,
+                position: { x: tabContextMenu.x, y: tabContextMenu.y },
+                tabStatus: tabContextMenu.target.kind === 'session' ? tabContextMenu.target.status : null
+              }
+            : null
+        }
+        windowCloseConfirm={windowCloseConfirmProps}
+      />
+      {isMainWorkspaceWindow && actionApprovalRequests[0] ? (
+        <ExternalOperationConfirmation
+          key={actionApprovalRequests[0].requestId}
+          request={actionApprovalRequests[0]}
+          isSubmitting={resolvingActionApprovalId === actionApprovalRequests[0].requestId}
+          riskAcknowledged={riskAcknowledgedRequestId === actionApprovalRequests[0].requestId}
+          onRiskAcknowledged={(value) =>
+            setRiskAcknowledgedRequestId(value ? actionApprovalRequests[0].requestId : null)
+          }
+          onResolve={(approved) => void resolveActionApproval(approved)}
+        />
+      ) : null}
+    </>
+  )
+}
+
+function ConnectionImportPlanPortal({
+  plan,
+  onClose,
+  onCommit
+}: {
+  plan: NonNullable<AppViewModel['shell']['connectionImportPlan']>
+  onClose(): void
+  onCommit: AppViewModel['shell']['commitConnectionJsonPreview']
+}) {
+  return <ConnectionImportPreviewModal plan={plan} onClose={onClose} onCommit={onCommit} />
+}

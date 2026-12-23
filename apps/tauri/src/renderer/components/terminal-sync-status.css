@@ -1,0 +1,56 @@
+/* 本项目由 fileterm 二开而来。 */
+.terminal-view {
+  display: flex;
+  flex-direction: column;
+}
+.terminal-host {
+  flex: 1 1 auto;
+  height: auto;
+}
+.sync-status-banner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 23px;
+  min-height: 23px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 21px;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+.sync-status-banner.is-on {
+  background: var(--sync-on-bg);
+  color: var(--sync-on-fg);
+  border-color: var(--sync-on-border);
+}
+.sync-status-banner.is-off {
+  background: var(--sync-off-bg);
+  color: var(--sync-off-fg);
+  border-color: var(--sync-off-border);
+}
+.sync-status-banner button {
+  min-height: 18px;
+  padding: 0 7px;
+  border: 1px solid var(--sync-action-border);
+  border-radius: 6px;
+  background: var(--sync-action-bg);
+  color: var(--sync-action-fg);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.sync-status-banner button:hover {
+  border-color: var(--accent-primary);
+}

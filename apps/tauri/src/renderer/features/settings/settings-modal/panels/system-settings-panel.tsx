@@ -1,0 +1,56 @@
+// 本项目由 fileterm 二开而来。
+import { MaterialIcon } from '../../../../components/common/material-icon/material-icon'
+import { DiagnosticLogSettings } from './diagnostic-log-settings'
+import type { FileTermDesktopApi } from '@fileterm/core'
+import { type LocaleMessages } from '../../../../i18n'
+import { useSettingsModalContext } from '../context'
+
+type SystemSettingsPanelContext = {
+  t: LocaleMessages
+  desktopApi: FileTermDesktopApi | undefined
+  platformLabel: string
+  onOpenLogsDirectory(): void
+}
+
+export function SystemSettingsPanel() {
+  const { t, desktopApi, platformLabel, onOpenLogsDirectory } = useSettingsModalContext<SystemSettingsPanelContext>()
+
+  return (
+    <div className="settings-panel">
+      <section className="settings-section">
+        <h3>{t.aboutAppInfo}</h3>
+        <p className="about-attribution">Kimi Terminal · 本项目由 fileterm 二开而来</p>
+        <div className="about-info-list">
+          <div className="about-info-item">
+            <span className="info-label">{t.versionLabel}</span>
+            <span className="info-value">v{desktopApi?.appVersion ?? '—'}</span>
+          </div>
+          <div className="about-info-item">
+            <span className="info-label">{desktopApi?.runtimeName ?? '—'}</span>
+            <span className="info-value">v{desktopApi?.runtimeVersion ?? '—'}</span>
+          </div>
+          <div className="about-info-item">
+            <span className="info-label">{t.environmentInfo}</span>
+            <span className="info-value">{platformLabel}</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <h3>{t.systemLogsInfo}</h3>
+        <DiagnosticLogSettings desktopApi={desktopApi} t={t} />
+        <div className="logs-shortcut-card">
+          <p>{t.settingsLogsDescription}</p>
+          <button className="flat-button compact" onClick={onOpenLogsDirectory} type="button">
+            <MaterialIcon
+              name="folder_open"
+              className="material-symbols-outlined"
+              style={{ fontSize: '14px', marginRight: '4px', verticalAlign: 'middle' }}
+            />
+            {t.openLogsDirectory}
+          </button>
+        </div>
+      </section>
+    </div>
+  )
+}

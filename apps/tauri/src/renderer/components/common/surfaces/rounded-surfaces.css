@@ -1,0 +1,49 @@
+/* 本项目由 fileterm 二开而来 */
+/* Shared surface geometry across main pages, managers and child dialogs.
+   Native window clipping and terminal/editor character cells keep their own geometry. */
+:root :is(.modal-card, .settings-modal, .manager-modal):not(.standalone) {
+  border-radius: var(--radius-xl);
+}
+
+:root :is(.context-menu, .custom-select-dropdown, .dropdown-select__menu) {
+  border-radius: var(--radius-lg);
+}
+
+:root :is(.manager-row, .manager-sidebar-item, .connection-manager-sidebar-item, .sidebar-nav-link) {
+  border-radius: var(--radius-md);
+}
+
+:root :is(.file-manager, .connection-sidebar-list, .connection-sidebar-files, .terminal-area, .file-editor-modal) {
+  border-radius: var(--radius-lg);
+}
+
+:root :is(.fs-tab, .file-tab, .window-menubar-trigger, .terminal-find-actions) {
+  border-radius: var(--radius-md);
+}
+
+:root
+  :is(
+    .pane-path-bar,
+    .pane-filter-bar,
+    .connection-manager-search,
+    .command-code-area,
+    .file-permission-dialog__matrix-row
+  ) {
+  border-radius: var(--radius-sm);
+}
+
+:root :is(.file-tab-actions, .workspace-global-tools, .manager-actions, .window-menu-items) > button {
+  border-radius: var(--radius-sm);
+}
+
+:root .connection-sidebar-header {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+:root .connection-sidebar {
+  row-gap: 2px;
+}
+
+:root .fs-shell.has-connection-sidebar .terminal-area {
+  overflow: hidden;
+}

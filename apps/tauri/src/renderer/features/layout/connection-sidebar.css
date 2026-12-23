@@ -1,0 +1,222 @@
+/* 本项目由 fileterm 二开而来 */
+.connection-sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--border-strong);
+  background: var(--surface-sidebar);
+}
+.connection-sidebar.has-files {
+  display: grid;
+  grid-template-rows: minmax(100px, var(--connections-height)) 5px minmax(150px, 1fr);
+}
+.connection-sidebar-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.connection-sidebar-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--surface-connection-header);
+  color: var(--text-primary);
+}
+.connection-sidebar-header strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.connection-sidebar-header > div {
+  display: flex;
+  gap: 4px;
+}
+.connection-sidebar-header button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+.connection-sidebar-header button:hover {
+  background: var(--surface-active);
+  border-color: var(--border-strong);
+}
+.connection-sidebar-header .material-symbols-outlined {
+  font-size: 18px;
+}
+.connection-sidebar-scroll {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+.connection-sidebar-scroll-content {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 6px 8px;
+}
+.connection-sidebar-scroll-content::-webkit-scrollbar {
+  display: none;
+}
+.connection-sidebar-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 12px;
+  margin: 0 0 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.connection-sidebar-item > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.connection-sidebar-item .material-symbols-outlined {
+  flex-shrink: 0;
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+.connection-sidebar-error {
+  position: absolute;
+  z-index: 15;
+  margin: 40px 8px 0;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: var(--surface-panel);
+  color: var(--status-danger);
+}
+.connection-sidebar-item:hover {
+  background: var(--surface-hover);
+}
+.connection-sidebar-item.is-selected {
+  background: var(--surface-active);
+  box-shadow: inset 2px 0 var(--accent-secondary);
+}
+.connection-sidebar button:focus-visible,
+.connection-sidebar [role='separator']:focus-visible,
+.connection-sidebar-column-resizer:focus-visible {
+  outline: 1px solid var(--focus-outline);
+  outline-offset: -2px;
+}
+.connection-sidebar-search {
+  padding: 6px 10px;
+}
+.connection-sidebar-search input {
+  width: 100%;
+  min-width: 0;
+}
+.connection-sidebar-row-resizer {
+  background: var(--surface-toolbar);
+  border-block: 1px solid var(--border-default);
+  cursor: row-resize;
+  touch-action: none;
+}
+.connection-sidebar-row-resizer:hover {
+  background: var(--surface-active);
+}
+.connection-sidebar-files {
+  container-type: inline-size;
+  container-name: connection-files;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+:root .connection-sidebar-files .file-manager {
+  height: 100%;
+  grid-template-rows: auto minmax(0, 1fr);
+  transform: none;
+}
+.connection-sidebar-files .file-tabs {
+  height: auto;
+  flex-wrap: wrap;
+  padding: 0 6px;
+  gap: 4px;
+}
+.connection-sidebar-files .file-tabs-left {
+  gap: 12px;
+  width: 100%;
+  height: 32px;
+  overflow: visible;
+}
+.connection-sidebar-files .file-current-path {
+  display: none;
+}
+.connection-sidebar-files .file-current-path.is-status-hint {
+  display: block;
+  width: 100%;
+}
+.connection-sidebar-files .file-tab-actions {
+  flex-wrap: wrap;
+  height: auto;
+  max-width: 100%;
+  padding-bottom: 4px;
+  gap: 4px;
+}
+.connection-sidebar-files .file-transfer-launch {
+  font-size: 11px;
+}
+.connection-sidebar-files .pane-path-bar {
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  flex-shrink: 0;
+  min-height: 24px;
+}
+.connection-sidebar-files .pane-path-bar > span {
+  display: none;
+}
+@container connection-files (max-width: 340px) {
+  .connection-sidebar-files .pane-path-bar {
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-rows: 24px 24px;
+    height: 50px;
+    min-height: 50px;
+    row-gap: 0;
+  }
+  .connection-sidebar-files .pane-path-bar-actions {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+:root .file-split.is-single-pane {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.file-split.is-single-pane > .file-split-resizer,
+.file-split.is-single-pane.show-remote > .local-pane,
+.file-split.is-single-pane.show-local > .remote-pane {
+  display: none;
+}
+.connection-sidebar-column-resizer {
+  z-index: 10;
+  width: 6px;
+  margin-right: -3px;
+  justify-self: end;
+  cursor: col-resize;
+  touch-action: none;
+}
+.connection-sidebar-column-resizer:hover {
+  background: var(--border-strong);
+}

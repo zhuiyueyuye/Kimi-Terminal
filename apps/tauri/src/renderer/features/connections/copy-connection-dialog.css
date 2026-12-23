@@ -1,0 +1,17 @@
+/* 本项目由 fileterm 二开而来。 */
+.copy-connection-form {
+  display: grid;
+  gap: 8px;
+}
+
+.copy-connection-form label {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.copy-connection-error {
+  margin: 0;
+  color: var(--status-danger);
+  font-size: 12px;
+}

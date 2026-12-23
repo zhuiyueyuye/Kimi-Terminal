@@ -1,0 +1,709 @@
+// 本项目由 fileterm 二开而来。
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    #[cfg(target_os = "windows")]
+    let installation = match crate::storage::installation::initialize_runtime() {
+        Ok(paths) => paths,
+        Err(error) => {
+            rfd::MessageDialog::new()
+                .set_title("Kimi Terminal")
+                .set_description(error.to_string())
+                .set_level(rfd::MessageLevel::Error)
+                .show();
+            return;
+        }
+    };
+    #[allow(unused_mut)]
+    let mut context = tauri::generate_context!();
+    #[cfg(target_os = "windows")]
+    for window in &mut context.config_mut().app.windows {
+        window.data_directory = Some(installation.webview.clone());
+    }
+    let builder = tauri::Builder::default();
+    // Supported desktop packages share Tauri's signed updater.
+    #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+
+    builder
+        .setup(|app| {
+            // Initialize the logger before migration so portable-root and
+            // legacy-source decisions remain diagnosable on first launch.
+            crate::services::logging::init(app.handle());
+            let migration_result = crate::storage::migrate_legacy_data_once(app.handle());
+            // Install after `logging::init` so `LOG_DIRECTORY` is populated.
+            // Captures panic location + payload for any spawned task that
+            // panics (SSH worker, output pump, transfer service) — without
+            // this, supervision code only sees a `JoinError` with no source
+            // location and the panic site is lost.
+            crate::services::logging::install_panic_hook();
+            if let Err(error) = migration_result.as_ref() {
+                crate::services::logging::error(
+                    app.handle(),
+                    "storage",
+                    format!("startup migration failed: {error}"),
+                );
+            }
+            migration_result?;
+            match crate::commands::app_get_ui_preferences(app.handle().clone()) {
+                Ok(preferences) => crate::services::logging::set_preferences(preferences.basic_logging_enabled, preferences.diagnostic_log_categories),
+                Err(error) => crate::services::logging::warn(app.handle(), "logging", format!("unable to load log preferences: {error}")),
+            }
+
+            match crate::storage::ensure_portable_marker() {
+                Ok(Some(marker)) => crate::services::logging::info(
+                    app.handle(),
+                    "storage",
+                    format!("portable marker ready path={}", marker.display()),
+                ),
+                Ok(None) => {}
+                Err(error) => crate::services::logging::warn(
+                    app.handle(),
+                    "storage",
+                    format!("unable to persist portable marker: {error}"),
+                ),
+            }
+
+            let executable = std::env::current_exe()
+                .map(|path| path.display().to_string())
+                .unwrap_or_else(|error| format!("<unavailable:{error}>"));
+            let portable_directory = crate::storage::portable_config_directory();
+            let storage_mode = if portable_directory.is_some() {
+                "portable"
+            } else if cfg!(target_os = "windows") {
+                "installation-directory"
+            } else {
+                "app-data"
+            };
+            let portable_directory = portable_directory
+                .map(|path| path.display().to_string())
+                .unwrap_or_else(|| "<none>".to_string());
+            let app_data_directory = crate::storage::app_data_directory(app.handle())
+                .map(|path| path.display().to_string())
+                .unwrap_or_else(|error| format!("<unavailable:{error}>"));
+            match crate::storage::storage_root(app.handle()) {
+                Ok(root) => crate::services::logging::info(
+                    app.handle(),
+                    "storage",
+                    format!(
+                        "resolved mode={storage_mode} compiled_portable={} executable={executable} root={} portable_config={portable_directory} app_data={app_data_directory}",
+                        crate::storage::is_compiled_portable_build(),
+                        root.display()
+                    ),
+                ),
+                Err(error) => crate::services::logging::error(
+                    app.handle(),
+                    "storage",
+                    format!(
+                        "unable to resolve storage root mode={storage_mode} compiled_portable={} executable={executable} portable_config={portable_directory} app_data={app_data_directory}: {error}",
+                        crate::storage::is_compiled_portable_build()
+                    ),
+                ),
+            }
+            crate::services::logging::info(
+                app.handle(),
+                "app",
+                format!(
+                    "startup version={} platform={} arch={}",
+                    app.package_info().version,
+                    std::env::consts::OS,
+                    std::env::consts::ARCH
+                ),
+            );
+            app.manage(crate::services::WorkspaceState::default());
+            app.manage(MainWindowGeometryPersistence::default());
+            crate::services::serial_ports::start_watcher(app.handle());
+            app.manage(FileEditorCloseRegistry::default());
+            app.manage(QuitPreparationRegistry::default());
+            app.manage(HiddenWithMainRegistry::default());
+
+            let main_window = app
+                .get_webview_window("main")
+                .ok_or_else(|| "Failed to find main window".to_string())?;
+
+            // ── Platform-specific window chrome ────────────────────────────
+            // macOS: keep decorations + Overlay titleBarStyle so the traffic
+            //        lights float over renderer content. AppKit control size
+            //        and frames are calibrated before the renderer reveals it.
+            // Windows/Linux: drop the OS frame so the renderer owns the
+            // compact menu/title row. This also avoids a GTK titlebar above
+            // the themed renderer menu on Linux.
+            #[cfg(any(target_os = "windows", target_os = "linux"))]
+            {
+                let _ = main_window.set_decorations(false);
+            }
+
+            #[cfg(target_os = "windows")]
+            {
+                prefer_windows_native_rounded_corners(&main_window);
+                disable_windows_webview_zoom(&main_window);
+                crate::services::logging::track_webview_processes(&main_window);
+                main_window
+                    .set_icon(windows_icon_image().map_err(|error| error.to_string())?)
+                    .map_err(|error| error.to_string())?;
+            }
+
+            #[cfg(target_os = "macos")]
+            if let Err(error) = apply_macos_main_window_vibrancy(&main_window) {
+                crate::services::logging::warn(
+                    app.handle(),
+                    "window",
+                    format!("failed to apply macOS main-window vibrancy: {error}"),
+                );
+            }
+
+            let remember_window_size = crate::commands::app_get_ui_preferences(app.handle().clone())
+                .map(|preferences| preferences.remember_window_size)
+                .unwrap_or(true);
+            restore_main_window_geometry(app.handle(), &main_window, remember_window_size);
+            watch_window_display_changes(
+                &main_window,
+                LogicalSize::new(MAIN_WINDOW_MIN_WIDTH, MAIN_WINDOW_MIN_HEIGHT),
+            );
+
+            let app_handle = app.handle().clone();
+            main_window.on_window_event(move |event| match event {
+                WindowEvent::CloseRequested { api, .. } => {
+                    crate::services::logging::info(&app_handle, "window", "main close requested");
+                    flush_main_window_geometry(&app_handle);
+                    api.prevent_close();
+                    request_main_window_close(&app_handle, false);
+                }
+                WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => {
+                    schedule_main_window_geometry_save(&app_handle);
+                    if let Some(window) = app_handle.get_webview_window("main") {
+                        let _ = app_handle.emit(
+                            "app:window-maximized-change",
+                            window.is_maximized().unwrap_or(false),
+                        );
+                    }
+                }
+                _ => {}
+            });
+
+            // Native menu building. Keep shortcuts on the same main-side
+            // lifecycle paths as Electron and build labels from persisted UI
+            // preferences so the native chrome matches the renderer locale.
+            let ui_preferences =
+                crate::commands::app_get_ui_preferences(app.handle().clone()).ok();
+            let is_english = ui_preferences
+                .as_ref()
+                .is_some_and(|preferences| preferences.locale == "enUS");
+            #[cfg(target_os = "macos")]
+            let show_macos_menu_bar_icon = ui_preferences
+                .as_ref()
+                .map(|preferences| preferences.show_macos_menu_bar_icon)
+                .unwrap_or(true);
+            install_localized_application_menu(app.handle(), is_english)
+                .map_err(|error| error.to_string())?;
+
+            // Tray labels use the same persisted locale as the application
+            // menu and are rebuilt when preferences change.
+            let tray_menu =
+                build_tray_menu(app.handle(), is_english).map_err(|error| error.to_string())?;
+
+            #[cfg(target_os = "macos")]
+            // tray-icon renders the source at 18 logical points on macOS.
+            // Feed it the 36px Retina representation so the status item has
+            // one physical source pixel per output pixel on @2x displays.
+            let tray_icon = Image::from_bytes(include_bytes!("../../icons/tray/macos/template@2x.png"))
+                .map_err(|error| error.to_string())?;
+            #[cfg(target_os = "windows")]
+            let tray_icon = windows_icon_image().map_err(|error| error.to_string())?;
+            #[cfg(target_os = "linux")]
+            // Tauri embeds the first Linux bundle PNG as raw pixels. The
+            // tray backend accepts 32bpp RGBA only, so use the checked-in
+            // 8-bit source directly instead of the generated window icon.
+            let tray_icon = Image::from_bytes(include_bytes!("../../icons/app/linux/32x32.png"))
+                .map_err(|error| error.to_string())?;
+            #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+            let tray_icon = app
+                .default_window_icon()
+                .cloned()
+                .ok_or_else(|| "Failed to load the default tray icon".to_string())?;
+
+            let _tray = TrayIconBuilder::with_id("main")
+                .icon(tray_icon)
+                .icon_as_template(tray_icon_should_be_template(std::env::consts::OS))
+                .tooltip("Kimi Terminal")
+                .menu(&tray_menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| {
+                    let Some(action) = tray_menu_action(event.id().as_ref()) else {
+                        return;
+                    };
+                    crate::services::logging::info(app, "tray", format!("menu action={action:?}"));
+                    match action {
+                        TrayMenuAction::OpenConnectionManager => {
+                            open_child_window_from_native_event(
+                                app,
+                                OpenWindowInput {
+                                    kind: "connection-manager".to_string(),
+                                    mode: None,
+                                    profile_id: None,
+                                    command_id: None,
+                                    folder_id: None,
+                                    command: None,
+                                    source: None,
+                                    path: None,
+                                    name: None,
+                                    tab_id: None,
+                                    encoding: None,
+                                },
+                            );
+                        }
+                        TrayMenuAction::OpenCommandManager => {
+                            open_child_window_from_native_event(
+                                app,
+                                OpenWindowInput {
+                                    kind: "command-manager".to_string(),
+                                    mode: None,
+                                    profile_id: None,
+                                    command_id: None,
+                                    folder_id: None,
+                                    command: None,
+                                    source: None,
+                                    path: None,
+                                    name: None,
+                                    tab_id: None,
+                                    encoding: None,
+                                },
+                            );
+                        }
+                        TrayMenuAction::ShowMain => show_main_window(app),
+                        TrayMenuAction::RequestQuit => request_main_window_close(app, true),
+                    }
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if matches!(
+                        event,
+                        TrayIconEvent::Click {
+                            button: MouseButton::Left,
+                            button_state: MouseButtonState::Up,
+                            ..
+                        }
+                    ) {
+                        crate::services::logging::info(
+                            tray.app_handle(),
+                            "tray",
+                            "left click toggle main window",
+                        );
+                        toggle_main_window_visibility(tray.app_handle());
+                    }
+                })
+                .build(app)
+                .map_err(|error| error.to_string())?;
+
+            #[cfg(target_os = "macos")]
+            if !show_macos_menu_bar_icon {
+                _tray.set_visible(false).map_err(|error| error.to_string())?;
+            }
+
+            #[cfg(target_os = "macos")]
+            {
+                // The config creates this window hidden. Read persisted zoom
+                // and restore native geometry before the first visible frame.
+                refresh_macos_titlebar_zoom(app.handle());
+                install_macos_titlebar_observers(&main_window);
+                if !calibrate_macos_traffic_lights(&main_window) {
+                    crate::services::logging::warn(
+                        app.handle(),
+                        "window",
+                        "native titlebar unavailable before show",
+                    );
+                }
+            }
+
+            Ok(())
+        })
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "new-connection" => {
+                open_child_window_from_native_event(
+                    app,
+                    OpenWindowInput {
+                        kind: "connection-form".to_string(),
+                        mode: Some("create".to_string()),
+                        profile_id: None,
+                        command_id: None,
+                        folder_id: None,
+                        command: None,
+                        source: None,
+                        path: None,
+                        name: None,
+                        tab_id: None,
+                        encoding: None,
+                    },
+                );
+            }
+            "connection-manager" => {
+                open_child_window_from_native_event(
+                    app,
+                    OpenWindowInput {
+                        kind: "connection-manager".to_string(),
+                        mode: None,
+                        profile_id: None,
+                        command_id: None,
+                        folder_id: None,
+                        command: None,
+                        source: None,
+                        path: None,
+                        name: None,
+                        tab_id: None,
+                        encoding: None,
+                    },
+                );
+            }
+            "command-manager" => {
+                open_child_window_from_native_event(
+                    app,
+                    OpenWindowInput {
+                        kind: "command-manager".to_string(),
+                        mode: None,
+                        profile_id: None,
+                        command_id: None,
+                        folder_id: None,
+                        command: None,
+                        source: None,
+                        path: None,
+                        name: None,
+                        tab_id: None,
+                        encoding: None,
+                    },
+                );
+            }
+            "open-logs-directory" => {
+                let _ = crate::commands::app_open_logs_directory(app.clone());
+            }
+            "view-reload" => {
+                if let Some(window) = focused_webview_window(app) {
+                    let _ = window.reload();
+                }
+            }
+            "view-toggle-devtools" =>
+            {
+                #[cfg(debug_assertions)]
+                if let Some(window) = focused_webview_window(app) {
+                    if window.is_devtools_open() {
+                        window.close_devtools();
+                    } else {
+                        window.open_devtools();
+                    }
+                }
+            }
+            "view-ui-zoom-in" => {
+                if let Err(error) = crate::commands::app_adjust_ui_zoom(app.clone(), "in") {
+                    crate::services::logging::warn(
+                        app,
+                        "ui-preferences",
+                        format!("failed to increase interface zoom: {error}"),
+                    );
+                }
+            }
+            "view-ui-zoom-out" => {
+                if let Err(error) = crate::commands::app_adjust_ui_zoom(app.clone(), "out") {
+                    crate::services::logging::warn(
+                        app,
+                        "ui-preferences",
+                        format!("failed to decrease interface zoom: {error}"),
+                    );
+                }
+            }
+            "view-ui-zoom-reset" => {
+                if let Err(error) = crate::commands::app_adjust_ui_zoom(app.clone(), "reset") {
+                    crate::services::logging::warn(
+                        app,
+                        "ui-preferences",
+                        format!("failed to reset interface zoom: {error}"),
+                    );
+                }
+            }
+            "view-ui-zoom-lock" => {
+                if let Err(error) = crate::commands::app_toggle_ui_zoom_lock(app.clone()) {
+                    crate::services::logging::warn(
+                        app,
+                        "ui-preferences",
+                        format!("failed to toggle interface zoom lock: {error}"),
+                    );
+                }
+            }
+            "view-terminal-zoom-in" => {
+                if let Some(window) = focused_webview_window(app) {
+                    let _ = window.emit("app:terminal-zoom-request", "in");
+                }
+            }
+            "view-terminal-zoom-out" => {
+                if let Some(window) = focused_webview_window(app) {
+                    let _ = window.emit("app:terminal-zoom-request", "out");
+                }
+            }
+            "view-terminal-zoom-reset" => {
+                if let Some(window) = focused_webview_window(app) {
+                    let _ = window.emit("app:terminal-zoom-request", "reset");
+                }
+            }
+            "view-terminal-zoom-lock" => {
+                if let Err(error) = crate::commands::app_toggle_terminal_zoom_lock(app.clone()) {
+                    crate::services::logging::warn(
+                        app,
+                        "ui-preferences",
+                        format!("failed to toggle terminal zoom lock: {error}"),
+                    );
+                }
+            }
+            "workspace-new-tab" => {
+                if let Some(window) = focused_webview_window(app) {
+                    let _ = window.emit("app:new-tab-request", ());
+                }
+            }
+            "view-split-vertical" => {
+                if let Some(window) = focused_webview_window(app) {
+                    let _ = window.emit("app:split-pane-request", "row");
+                }
+            }
+            "view-split-horizontal" => {
+                if let Some(window) = focused_webview_window(app) {
+                    let _ = window.emit("app:split-pane-request", "column");
+                }
+            }
+            "view-focus-pane-left" => {
+                if let Some(window) = focused_webview_window(app) {
+                    let _ = window.emit("app:focus-pane-request", "left");
+                }
+            }
+            "view-focus-pane-right" => {
+                if let Some(window) = focused_webview_window(app) {
+                    let _ = window.emit("app:focus-pane-request", "right");
+                }
+            }
+            "view-focus-pane-up" => {
+                if let Some(window) = focused_webview_window(app) {
+                    let _ = window.emit("app:focus-pane-request", "up");
+                }
+            }
+            "view-focus-pane-down" => {
+                if let Some(window) = focused_webview_window(app) {
+                    let _ = window.emit("app:focus-pane-request", "down");
+                }
+            }
+            "window-minimize" => {
+                if let Some(window) = focused_webview_window(app) {
+                    let _ = window.minimize();
+                }
+            }
+            "window-toggle-maximize" => {
+                if let Some(window) = focused_webview_window(app) {
+                    if window.is_maximized().unwrap_or(false) {
+                        let _ = window.unmaximize();
+                    } else {
+                        let _ = window.maximize();
+                    }
+                    let _ = app.emit(
+                        "app:window-maximized-change",
+                        window.is_maximized().unwrap_or(false),
+                    );
+                }
+            }
+            "window-request-close" => request_close_focused_window(app),
+            "show-main" => show_main_window(app),
+            "quit" => request_main_window_close(app, true),
+            _ => {}
+        })
+        .invoke_handler(tauri::generate_handler![
+            crate::commands::app_get_platform,
+            crate::commands::app_get_linux_window_corner_style,
+            crate::commands::app_get_arch,
+            crate::commands::app_get_runtime_version,
+            crate::commands::app_read_clipboard_text,
+            crate::commands::app_write_clipboard_text,
+            crate::commands::app_open_external_url,
+            crate::commands::app_get_update_status,
+            crate::commands::app_check_for_updates,
+            crate::commands::app_download_update,
+            crate::commands::app_install_update,
+            crate::commands::app_open_logs_directory,
+            crate::commands::app_write_diagnostic_log,
+            crate::commands::app_list_serial_ports,
+            crate::commands::app_serial_control,
+            crate::commands::app_serial_transfer,
+            crate::commands::app_serial_cancel_transfer,
+            crate::commands::app_save_session_log,
+            crate::commands::app_get_ui_preferences,
+            crate::commands::app_set_ui_preferences,
+            crate::commands::app_list_local_terminal_shells,
+            crate::commands::app_get_ui_state_item,
+            crate::commands::app_set_ui_state_item,
+            crate::commands::app_remove_ui_state_item,
+            crate::commands::app_get_terminal_command_history,
+            crate::commands::app_set_terminal_command_history,
+            crate::commands::app_get_path_bookmarks,
+            crate::commands::app_update_path_bookmark,
+            crate::commands::app_get_command_send_preferences,
+            crate::commands::app_set_command_send_preferences,
+            crate::commands::app_get_snapshot,
+            crate::commands::app_get_connection_library,
+            crate::commands::app_list_imported_fonts,
+            crate::commands::app_import_font,
+            crate::commands::app_get_imported_font_data,
+            crate::commands::app_delete_imported_font,
+            crate::commands::app_list_ssh_keys,
+            crate::commands::app_list_ssh_config_hosts,
+            crate::commands::app_select_ssh_key_file,
+            crate::commands::app_import_ssh_key,
+            crate::commands::app_update_ssh_key_note,
+            crate::commands::app_delete_ssh_key,
+            crate::commands::app_preview_connection_import,
+            crate::commands::app_commit_connection_json_import,
+            crate::commands::app_export_connections,
+            crate::commands::app_export_connections_as_files,
+            crate::commands::app_get_gist_sync_config,
+            crate::commands::app_set_gist_sync_config,
+            crate::commands::app_test_gist_sync,
+            crate::commands::app_upload_gist_sync,
+            crate::commands::app_download_gist_sync,
+            crate::commands::app_get_webdav_sync_config,
+            crate::commands::app_set_webdav_sync_config,
+            crate::commands::app_test_webdav_sync,
+            crate::commands::app_upload_webdav_sync,
+            crate::commands::app_download_webdav_sync,
+            crate::commands::app_get_s3_backup_config,
+            crate::commands::app_set_s3_backup_config,
+            crate::commands::app_test_s3_backup,
+            crate::commands::app_upload_s3_backup,
+            crate::commands::app_download_s3_backup,
+            crate::commands::app_workspace_mutation,
+            crate::commands::app_open_window,
+            crate::commands::app_window_action,
+            crate::commands::app_is_window_maximized,
+            crate::commands::app_cancel_file_editor_close,
+            crate::commands::app_show_window_menu,
+            // Phase 3 commands
+            crate::commands::app_open_profile,
+            crate::commands::app_activate_tab,
+            crate::commands::app_attach_background_session,
+            crate::commands::app_detach_session_to_background,
+            crate::commands::app_reconnect_tab,
+            crate::commands::app_disconnect_tab,
+            crate::commands::app_close_tab,
+            crate::commands::app_split_tab,
+            crate::commands::app_close_pane,
+            crate::commands::app_set_active_pane,
+            crate::commands::app_set_pane_weights,
+            crate::commands::app_open_local_terminal,
+            crate::commands::app_write_terminal,
+            crate::commands::app_subscribe_terminal_data,
+            crate::commands::app_ack_terminal_data,
+            crate::commands::app_resize_terminal,
+            crate::commands::app_open_remote_path,
+            crate::commands::app_list_remote_directory,
+            crate::commands::app_set_follow_shell_cwd,
+            crate::commands::app_execute_remote_command,
+            crate::commands::app_read_remote_file,
+            crate::commands::app_write_remote_file,
+            crate::commands::app_create_remote_directory,
+            crate::commands::app_create_remote_file,
+            crate::commands::app_copy_remote_path,
+            crate::commands::app_move_remote_path,
+            crate::commands::app_rename_remote_path,
+            crate::commands::app_delete_remote_path,
+            crate::commands::app_change_remote_permissions,
+            crate::commands::app_set_remote_file_access_mode,
+            crate::commands::app_browse_transfer_directory,
+            crate::commands::app_copy_between_servers,
+            crate::commands::app_queue_upload,
+            crate::commands::app_upload_file,
+            crate::commands::app_download_file,
+            crate::commands::app_download_remote_path,
+            crate::commands::app_cancel_transfer,
+            crate::commands::app_pause_transfer,
+            crate::commands::app_resume_transfer,
+            crate::commands::app_discard_transfer,
+            crate::commands::app_clear_transfers,
+            crate::commands::app_resolve_ssh_interaction,
+            crate::commands::app_resolve_sudo_password_prompt,
+            crate::commands::app_set_sudo_password_renderer_ready,
+            crate::commands::app_resolve_backup_password,
+            crate::commands::app_set_backup_password_renderer_ready,
+            crate::commands::app_list_ssh_tunnels,
+            crate::commands::app_create_ssh_tunnel,
+            crate::commands::app_start_ssh_tunnel,
+            crate::commands::app_stop_ssh_tunnel,
+            crate::commands::app_delete_ssh_tunnel,
+            crate::commands::app_list_tunnel_profiles,
+            crate::commands::app_save_tunnel_profile,
+            crate::commands::app_delete_tunnel_profile,
+            crate::commands::app_list_proxy_profiles,
+            crate::commands::app_save_proxy_profile,
+            crate::commands::app_delete_proxy_profile,
+            crate::commands::app_test_proxy_profile,
+            // Phase 2: profile / folder / command CRUD
+            crate::commands::app_create_profile,
+            crate::commands::app_copy_profile,
+            crate::commands::app_update_profile,
+            crate::commands::app_set_profile_file_pane_mode,
+            crate::commands::app_clear_trusted_host_fingerprint,
+            crate::commands::app_test_connection,
+            crate::commands::app_delete_profile,
+            crate::commands::app_update_folder,
+            crate::commands::app_delete_folder,
+            crate::commands::app_update_entity_order,
+            crate::commands::app_update_command_folder,
+            crate::commands::app_delete_command_folder,
+            crate::commands::app_update_command_order,
+            crate::commands::app_update_command_template,
+            crate::commands::app_delete_command_template,
+            crate::commands::app_execute_command_template,
+            crate::commands::app_resolve_action_approval,
+            // Local files
+            crate::sessions::local_files::app_list_local_directory,
+            crate::sessions::local_files::app_connect_local_network_share,
+            crate::sessions::local_files::app_read_local_file,
+            crate::sessions::local_files::app_write_local_file,
+            crate::sessions::local_files::app_create_local_directory,
+            crate::sessions::local_files::app_create_local_file,
+            crate::sessions::local_files::app_copy_local_path,
+            crate::sessions::local_files::app_move_local_path,
+            crate::sessions::local_files::app_rename_local_path,
+            crate::sessions::local_files::app_delete_local_path,
+            crate::sessions::local_files::app_change_local_permissions,
+            crate::sessions::local_files::app_select_local_files,
+            crate::sessions::local_files::app_select_local_directory
+        ])
+        .build(context)
+        .expect("error while building Kimi Terminal Tauri application")
+        .run(|_app_handle, _event| {
+            // Restore the saved icon after native windows are available.
+            #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+            if matches!(_event, tauri::RunEvent::Ready) {
+                if let Ok(preferences) = crate::commands::app_get_ui_preferences(_app_handle.clone()) {
+                    if let Err(error) =
+                        crate::app_icon::set_app_icon(_app_handle, &preferences.app_icon)
+                    {
+                        crate::services::logging::warn(
+                            _app_handle,
+                            "app-icon",
+                            format!("failed to restore app icon preference: {error}"),
+                        );
+                    }
+                }
+            }
+
+            #[cfg(target_os = "macos")]
+            // Clicking the Dock icon when the main window is hidden should reopen it.
+            if let tauri::RunEvent::Reopen { .. } = _event {
+                show_main_window(_app_handle);
+            }
+
+            if matches!(_event, tauri::RunEvent::Exit) {
+                flush_main_window_geometry(_app_handle);
+            }
+
+            #[cfg(target_os = "macos")]
+            if matches!(_event, tauri::RunEvent::Exit) {
+                remove_macos_titlebar_observers();
+                crate::sessions::local_files::cleanup_network_mounts();
+            }
+            if matches!(_event, tauri::RunEvent::Exit) {
+                crate::services::logging::info(_app_handle, "app", "application exiting");
+                crate::services::logging::flush();
+            }
+        });
+}

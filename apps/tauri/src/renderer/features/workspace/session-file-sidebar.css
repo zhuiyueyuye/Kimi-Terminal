@@ -1,0 +1,147 @@
+/* 本项目由 fileterm 二开而来。 */
+:root .session-workspace.has-file-sidebar {
+  grid-template-columns: minmax(0, var(--file-sidebar-width, 400px)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  transition: none;
+}
+
+:root .session-workspace.has-file-sidebar.file-only,
+:root .session-workspace.has-file-sidebar.terminal-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root .session-workspace.has-file-sidebar > .terminal-area {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+:root .session-workspace.has-file-sidebar.terminal-only > .terminal-area {
+  grid-column: 1;
+}
+
+:root .session-workspace.has-file-sidebar > .session-bottom-panel {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  border-right: 1px solid var(--border-subtle);
+}
+
+:root .session-workspace.has-file-sidebar > .session-bottom-panel > .file-manager {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: auto;
+}
+
+:root .session-workspace.has-file-sidebar.file-panel-collapsed > .session-bottom-panel {
+  visibility: hidden;
+}
+
+:root .session-workspace.has-file-sidebar > .session-split-resizer {
+  left: var(--file-sidebar-width);
+  top: 0;
+  bottom: 0;
+  right: auto;
+  width: 8px;
+  height: auto;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+:root .session-workspace.has-file-sidebar > .session-split-resizer::after {
+  left: 3px;
+  right: auto;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  transform: none;
+}
+
+.session-workspace.has-file-sidebar > .session-split-resizer:focus-visible {
+  outline: 2px solid var(--focus-outline);
+  outline-offset: -2px;
+}
+
+:root .session-workspace.has-file-sidebar .file-panel-drawer-toggle {
+  left: 8px;
+  right: auto;
+}
+
+/* Retain both local and remote panes in the narrower sidebar. */
+:root .session-workspace:not(.file-only) .file-manager {
+  grid-template-rows: auto minmax(0, 1fr);
+  transform: none;
+}
+
+:root .session-workspace:not(.file-only) .file-tabs {
+  height: auto;
+  min-height: 25px;
+  flex-wrap: wrap;
+  padding: 0 4px;
+  gap: 2px;
+}
+
+:root .session-workspace:not(.file-only) .file-current-path {
+  display: none;
+}
+
+:root .session-workspace:not(.file-only) .file-tabs-left {
+  width: auto;
+  max-width: 100%;
+  gap: 8px;
+  padding-left: 4px;
+  overflow: visible;
+}
+
+:root .session-workspace:not(.file-only) .file-current-path.is-status-hint {
+  display: block;
+  flex-basis: 100%;
+  width: 100%;
+  order: 3;
+}
+
+:root .session-workspace:not(.file-only) .file-tab-actions {
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin-left: auto;
+  overflow: visible;
+}
+
+:root .file-split.is-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(80px, var(--local-pane-height, 38%)) 6px minmax(80px, 1fr);
+}
+
+:root .file-split.is-stacked.file-split--remote-tree {
+  grid-template-rows: auto minmax(80px, var(--local-pane-height, 30%)) 6px minmax(80px, 1fr);
+}
+
+:root .file-split.is-stacked .file-split-resizer {
+  min-height: 6px;
+  cursor: row-resize;
+  border: 0;
+  border-block: 1px solid var(--border-subtle);
+}
+
+:root .file-split.is-stacked .file-split-resizer::before {
+  height: 2px;
+  width: 100%;
+}
+
+:root .file-split.is-stacked .pane-path-bar {
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  height: 24px;
+  min-height: 24px;
+}
+
+:root .file-split.is-stacked .pane-path-bar > span {
+  display: none;
+}
+
+.session-workspace.has-file-sidebar .file-panel-drawer-toggle:not(.is-collapsed) svg {
+  transform: rotate(180deg);
+}

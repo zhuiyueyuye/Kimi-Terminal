@@ -1,0 +1,122 @@
+/* 本项目由 fileterm 二开而来 */
+:root .fs-shell.has-connection-sidebar {
+  grid-template-columns: var(--connection-sidebar-width) minmax(0, 1fr);
+  grid-template-rows: 28px 36px minmax(0, 1fr) auto;
+  transition: none;
+}
+:root .fs-shell.has-connection-sidebar > .window-menubar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+:root .fs-shell.has-connection-sidebar > .connection-sidebar,
+:root .fs-shell.has-connection-sidebar > .connection-sidebar-column-resizer {
+  grid-column: 1;
+  grid-row: 2 / 4;
+}
+:root .fs-shell.has-connection-sidebar > .fs-tabbar {
+  grid-column: 2;
+  grid-row: 2;
+  grid-template-columns: minmax(0, 1fr);
+  height: 36px;
+  min-height: 0;
+}
+:root .fs-shell.has-connection-sidebar > .fs-main {
+  grid-column: 2;
+  grid-row: 3;
+  margin: 0;
+}
+:root .fs-shell.has-connection-sidebar > .transfer-strip {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+:root .fs-shell.has-connection-sidebar > .workspace-left-frame,
+:root .fs-shell.has-connection-sidebar > .terminal-right-frame,
+:root .fs-shell.has-connection-sidebar .titlebar-brand {
+  display: none;
+}
+:root .fs-shell.has-connection-sidebar .titlebar-tabarea {
+  width: 100%;
+  min-width: 0;
+}
+:root .fs-shell.has-connection-sidebar > .fs-tabbar .fs-tabs {
+  padding: 0;
+  gap: 3px;
+  height: 36px;
+  padding-inline: 3px;
+}
+:root .fs-shell.has-connection-sidebar > .fs-tabbar .fs-tab {
+  flex: 0 0 148px;
+  width: 148px;
+  min-width: 0;
+  max-width: 172px;
+  height: 30px;
+  margin-block: 3px;
+  padding: 0 6px;
+  gap: 4px;
+  border: 0;
+  border-right: 1px solid var(--border-strong);
+  border-top: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-tab-inactive);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+:root .fs-shell.has-connection-sidebar > .fs-tabbar .fs-tab.home-tab {
+  flex-basis: 100px;
+  width: 100px;
+}
+:root .fs-shell.has-connection-sidebar > .fs-tabbar .fs-tab strong {
+  font-size: 12px;
+  font-weight: 500;
+  color: inherit;
+}
+:root .fs-shell.has-connection-sidebar > .fs-tabbar .fs-tab:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+:root .fs-shell.has-connection-sidebar > .fs-tabbar .fs-tab.active {
+  background: var(--surface-active);
+  border-top-color: var(--accent-secondary);
+  color: var(--text-primary);
+}
+:root .fs-shell.has-connection-sidebar > .fs-tabbar .fs-tab::before,
+:root .fs-shell.has-connection-sidebar > .fs-tabbar .fs-tab::after {
+  display: none;
+}
+:root .fs-shell.has-connection-sidebar .add-tab {
+  height: 34px;
+}
+:root .fs-shell.has-connection-sidebar .session-workspace.has-external-file-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root .fs-shell.has-connection-sidebar .session-workspace.has-external-file-panel > .terminal-area {
+  grid-column: 1;
+}
+.connection-sidebar-files > .session-bottom-panel {
+  height: 100%;
+  min-height: 0;
+}
+.connection-sidebar-files .file-manager {
+  height: 100%;
+}
+:root .fs-shell.has-connection-sidebar.is-workspace-focused > .connection-sidebar,
+:root .fs-shell.has-connection-sidebar.is-workspace-focused > .connection-sidebar-column-resizer {
+  visibility: hidden;
+  pointer-events: none;
+}
+:root .fs-shell.has-window-menubar .titlebar-brand > strong,
+:root .fs-shell.has-window-menubar .titlebar-home-brand {
+  display: none;
+}
+.window-menubar:has(.workspace-global-tools) .window-control-buttons {
+  margin-left: 0;
+}
+
+:root .fs-shell.has-connection-sidebar > .fs-tabbar .fs-tab > span:first-child {
+  font-size: 10px;
+}
+:root .fs-shell.has-connection-sidebar > .fs-tabbar .fs-tab .app-close-button {
+  width: 20px;
+  min-width: 20px;
+  height: 24px;
+}

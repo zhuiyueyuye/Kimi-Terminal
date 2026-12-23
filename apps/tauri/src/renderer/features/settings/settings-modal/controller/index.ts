@@ -1,0 +1,76 @@
+// 本项目由 fileterm 二开而来
+import { useMemo } from 'react'
+import { t } from '../../../../i18n'
+import { SETTINGS_SIDEBAR_ITEMS, SETTINGS_TAB_SEARCH_TERMS } from '../constants'
+import { useSettingsModalEffects } from './effects'
+import { useLayoutSettingsController } from './layout'
+import { useOverviewSettingsController } from './overview'
+import { useSettingsPreferencesController } from './preferences'
+import { useSyncSettingsController } from './sync'
+import { useSettingsModalState } from './state'
+import type { SettingsModalControllerOptions } from './types'
+import { useThemeSettingsController } from './theme'
+
+export type { SettingsModalControllerOptions } from './types'
+
+export function useSettingsModalController(options: SettingsModalControllerOptions) {
+  const { locale, initialTab, inline } = options
+  const state = useSettingsModalState(initialTab)
+  const { activeTab, settingsSearchQuery, desktopApi } = state
+
+  const visibleSettingsTabs = useMemo(() => {
+    const query = settingsSearchQuery.trim().toLocaleLowerCase()
+    if (!query) {
+      return new Set(SETTINGS_SIDEBAR_ITEMS.map((item) => item.tab))
+    }
+
+    return new Set(
+      SETTINGS_SIDEBAR_ITEMS.filter((item) => {
+        const searchText = `${t[item.labelKey]} ${SETTINGS_TAB_SEARCH_TERMS[item.tab]}`.toLocaleLowerCase()
+        return searchText.includes(query)
+      }).map((item) => item.tab)
+    )
+  }, [locale, settingsSearchQuery])
+
+  const preferences = useSettingsPreferencesController({ state })
+  const theme = useThemeSettingsController({
+    state,
+    options
+  })
+  const overview = useOverviewSettingsController({ state })
+  const layout = useLayoutSettingsController({ state })
+  const sync = useSyncSettingsController({ state })
+
+  useSettingsModalEffects({ state, initialTab, visibleSettingsTabs })
+
+  const managerToolsHint = inline ? t.settingsManagersInlineHint : t.settingsManagersWindowHint
+  const managerToolsActionLabel = inline ? t.switchToManagerPage : t.openInSeparateWindow
+
+  const settingsPanelContext = {
+    t,
+    desktopApi,
+    ...preferences,
+    managerToolsHint,
+    managerToolsActionLabel,
+    onOpenConnectionManager: options.onOpenConnectionManager,
+    onOpenCommandManager: options.onOpenCommandManager,
+    onOpenLogsDirectory: options.onOpenLogsDirectory,
+    locale,
+    onSetLocale: options.onSetLocale,
+    ...theme,
+    ...overview,
+    ...layout,
+    ...sync
+  }
+
+  return {
+    activeTab,
+    setActiveTab: state.setActiveTab,
+    settingsSearchQuery,
+    setSettingsSearchQuery: state.setSettingsSearchQuery,
+    visibleSettingsTabs,
+    desktopApi,
+    syncOperation: state.syncOperation,
+    settingsPanelContext
+  }
+}

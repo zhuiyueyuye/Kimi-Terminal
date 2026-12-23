@@ -1,0 +1,137 @@
+/* 本项目由 fileterm 二开而来 */
+.fs-shell {
+  --workspace-left-width: var(--sidebar-width, 214px);
+  --workspace-right-width: 0px;
+}
+
+.fs-shell:has(> .terminal-right-frame.is-visible) {
+  --workspace-right-width: var(--workspace-frame-size);
+}
+
+.fs-shell.has-workspace-left-frame {
+  --workspace-left-width: var(--workspace-frame-size);
+}
+
+.workspace-left-frame {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  background: var(--terminal-right-frame-outer);
+  box-shadow:
+    inset 1px 0 var(--terminal-right-frame-accent),
+    inset -1px 0 var(--terminal-right-frame-accent);
+  visibility: hidden;
+  pointer-events: none;
+  position: relative;
+  z-index: 6;
+}
+
+.fs-shell.has-workspace-left-frame .workspace-left-frame {
+  visibility: visible;
+}
+
+.fs-shell.has-window-menubar .workspace-left-frame {
+  grid-row: 3;
+}
+
+.fs-shell.has-workspace-left-frame .fs-main.full-width {
+  grid-column: 2;
+}
+
+.terminal-right-frame {
+  position: relative;
+  grid-column: 3;
+  grid-row: 2;
+  box-sizing: border-box;
+  width: 0;
+  min-height: 0;
+  height: 100%;
+  box-shadow:
+    inset 1px 0 var(--terminal-right-frame-accent),
+    inset -1px 0 var(--terminal-right-frame-accent);
+  background: var(--terminal-right-frame-outer);
+  opacity: 0;
+  z-index: 6;
+}
+
+.fs-shell.has-window-menubar .terminal-right-frame {
+  grid-row: 3;
+}
+
+.terminal-right-frame.is-visible {
+  width: var(--workspace-frame-size);
+  opacity: 1;
+}
+
+.fs-shell.is-local-terminal .terminal-right-frame::after,
+.fs-shell.is-local-terminal .workspace-left-frame::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--workspace-frame-size);
+  box-sizing: border-box;
+  border-top: 1px solid var(--terminal-right-frame-accent);
+  background: var(--surface-toolbar);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .terminal-right-frame {
+    transition:
+      width 0.24s linear,
+      opacity 0.24s linear;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .fs-shell,
+  :root .home-workspace {
+    transition: none;
+  }
+}
+
+/* Host-groups layout: machine list | workspace | machine info | Copilot.
+ * Columns that are not shown collapse to 0 so grid placement stays fixed. */
+:root .fs-shell.has-host-rail,
+:root .fs-shell.has-host-rail.is-local-terminal {
+  --host-info-width: 0px;
+  --host-copilot-width: 0px;
+  grid-template-columns: var(--host-rail-width, 208px) minmax(0, 1fr) var(--host-info-width) var(--host-copilot-width);
+}
+
+:root .fs-shell.has-host-rail.has-system-sidebar {
+  --host-info-width: var(--sidebar-width, 214px);
+}
+
+:root .fs-shell.has-host-rail.has-ai-copilot {
+  --host-copilot-width: var(--ai-copilot-panel-width);
+}
+
+:root .fs-shell.has-host-rail .fs-main {
+  grid-column: 2;
+}
+
+:root .fs-shell.has-host-rail .fs-main.full-width {
+  grid-column: 2 / 4;
+}
+
+:root .fs-shell.has-host-rail .transfer-strip,
+:root .fs-shell.has-host-rail .transfer-strip.full-width {
+  grid-column: 2 / 4;
+}
+
+:root .fs-shell.has-host-rail.has-ai-copilot .fs-main,
+:root .fs-shell.has-host-rail.has-ai-copilot .transfer-strip {
+  margin-right: 0;
+}
+
+:root .fs-shell.has-host-rail > .fs-sidebar {
+  grid-column: 3;
+  border-right: 0;
+  border-left: 1px solid var(--border-subtle);
+}
+
+:root .fs-shell.has-host-rail > .fs-sidebar .sidebar-resizer {
+  right: auto;
+  left: -3px;
+}

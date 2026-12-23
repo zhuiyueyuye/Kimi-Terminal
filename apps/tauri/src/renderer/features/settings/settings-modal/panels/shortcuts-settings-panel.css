@@ -1,0 +1,28 @@
+/* 本项目由 fileterm 二开而来 */
+.shortcut-settings-list {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.shortcut-settings-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(150px, auto) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 36px;
+}
+.shortcut-settings-row--fixed {
+  grid-template-columns: minmax(140px, 1fr) minmax(180px, auto);
+}
+.shortcut-settings-row kbd {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .shortcut-settings-row {
+    grid-template-columns: 1fr auto;
+  }
+  .shortcut-settings-row > span {
+    grid-column: 1 / -1;
+  }
+}

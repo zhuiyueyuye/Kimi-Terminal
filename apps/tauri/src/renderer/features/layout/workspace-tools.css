@@ -1,0 +1,56 @@
+/* 本项目由 fileterm 二开而来。 */
+.workspace-global-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 0 10px;
+}
+.workspace-global-tools button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+}
+.workspace-global-tools button:hover,
+.workspace-global-tools button[aria-pressed='true'] {
+  background: var(--surface-active);
+  border-color: var(--border-strong);
+}
+.workspace-global-tools button:focus-visible {
+  outline: 1px solid var(--focus-outline);
+  outline-offset: -2px;
+}
+.broadcast-input-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.broadcast-input-toggle input {
+  accent-color: var(--accent-primary);
+}
+.workspace-global-tools .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.workspace-global-tools {
+  -webkit-app-region: no-drag;
+}
+.workspace-focus-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+}
