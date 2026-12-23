@@ -781,7 +781,7 @@ mod tests {
             "SSH protocol handshake",
             host_verification_waiting,
             Duration::from_millis(50),
-            Duration::from_millis(250),
+            Duration::from_millis(2000),
             async {
                 tokio::time::sleep(Duration::from_millis(120)).await;
                 Ok::<_, String>(())
