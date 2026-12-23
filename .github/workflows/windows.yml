@@ -1,12 +1,47 @@
 name: Windows x64
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['package.json']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  version:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($version -notmatch '^[0-9]+[.][0-9]+[.][0-9]+$') { throw 'Expected a stable version' }
+          $tag = "v$version"
+          if ($env:GITHUB_REF -eq 'refs/heads/main') {
+            $existing = git tag --list $tag
+            if ($existing -and (git rev-list -1 $tag) -ne $env:GITHUB_SHA) {
+              Write-Host 'Version already tagged on another commit. No release.'
+              exit 0
+            }
+            if (-not (Test-Path "docs/releases/$tag.md")) { throw 'Missing release notes' }
+            if (-not $existing) {
+              gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$tag" -f "sha=$env:GITHUB_SHA"
+              if ($LASTEXITCODE -ne 0) { throw 'Tag creation failed' }
+            }
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
   package:
+    needs: version
+    if: needs.version.outputs.tag != ''
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -43,12 +78,16 @@ jobs:
           path: out/*
           if-no-files-found: error
   publish:
-    needs: package
-    if: github.ref_type == 'tag'
+    needs: [version, package]
+    if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
     runs-on: windows-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/releases
       - uses: actions/download-artifact@v4
         with:
           name: Windows-x64
@@ -59,4 +98,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $files = @(Get-ChildItem out -File | ForEach-Object { $_.FullName })
-          gh release create "$env:GITHUB_REF_NAME" @files --repo "$env:GITHUB_REPOSITORY" --verify-tag --title "Kimi Terminal $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes "Windows x64 安装版。下载 Setup.exe 安装，可使用同名 .sha256 文件核对完整性。安装包未签名。请先备份原有配置，新版使用独立数据目录。"
+          $tag = "${{ needs.version.outputs.tag }}"
+          gh release create $tag @files --repo "$env:GITHUB_REPOSITORY" --verify-tag --title "Kimi Terminal $($tag.TrimStart('v'))" --notes-file "docs/releases/$tag.md"

@@ -2,14 +2,14 @@
 
 面向 Windows x64 的远程终端与文件管理工具。可以在同一个工作区里切换多台主机，用 SSH 执行命令，同时在侧栏浏览远程目录、上传或下载文件。
 
-## 安装 1.0.0
+## 安装 1.0.1
 
-1. 登录有仓库访问权限的 GitHub 账号，打开 [Windows 下载页](https://github.com/zhuiyueyuye/Kimi-Terminal/releases/tag/v1.0.0)。
-2. 下载 `Kimi-Terminal-1.0.0-Windows-x64-Setup.exe` 和同名的 `.sha256` 校验文件。
+1. 登录有仓库访问权限的 GitHub 账号，打开 [Windows 下载页](https://github.com/zhuiyueyuye/Kimi-Terminal/releases/tag/v1.0.1)。
+2. 下载 `Kimi-Terminal-1.0.1-Windows-x64-Setup.exe` 和同名的 `.sha256` 校验文件。
 3. 在下载目录运行下面的 PowerShell 命令。确认输出的哈希与校验文件一致，再运行安装程序。安装目录需要当前用户有写入权限。
 
 ```powershell
-Get-FileHash .\Kimi-Terminal-1.0.0-Windows-x64-Setup.exe -Algorithm SHA256
+Get-FileHash .\Kimi-Terminal-1.0.1-Windows-x64-Setup.exe -Algorithm SHA256
 ```
 
 此版本未配置代码签名。应用使用 WebView2，安装时如需补装运行环境，请保持联网。
@@ -40,3 +40,7 @@ npm run release:win
 安装程序位于 `apps/tauri/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/`。
 
 [MIT 许可证](LICENSE) · [第三方软件与字体声明](THIRD_PARTY_NOTICES.md)
+
+## 发布更新
+
+每次功能更新提升根目录 package.json 版本号，运行 `npm run sync:version`，在 `docs/releases/v版本号.md` 编写说明后一起合入 main。Windows 工作流为新版本创建标签，构建成功后发布安装程序、SHA-256 校验文件和更新说明。手动构建开发分支只生成测试包。

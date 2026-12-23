@@ -1,6 +1,6 @@
 {
   "name": "@kimiterminal/storage",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "main": "dist/index.js",
@@ -13,6 +13,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@kimiterminal/core": "1.0.0"
+    "@kimiterminal/core": "1.0.1"
   }
 }
