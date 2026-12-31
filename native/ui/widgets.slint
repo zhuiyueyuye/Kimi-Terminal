@@ -1,0 +1,679 @@
+import { Theme } from "theme.slint";
+
+// System icons stay separate. The portrait is shared by the app and editor.
+export component Mascot inherits Rectangle {
+    in property <length> size: 24px;
+    in property <bool> surprised: false;
+    property <color> surface: Theme.dark ? #273549 : #dfebf8;
+    width: root.size;
+    height: root.size;
+    border-radius: root.size * 0.17;
+    background: root.surface;
+    border-width: 1px;
+    border-color: Theme.wallpaper-active
+        ? (Theme.dark ? #ffffff70 : #0b223866)
+        : (Theme.dark ? #ffffff35 : #0b223825);
+
+    // The photo has opaque pixels right down to its bottom edge. Keep the
+    // image and fade in ONE clipped box. The last part is fully opaque, so
+    // rounding the physical bounds at e.g. 125% cannot expose a strip of fur.
+    Rectangle {
+        x: root.size * 0.05;
+        y: root.size * 0.058;
+        width: root.size * 0.90;
+        height: root.size * 0.87;
+        clip: true;
+        Image {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: self.width;
+            source: root.surprised ? @image-url("../assets/surprise.jpg") : @image-url("../assets/mascot.png");
+            image-fit: contain;
+        }
+        Rectangle {
+            width: parent.width;
+            height: parent.height;
+            background: @radial-gradient(circle,
+                root.surface.with-alpha(0) 48%, root.surface 64%);
+        }
+        Rectangle {
+            x: parent.width * 0.84;
+            y: parent.height * 0.40;
+            width: parent.width * 0.16 + 2px;
+            height: parent.height * 0.60 + 2px;
+            background: @linear-gradient(90deg,
+                root.surface.with-alpha(0) 0%, root.surface 65%);
+        }
+        Rectangle {
+            x: -1px;
+            y: parent.height * 0.70;
+            width: parent.width + 2px;
+            height: parent.height * 0.30 + 2px;
+            background: @linear-gradient(180deg,
+                root.surface.with-alpha(0) 0%, root.surface 62%);
+        }
+    }
+}
+
+// Warm, font-independent detailing. These marks have no input handlers and
+// do not intercept window drags, sidebar docking or terminal shortcuts.
+export component PawMark inherits Rectangle {
+    in property <length> size: 15px;
+    in property <color> ink: Theme.paw-ink;
+    width: root.size;
+    height: self.width;
+    Path {
+        width: parent.width;
+        height: parent.height;
+        viewbox-width: 32;
+        viewbox-height: 32;
+        fill: root.ink;
+        commands: "M16 13 C11 13 3 22 5 26 C7 31 13 27 16 27 C19 27 25 31 27 26 C29 22 21 13 16 13 Z M1 12 A3 4 0 1 1 7 12 A3 4 0 1 1 1 12 Z M8 6 A3.5 4.7 0 1 1 15 6 A3.5 4.7 0 1 1 8 6 Z M17 6 A3.5 4.7 0 1 1 24 6 A3.5 4.7 0 1 1 17 6 Z M25 12 A3 4 0 1 1 31 12 A3 4 0 1 1 25 12 Z";
+    }
+}
+
+// A second impression, turned towards the upper right. Draw it directly
+// in the viewbox so software and GPU renderers share the same footprint.
+export component PawStep inherits Rectangle {
+    in property <length> size: 16px;
+    in property <color> ink: Theme.paw-ink;
+    width: size;
+    height: size;
+    Path {
+        width: parent.width; height: parent.height;
+        viewbox-width: 32; viewbox-height: 32;
+        fill: root.ink;
+        commands: "M17.7 13.5 C13.6 10.7 2 13.4 1.3 17.8 C0.1 23 7.3 21.8 9.7 25 C12.2 26.8 13.3 33 18.8 30.5 C22.8 28.4 21.8 16.4 17.7 13.5 Z M5.9 5.4 a3 4 35 1 1 4.9 3.4 a3 4 35 1 1 -4.9 -3.4 Z M13.3 4.1 a3.5 4.7 35 1 1 5.8 4 a3.5 4.7 35 1 1 -5.8 -4 Z M20.8 9.2 a3.5 4.7 35 1 1 5.8 4 a3.5 4.7 35 1 1 -5.8 -4 Z M23.8 18 a3 4 35 1 1 4.9 3.4 a3 4 35 1 1 -4.9 -3.4 Z";
+    }
+}
+
+// A single, fixed-size motif for spare space, never a toolbar action.
+export component PawTrail inherits Rectangle {
+    width: 62px;
+    height: 26px;
+    in property <color> ink: Theme.paw-ink;
+    PawStep { size: 13px; x: 1px; y: 11px; ink: root.ink.with-alpha(0.38); }
+    PawStep { size: 15px; x: 21px; y: 1px; ink: root.ink.with-alpha(0.67); }
+    PawStep { size: 17px; x: 44px; y: 8px; ink: root.ink; }
+}
+
+// A local interaction for the empty pane only. Nothing runs in the background.
+export component HissWelcome inherits Rectangle {
+    in property <bool> english;
+    in property <int> greeting: -1;
+    property <int> line: max(0, root.greeting);
+    changed greeting => { root.line = max(0, root.greeting); }
+    property <color> ink: Theme.dark ? #ffb978 : #9c4019;
+    property <color> paper: Theme.dark ? #39291f : #fff1e1;
+    property <string> reply: root.english
+        ? (root.line == 0 ? "Hiss! Who's there?" : root.line == 1 ? "Did you bring snacks?"
+            : root.line == 2 ? "One pat. Just one." : "Fine, you're on my team.")
+        : (root.line == 0 ? "哈——什么身份，敢摸本耄？" : root.line == 1 ? "手伸过来，罐头呢？"
+            : root.line == 2 ? "只准摸一下，听见没？" : "算你识相，今天罩着你。");
+    function answer() {
+        root.line = root.line == 3 ? 0 : root.line + 1;
+    }
+    accessible-role: button;
+    accessible-label: root.reply;
+    accessible-action-default => { root.answer(); }
+    width: 232px;
+    height: 168px;
+    // Outside the touch target, in the unoccupied home canvas only.
+    in property <bool> room-for-tracks;
+    if root.room-for-tracks : Rectangle {
+        x: 0px; y: 0px; width: root.width; height: root.height;
+        PawStep { size: 39px; x: -107px; y: 166px; ink: root.ink.with-alpha(0.10); }
+        PawStep { size: 33px; x: -88px; y: 101px; ink: root.ink.with-alpha(0.17); }
+        PawStep { size: 29px; x: -31px; y: 90px; ink: root.ink.with-alpha(0.28); }
+        PawStep { size: 29px; x: 228px; y: -24px; ink: root.ink.with-alpha(0.28); }
+        PawStep { size: 34px; x: 284px; y: -35px; ink: root.ink.with-alpha(0.17); }
+        PawStep { size: 39px; x: 302px; y: -100px; ink: root.ink.with-alpha(0.10); }
+    }
+    // A pair of hand-drawn whisker flicks move out when approached.
+    Path {
+        x: pet.has-hover ? 21px : 30px;
+        y: 24px;
+        width: 30px;
+        height: 42px;
+        viewbox-width: 30;
+        viewbox-height: 42;
+        stroke: root.ink;
+        stroke-width: 3px;
+        stroke-line-cap: round;
+        commands: "M10 4 L26 13 M4 22 L22 22 M13 38 L25 31";
+        animate x { duration: 160ms; easing: ease-out; }
+    }
+    Path {
+        x: pet.has-hover ? 181px : 172px;
+        y: 24px;
+        width: 30px;
+        height: 42px;
+        viewbox-width: 30;
+        viewbox-height: 42;
+        stroke: root.ink;
+        stroke-width: 3px;
+        stroke-line-cap: round;
+        commands: "M20 4 L4 13 M26 22 L8 22 M17 38 L5 31";
+        animate x { duration: 160ms; easing: ease-out; }
+    }
+    Mascot {
+        size: 84px;
+        surprised: root.line >= 2;
+        x: (parent.width - self.width) / 2;
+        y: pet.pressed ? 6px : (pet.has-hover ? 0px : 3px);
+        animate y { duration: 110ms; easing: ease-out; }
+    }
+    Text {
+        y: 96px;
+        width: parent.width;
+        height: 25px;
+        text: "Kimi Terminal";
+        font-weight: 700;
+        font-size: 19px;
+        color: Theme.text-primary;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: 134px;
+        width: min(parent.width, phrase.preferred-width + 47px);
+        height: 32px;
+        border-radius: 16px;
+        background: root.paper;
+        border-width: 1px;
+        border-color: root.ink.with-alpha(pet.has-hover ? 0.7 : 0.22);
+        PawMark { x: 13px; y: 8px; size: 16px; ink: root.ink; }
+        phrase := Text {
+            x: 35px;
+            width: parent.width - 47px;
+            height: parent.height;
+            text: root.reply;
+            font-size: 13px;
+            color: root.ink;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    pet := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.answer(); }
+    }
+}
+
+// Slint observes the pointer without consuming clicks. Its delayed popup
+// stays visible outside a clipped toolbar and uses the active Palette.
+export component HintArea inherits TouchArea {
+    in property <string> hint;
+    if root.hint != "" : Tooltip { text: @markdown("\{root.hint}"); }
+}
+
+// --- IconButton ------------------------------------------------------------
+// A small square action button that accepts a single-character glyph (or short text).
+// Keeps visual language consistent across the app.
+export component IconButton inherits Rectangle {
+    in property <string> glyph;
+    in property <string> tooltip;
+    // Empty = default UI font (text glyphs like "+" / "×"); set to
+    // "Material Icons" to render Material codepoints (#multi-window).
+    in property <string> font-family;
+    in property <length> size: 28px;
+    in property <brush> fg: Theme.text-secondary;
+    in property <brush> fg-hover: Theme.text-primary;
+    callback clicked();
+
+    width: size;
+    height: size;
+    border-radius: Theme.radius-sm;
+    background: touch.has-hover ? Theme.bg-hover : transparent;
+    animate background { duration: 120ms; }
+
+    Text {
+        text: glyph;
+        font-family: root.font-family;
+        color: touch.has-hover ? fg-hover : fg;
+        font-size: Theme.fs-md;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := HintArea {
+        hint: root.tooltip;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// --- PrimaryButton ---------------------------------------------------------
+export component PrimaryButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> disabled: false;
+    callback clicked();
+
+    height: 30px;
+    min-width: 80px;
+    border-radius: Theme.radius-sm;
+    background: disabled
+        ? Theme.bg-elevated
+        : (touch.pressed ? Theme.accent-pressed
+           : (touch.has-hover ? Theme.accent-hover : Theme.accent));
+    animate background { duration: 120ms; }
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        alignment: center;
+        primary-label := Text {
+            text: root.text;
+            color: disabled ? Theme.text-muted : white;
+            font-size: Theme.fs-md;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+
+    // Stamp roomy primary actions on hover without reflowing their labels.
+    if root.width >= primary-label.preferred-width + 56px && !root.disabled : PawStep {
+        size: 14px;
+        ink: white;
+        x: 8px;
+        y: (parent.height - self.height) / 2;
+        opacity: touch.pressed ? 1 : touch.has-hover ? 0.82 : 0;
+        animate opacity { duration: 120ms; }
+    }
+    touch := TouchArea {
+        enabled: !disabled;
+        mouse-cursor: disabled ? default : pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// --- GhostButton -----------------------------------------------------------
+export component GhostButton inherits Rectangle {
+    in property <string> text;
+    callback clicked();
+
+    height: 30px;
+    min-width: 80px;
+    border-radius: Theme.radius-sm;
+    border-width: 1px;
+    border-color: touch.has-hover ? Theme.border-strong : Theme.border-subtle;
+    background: touch.pressed ? Theme.bg-active
+        : (touch.has-hover ? Theme.bg-hover : Theme.bg-panel);
+    animate background, border-color { duration: 120ms; }
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        alignment: center;
+        Text {
+            text: root.text;
+            color: Theme.text-primary;
+            font-size: Theme.fs-md;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// --- LabeledInput ----------------------------------------------------------
+export component LabeledInput inherits VerticalLayout {
+    in property <string> label;
+    in property <string> placeholder;
+    in-out property <string> value;
+    in property <bool> password: false;
+    in property <bool> reveal-enabled: false;
+    in-out property <bool> revealed: false;
+    callback reveal() -> string;
+    changed reveal-enabled => { if !root.reveal-enabled { root.revealed = false; } }
+    in property <bool> auto-focus: false;   // grab focus when shown (dialog fields)
+    in property <brush> input-background: Theme.bg-root;
+    in property <brush> idle-border: Theme.border-subtle;
+    callback accepted();   // Enter pressed in the field
+    callback canceled();   // Esc pressed in the field (#140-3)
+    spacing: 4px;
+    property <bool> focus-pending: false;
+    public function focus-input() { input.focus(); }
+
+    // A LabeledInput is often created inside a conditional dialog. Focusing its
+    // TextInput during `init` asks Slint for IME geometry while the surrounding
+    // layout binding is still being evaluated, which trips the runtime's
+    // recursion guard. Defer focus until the next event-loop turn, after layout.
+    init => { root.focus-pending = root.auto-focus; }
+    focus-timer := Timer {
+        interval: 0ms;
+        running: root.focus-pending;
+        triggered => {
+            root.focus-pending = false;
+            if (root.auto-focus) { input.focus(); }
+        }
+    }
+
+    Text {
+        text: label;
+        color: Theme.text-secondary;
+        font-size: Theme.fs-sm;
+    }
+
+    Rectangle {
+        height: 32px;
+        border-radius: Theme.radius-sm;
+        border-width: 1px;
+        border-color: input.has-focus ? Theme.accent : root.idle-border;
+        background: root.input-background;
+
+        // Hide on focus: IME preedit is visible before value is committed.
+        if root.value == "" && !input.has-focus : Text {
+            x: 10px;
+            y: 0px;
+            width: parent.width - 20px;
+            height: parent.height;
+            overflow: elide;
+            text: placeholder;
+            color: Theme.text-muted;
+            font-family: Theme.ui-font-family;
+            font-size: Theme.fs-md;
+            vertical-alignment: center;
+        }
+
+        viewport := Rectangle {
+            x: 10px;
+            width: parent.width - (root.password && root.reveal-enabled ? 48px : 20px);
+            height: parent.height;
+            clip: true;
+            input := TextInput {
+                property <length> scroll-x: 0px;
+                x: min(0px, max(parent.width - self.width - self.text-cursor-width, self.scroll-x));
+                width: max(parent.width - self.text-cursor-width, self.preferred-width);
+                height: parent.height;
+                text <=> root.value;
+                color: Theme.text-primary;
+                // A CJK-capable family — TextInput doesn't glyph-fallback reliably
+                // across machines, so typed Chinese (incl. punctuation like 、) can
+                // render as tofu without an explicit font (#54).
+                font-family: Theme.ui-font-family;
+                font-size: Theme.fs-md;
+                vertical-alignment: center;
+                single-line: true;
+                input-type: root.password && !root.revealed ? InputType.password : InputType.text;
+                // Keep the selection's active end inside the clipped viewport,
+                // including when a mouse drag extends beyond either edge.
+                cursor-position-changed(pos) => {
+                    if pos.x + self.scroll-x < 0px {
+                        self.scroll-x = -pos.x;
+                    } else if pos.x + self.scroll-x > parent.width - self.text-cursor-width {
+                        self.scroll-x = parent.width - pos.x - self.text-cursor-width;
+                    }
+                }
+                accepted => { root.accepted(); }
+                key-pressed(e) => {
+                    if (e.text == Key.Escape) { root.canceled(); accept }
+                    else { reject }   // let TextInput handle normal typing
+                }
+            }
+        }
+        if root.password && root.reveal-enabled : IconButton {
+            x: parent.width - 34px;
+            y: 2px;
+            glyph: root.revealed ? "\u{E8F4}" : "\u{E8F5}";
+            font-family: "Material Icons";
+            tooltip: root.revealed ? @tr("Hide secret") : @tr("Show secret");
+            clicked => {
+                if !root.revealed && root.value == "" { root.value = root.reveal(); }
+                root.revealed = !root.revealed;
+            }
+        }
+    }
+}
+
+// --- Sparkline -------------------------------------------------------------
+// Compact horizontal bar chart used in the stats sidebar.
+export component Sparkline inherits Rectangle {
+    in property <[float]> values;
+    in property <brush> line-color: Theme.accent;
+    // Styled skins fill each bar with a vertical fade (bright at the top,
+    // nearly gone at the baseline) so the chart reads as light rather than as
+    // a row of solid blocks. Classic keeps the original flat bars.
+    in property <bool> faded: Theme.skin-styled;
+    in property <length> bar-gap: 1px;
+
+    background: Theme.bg-root;
+    border-radius: Theme.radius-sm;
+    clip: true;
+
+    for v[i] in values : Rectangle {
+        property <length> slot: parent.width / max(1, values.length);
+        x: i * self.slot;
+        y: parent.height - (parent.height * clamp(v, 0.0, 1.0));
+        width: max(1px, self.slot - root.bar-gap);
+        height: max(1px, parent.height * clamp(v, 0.0, 1.0));
+        border-radius: 1px;
+        background: root.faded
+            ? @linear-gradient(180deg, root.line-color 0%, root.line-color.with-alpha(0.10) 100%)
+            : root.line-color.with-alpha(0.85);
+    }
+}
+
+// --- Dial ------------------------------------------------------------------
+// Ring gauge for the Signal Room's telemetry. Built from discrete segments
+// rather than a conic gradient: this Slint version has no `rotation-angle` on
+// Rectangle, and a segmented ring reads more like an instrument anyway. The
+// value is also printed in the middle, so the ring never carries meaning by
+// colour alone.
+export component Dial inherits Rectangle {
+    in property <float> percent;          // 0..1
+    in property <length> thickness: 4px;
+    in property <brush> ring: Theme.accent;
+    in property <color> track: Theme.dark ? #ffffff12 : #00000010;
+    in property <string> caption;
+    in property <brush> caption-color: Theme.text-muted;
+    // The board draws this as a conic sweep, which Slint can't start at 12
+    // o'clock (Rectangle has no rotation and conic gradients begin at 3).
+    // 72 ticks of 5° with 45% overlap is indistinguishable from a continuous
+    // arc at 38–52px, and it lets the unlit track be a different brush.
+    property <[int]> ticks: [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+        18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+        36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+        54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71
+    ];
+
+    background: transparent;
+    property <length> dia: min(self.width, self.height);
+    property <length> radius: root.dia / 2 - root.thickness / 2;
+    property <float> filled: clamp(root.percent, 0.0, 1.0) * root.ticks.length;
+    // 1.45× the arc length per tick: adjacent ticks overlap, so the seam never
+    // shows as a dotted ring.
+    property <length> tick-w: max(1.2px, 6.2832 * self.radius / root.ticks.length * 1.45);
+
+    for v[i] in root.ticks : Rectangle {
+        property <angle> a: i * 5deg;
+        width: root.tick-w;
+        height: root.thickness;
+        x: parent.width / 2 + Math.sin(self.a) * root.radius - self.width / 2;
+        y: parent.height / 2 - Math.cos(self.a) * root.radius - self.height / 2;
+        border-radius: root.thickness / 2;
+        background: i < root.filled ? root.ring : root.track;
+    }
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 0;
+        Text {
+            text: Math.round(root.percent * 100);
+            color: Theme.text-primary;
+            font-family: Theme.font-mono;
+            // The board sets the numeral at 9px inside a 38px dial; this keeps
+            // that ratio when the caller scales the gauge up.
+            font-size: max(9px * Theme.ui-scale, root.dia * 0.24);
+            font-weight: 600;
+            horizontal-alignment: center;
+        }
+        if root.caption != "" : Text {
+            text: root.caption;
+            color: root.caption-color;
+            font-size: 9px * Theme.ui-scale;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+// --- DockExpandButton ------------------------------------------------------
+// The little button shown when a dockable panel is collapsed, anchored to the
+// edge it was docked on (chevron points toward where the panel reopens). Shared
+// by the resource panel and the SFTP panel so they collapse/expand identically.
+// The host is responsible for any reserved gap (e.g. the bottom edge) so this
+// button never overlaps neighbouring chrome (#dock).
+// IDEA-style collapsed tool strip (#v0.5 M5): when a dockable panel is collapsed
+// the host renders this thin bar along the panel's docked edge instead of the
+// panel. It shows the panel's tool icon; clicking re-expands. The host reserves
+// the slot (≈36px) and fills this in; one reusable strip for welcome / resource /
+// SFTP so they all collapse the same way.
+export component ToolStrip inherits Rectangle {
+    in property <string> dock-edge;   // left | right | top | bottom
+    in property <string> glyph;       // the panel's tool icon (Material Icons)
+    in property <bool> show-second: false;
+    in property <string> second-glyph;
+    in property <bool> show-third: false;
+    in property <string> third-glyph;
+    in property <string> tooltip;
+    in property <string> second-tooltip;
+    in property <string> third-tooltip;
+    in property <bool> enabled: true;
+    callback expand();
+    callback expand-second();
+    callback expand-third();
+    property <bool> horizontal: root.dock-edge == "top" || root.dock-edge == "bottom";
+
+    background: Theme.bg-panel-alt;
+    // Hairline on the inner edge (facing the central content).
+    Rectangle {
+        x: root.dock-edge == "left" ? parent.width - self.width : 0px;
+        y: root.dock-edge == "top" ? parent.height - self.height : 0px;
+        width: root.horizontal ? parent.width : 1px;
+        height: root.horizontal ? 1px : parent.height;
+        background: Theme.border-subtle;
+    }
+    // Tool icon, hugging the strip's near corner.
+    Rectangle {
+        width: 30px;
+        height: 30px;
+        x: root.horizontal ? 4px : (parent.width - self.width) / 2;
+        y: root.horizontal ? (parent.height - self.height) / 2 : 4px;
+        border-radius: Theme.radius-sm;
+          background: root.enabled && ta.has-hover ? Theme.bg-hover : transparent;
+          Text {
+              text: root.glyph;
+              font-family: "Material Icons";
+              font-size: 18px;
+              color: !root.enabled ? Theme.text-muted.with-alpha(0.45)
+                  : ta.has-hover ? Theme.text-primary : Theme.text-secondary;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            width: parent.width;
+            height: parent.height;
+        }
+          ta := HintArea {
+              hint: root.tooltip;
+              mouse-cursor: root.enabled ? pointer : default;
+              clicked => {
+                  if (root.enabled) {
+                      root.expand();
+                  }
+              }
+          }
+      }
+    if root.show-second : Rectangle {
+        width: 30px;
+        height: 30px;
+        x: root.horizontal ? 38px : (parent.width - self.width) / 2;
+        y: root.horizontal ? (parent.height - self.height) / 2 : 38px;
+        border-radius: Theme.radius-sm;
+        background: ta2.has-hover ? Theme.bg-hover : transparent;
+        Text {
+            text: root.second-glyph;
+            font-family: "Material Icons";
+            font-size: 18px;
+            color: ta2.has-hover ? Theme.text-primary : Theme.text-secondary;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            width: parent.width;
+            height: parent.height;
+        }
+        ta2 := HintArea {
+            hint: root.second-tooltip;
+            mouse-cursor: pointer;
+            clicked => { root.expand-second(); }
+        }
+    }
+    if root.show-third : Rectangle {
+        width: 30px;
+        height: 30px;
+        x: root.horizontal ? 72px : (parent.width - self.width) / 2;
+        y: root.horizontal ? (parent.height - self.height) / 2 : 72px;
+        border-radius: Theme.radius-sm;
+        background: ta3.has-hover ? Theme.bg-hover : transparent;
+        Text {
+            text: root.third-glyph;
+            font-family: "Material Icons";
+            font-size: 18px;
+            color: ta3.has-hover ? Theme.text-primary : Theme.text-secondary;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            width: parent.width;
+            height: parent.height;
+        }
+        ta3 := HintArea {
+            hint: root.third-tooltip;
+            mouse-cursor: pointer;
+            clicked => { root.expand-third(); }
+        }
+    }
+}
+
+export component DockExpandButton inherits Rectangle {
+    in property <string> dock-edge;   // left | right | top | bottom
+    // For top/bottom docks, hug the right corner instead of the left. SFTP uses
+    // this so the expand button stays on the side its controls live on.
+    in property <bool> hug-right: false;
+    callback expand();
+    // Root is a transparent overlay that fills the host area; the actual button
+    // positions itself within it (a component's own root may not reference
+    // `parent`, so the button anchors to this filled overlay instead).
+    background: transparent;
+    btn := Rectangle {
+        width: 24px;
+        height: 22px;
+        x: root.dock-edge == "right" ? parent.width - self.width - 2px
+         : (root.dock-edge == "top" || root.dock-edge == "bottom")
+           ? (root.hug-right ? parent.width - self.width - 6px : 6px)
+         : 2px;
+        y: root.dock-edge == "bottom" ? parent.height - self.height - 1px : 8px;
+        border-radius: Theme.radius-sm;
+        background: ta.has-hover ? Theme.bg-hover : Theme.bg-elevated;
+        border-width: 1px;
+        border-color: Theme.border-subtle;
+        ta := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.expand(); }
+        }
+        Text {
+            text: root.dock-edge == "right"  ? "\u{E5CB}"   // chevron_left
+                : root.dock-edge == "top"    ? "\u{E5CF}"   // expand_more
+                : root.dock-edge == "bottom" ? "\u{E5CE}"   // expand_less
+                : "\u{E5CC}";                                // chevron_right (left dock)
+            font-family: "Material Icons";
+            font-size: 16px;
+            color: Theme.text-secondary;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            width: parent.width;
+            height: parent.height;
+        }
+    }
+}

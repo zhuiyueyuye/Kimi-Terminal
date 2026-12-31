@@ -1,0 +1,154 @@
+name: Native Windows x64
+on:
+  push:
+    branches: [main]
+    paths: ['native/**', '.github/workflows/native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: native
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Render wizard and test animation playback before Rust build
+        run: .\setup\build.ps1 -PreviewOnly
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native
+          cache-on-failure: true
+      - name: Check dependency tree and test
+        run: |
+          rustc --edition=2021 --test src/app/window/placement.rs -o target/placement-test.exe
+          if ($LASTEXITCODE) { throw 'Window placement test compilation failed' }
+          & .\target\placement-test.exe
+          if ($LASTEXITCODE) { throw 'Window placement test failed' }
+          $tree = cargo tree --locked --target x86_64-pc-windows-msvc --prefix none
+          if ($LASTEXITCODE -or ($tree -match '^(webview2|wry |tauri |webkit|cef )')) { throw 'Unexpected web backend or dependency error' }
+          cargo test --locked --features headless --release --bin kimi-terminal -- favorite_stays_with_session_after_rename_and_is_removed_on_delete import_by_endpoint_and_rollback recovery_keeps_original_and_checks_key local_exit_drains_tail_without_closing_input cached_rows_move_without_leaking_styles preserve_diagnostics_before_close resume_tests kimi::tests highlight_rule_edit_and_migration output_highlight_defaults_and_preset_validation legacy_layout_migration input_defaults_and_window_state_persist prompt_hint_defaults_off_and_persists_opt_in terminal_font_default_respects_explicit_previous_size editor_reveal_is_on_for_new_sessions_and_preserves_saved_policy issue_526_ linked_ssh_session_takes_the_credential_login
+      - run: cargo build --locked --release
+      - name: Create and test independent installer
+        timeout-minutes: 6
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE) { throw 'Inno Setup unavailable' }
+          }
+          & .\setup\build.ps1 -Iscc $iscc
+          $file = Get-Item out/*-Setup.exe
+          $dir = Join-Path $env:RUNNER_TEMP 'KimiNativeTest'
+          Write-Host "Installer size: $($file.Length) bytes"
+          $denied = Start-Process $file.FullName -ArgumentList "/VERYSILENT /DIR=`"$dir`"" -Wait -PassThru
+          if ($denied.ExitCode -ne 2 -or (Test-Path $dir)) { throw 'Silent setup skipped the terms' }
+          $install = Start-Process $file.FullName -ArgumentList "/VERYSILENT /ACCEPTTERMS /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dir`"" -Wait -PassThru
+          if ($install.ExitCode) { throw 'Install failed' }
+          $exe = Join-Path $dir 'Kimi Terminal.exe'
+          if ((Get-FileHash $exe).Hash -ne (Get-FileHash target/release/kimi-terminal.exe).Hash) { throw 'Installed image mismatch' }
+          if (Get-ChildItem $dir -Recurse -Filter '*webview*') { throw 'Unexpected runtime' }
+          $shortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Kimi Terminal.lnk'
+          if (!(Test-Path $shortcut)) { throw 'Missing desktop shortcut' }
+          if ((New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath -ne $exe) { throw 'Wrong shortcut target' }
+          if ((Get-Item $exe).VersionInfo.ProductName -ne 'Kimi Terminal') { throw 'Incorrect product name' }
+          $version = (cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          $numeric = ($version -split '-')[0] + '.0'
+          if ($file.Name -cne "Kimi-Terminal-$version-Windows-x64-Setup.exe") { throw 'Incorrect setup filename' }
+          foreach ($binary in @($file.FullName, $exe, (Join-Path $dir 'maintenance\Farewell.exe'))) {
+            $info = (Get-Item -LiteralPath $binary).VersionInfo
+            Write-Host "Product $($info.ProductName) $($info.ProductVersion) / $($info.FileVersion) - $binary"
+            if ($info.ProductName -ne 'Kimi Terminal' -or $info.ProductVersion -ne $version -or $info.FileVersion -notin @($numeric, $version)) { throw "Incorrect product version on $binary" }
+          }
+          $keyPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\KimiTerminalNativeBeta_is1'
+          if ((Get-ItemProperty -LiteralPath $keyPath).DisplayVersion -ne $version) { throw 'Wrong installed display version' }
+          if ((Get-Content -LiteralPath (Join-Path $dir 'NOTICE.txt') -TotalCount 1) -ne "Kimi Terminal $version") { throw 'Incorrect NOTICE version' }
+          $env:KIMI_NATIVE_SMOKE = "1"
+          $env:KIMI_SMOKE_PREVIEWS = (Resolve-Path target/previews).Path
+          $env:KIMI_SMOKE_WALLPAPER = (Resolve-Path assets/night-map.jpg).Path
+          $env:SLINT_BACKEND = "winit-software"
+          $app = Start-Process $exe -PassThru
+          if (!$app.WaitForExit(60000)) { $app.Kill(); throw 'Native window timed out' }
+          if ($app.ExitCode -ne 0) {
+            $log = Join-Path $dir 'log\error.log'
+            if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Tail 30 }
+            throw "Native window failure $($app.ExitCode)"
+          }
+          if (!(Test-Path (Join-Path $dir 'config'))) { throw 'Missing portable profile' }
+          foreach ($name in "home-dark","home-light","about-light","about-wallpaper","settings-sftp","settings-wallpaper","new-session","transfers","two-terminals","broadcast-selection","cmd-exited","cmd-reconnected","batch-terminals") {
+            if (!(Test-Path "target/previews/$name.png")) { throw "Missing theme capture: $name" }
+          }
+          $key = Join-Path $dir 'config\secret.key'
+          if (!(Test-Path $key)) { throw "Fresh launch did not create the profile key" }
+          $snapshot = Join-Path $dir 'config\sessions.json.bak'
+          if (!(Test-Path $snapshot) -or (Get-FileHash $snapshot).Hash -ne (Get-FileHash (Join-Path $dir 'config\sessions.json')).Hash) { throw 'Profile snapshot missing or stale' }
+          $before = (Get-FileHash $key).Hash
+          $upgrade = Start-Process $file.FullName -ArgumentList "/VERYSILENT /ACCEPTTERMS /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dir`"" -Wait -PassThru
+          if ($upgrade.ExitCode -or (Get-FileHash $key).Hash -ne $before) { throw 'Reinstall changed profile' }
+          # Inno hands off to a temporary clone and terminates the original EXE
+          # before usPostUninstall. Wait for the process tree, not just its root.
+          $uninstaller = @(Get-ChildItem $dir -Filter 'unins*.exe')
+          if ($uninstaller.Count -ne 1) { throw "Expected one uninstaller, got $($uninstaller.Count)" }
+          $log = Join-Path $env:RUNNER_TEMP 'kimi-uninstall.log'
+          $flags = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="{0}"' -f $log
+          $cleanup = Start-Process -FilePath ($uninstaller[0].FullName) -ArgumentList $flags -Wait -PassThru
+          $remaining = @($exe, $key, $shortcut, $uninstaller[0].FullName,
+            (Join-Path $dir 'config\sessions.json'), (Join-Path $dir 'config\known_hosts'),
+            $snapshot, (Join-Path $dir 'config\sessions.json.lock')) | Where-Object { Test-Path -LiteralPath $_ }
+          Write-Host "Uninstall exit code: $($cleanup.ExitCode). Remaining paths: $($remaining -join ', ')"
+          if ($cleanup.ExitCode -ne 0 -or $remaining) {
+            if (Test-Path $log) { Get-Content -LiteralPath $log -Tail 90 }
+            throw 'Silent uninstall failed after the full process tree exited'
+          }
+      - name: Exercise installer and uninstaller buttons
+        timeout-minutes: 5
+        run: |
+          $file = Get-Item out/*-Setup.exe
+          powershell.exe -NoProfile -STA -File .\setup\test-ui.ps1 -Setup $file.FullName -Dir (Join-Path $env:RUNNER_TEMP 'Kimi UI 验证')
+          if ($LASTEXITCODE) { throw 'Wizard interaction test failed' }
+          if ($file.Length -gt 20MB) { throw "Installer exceeds 20 MiB ($($file.Length) bytes)" }
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($file.Name)" | Set-Content "$($file.FullName).sha256" -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-previews
+          path: native/target/previews/*.png
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-windows
+          path: native/out/*
+          if-no-files-found: error
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-windows
+          path: out
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (cargo metadata --no-deps --manifest-path native/Cargo.toml --format-version 1 | ConvertFrom-Json).packages[0].version
+          if ($version -notmatch '^2\.\d+\.\d+(-beta\.\d+)?$') { throw 'Invalid native version' }
+          $channel = if ($version -match '-beta') { '--prerelease' } else { '--latest' }
+          $files = @(Get-ChildItem out -File | ForEach-Object FullName)
+          $setup = "Kimi-Terminal-$version-Windows-x64-Setup.exe"
+          $digest = (Get-FileHash "out/$setup" -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ((Get-Content "out/$setup.sha256" -Raw).Trim() -cne "$digest  $setup") { throw 'Release hash mismatch' }
+          if (!(Test-Path "docs/releases/v$version.md")) { throw 'Missing versioned release notes' }
+          gh release create "v$version" @files $channel --target $env:GITHUB_SHA --title "Kimi Terminal $version" --notes-file "docs/releases/v$version.md"

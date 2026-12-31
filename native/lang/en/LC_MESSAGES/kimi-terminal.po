@@ -1,0 +1,1067 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Kimi Terminal\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Not connected"
+msgstr "Not connected"
+
+msgid "Save downloads to:"
+msgstr "Save downloads to:"
+
+msgid "(ask every time)"
+msgstr "(ask every time)"
+
+msgid "Choose save path"
+msgstr "Choose save path"
+
+msgid "Upload file"
+msgstr "Upload file"
+
+msgid "Upload folder"
+msgstr "Upload folder"
+
+msgid "Open folder"
+msgstr "Open folder"
+
+msgid "Transfers"
+msgstr "Transfers"
+
+msgid "Clear"
+msgstr "Clear"
+
+msgid "No transfers yet"
+msgstr "No transfers yet"
+
+msgid "About"
+msgstr "About"
+
+msgid "Transfers manager"
+msgstr "Transfers manager"
+
+msgid "Open source"
+msgstr "Open source"
+
+msgid "Edit session"
+msgstr "Edit session"
+
+msgid "New session"
+msgstr "New session"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Name (optional)"
+msgstr "Name (optional)"
+
+msgid "e.g. production web-01"
+msgstr "e.g. production web-01"
+
+msgid "e.g. Production / Database"
+msgstr "e.g. Production / Database"
+
+msgid "Host / IP"
+msgstr "Host / IP"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Username"
+msgstr "Username"
+
+msgid "Prompted on connect if blank"
+msgstr "Prompted on connect if blank"
+
+msgid "Authentication"
+msgstr "Authentication"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Private key"
+msgstr "Private key"
+
+msgid "Keyboard-interactive"
+msgstr "Keyboard-interactive"
+
+msgid "Password / first answer"
+msgstr "Password / first answer"
+
+msgid "Server prompts are shown during login; MFA / OTP prompts will ask again."
+msgstr "Server prompts are shown during login; MFA / OTP prompts will ask again."
+
+msgid "Leave blank to keep the current password"
+msgstr "Leave blank to keep the current password"
+
+msgid "Key passphrase"
+msgstr "Key passphrase"
+
+msgid "Leave blank if the key isn't encrypted"
+msgstr "Leave blank if the key isn't encrypted"
+
+msgid "Leave blank to keep the current passphrase"
+msgstr "Leave blank to keep the current passphrase"
+
+msgid "Private key file"
+msgstr "Private key file"
+
+msgid "Paste private key"
+msgstr "Paste private key"
+
+msgid "Private key content is encrypted before saving."
+msgstr "Private key content is encrypted before saving."
+
+msgid "Browse…"
+msgstr "Browse…"
+
+msgid "Pick the private key itself (not the .pub public key)"
+msgstr "Pick the private key itself (not the .pub public key)"
+
+msgid "Login"
+msgstr "Login"
+
+msgid "Remember for this session"
+msgstr "Remember for this session"
+
+msgid "Please enter a host / IP address."
+msgstr "Please enter a host / IP address."
+
+msgid "Please enter a serial port."
+msgstr "Please enter a serial port."
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Create"
+msgstr "Create"
+
+msgid "Connect"
+msgstr "Connect"
+
+msgid "Test connection"
+msgstr "Test connection"
+
+msgid "Testing..."
+msgstr "Testing..."
+
+msgid "Connection OK"
+msgstr "Connection OK"
+
+msgid "SFTP not connected"
+msgstr "SFTP not connected"
+
+msgid "Upload"
+msgstr "Upload"
+
+
+msgid "Size"
+msgstr "Size"
+
+msgid "Modified"
+msgstr "Modified"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Owner"
+msgstr "Owner"
+
+msgid "Group"
+msgstr "Group"
+
+msgid "Loading..."
+msgstr "Loading..."
+
+msgid "Empty directory"
+msgstr "Empty directory"
+
+msgid "Download"
+msgstr "Download"
+
+msgid "Open externally"
+msgstr "Open externally"
+
+msgid "Edit externally"
+msgstr "Edit externally"
+
+msgid "Rename"
+msgstr "Rename"
+
+msgid "Permissions"
+msgstr "Permissions"
+
+msgid "Copy path"
+msgstr "Copy path"
+
+msgid "Copy to session..."
+msgstr "Copy to session..."
+
+msgid "Refresh"
+msgstr "Refresh"
+
+msgid "New folder"
+msgstr "New folder"
+
+msgid "New file"
+msgstr "New file"
+
+msgid "New name"
+msgstr "New name"
+
+msgid "Octal mode, e.g. 755"
+msgstr "Octal mode, e.g. 755"
+
+msgid "Read-only"
+msgstr "Read-only"
+
+msgid "Modified"
+msgstr "Modified"
+
+msgid "View"
+msgstr "View"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Duplicate"
+msgstr "Duplicate"
+
+msgid "New group"
+msgstr "New group"
+
+msgid "Edit group"
+msgstr "Edit group"
+
+msgid "Delete group"
+msgstr "Delete group"
+
+msgid "Group name"
+msgstr "Group name"
+
+msgid "Move to"
+msgstr "Move to"
+
+msgid "Color"
+msgstr "Color"
+
+msgid "No color"
+msgstr "No color"
+
+msgid "New subgroup"
+msgstr "New subgroup"
+
+msgid "Copy"
+msgstr "Copy"
+
+msgid "Paste"
+msgstr "Paste"
+
+msgid "Clear buffer"
+msgstr "Clear buffer"
+
+msgid "Find"
+msgstr "Find"
+
+msgid "Command"
+msgstr "Command"
+
+msgid "Quick commands"
+msgstr "Quick commands"
+
+msgid "No quick commands yet"
+msgstr "No quick commands yet"
+
+msgid "Command parameters"
+msgstr "Command parameters"
+
+msgid "Fill the fields the command asks for; a blank field stays as written."
+msgstr "Fill the fields the command asks for; a blank field stays as written."
+
+msgid "Value"
+msgstr "Value"
+
+msgid "Loading..."
+msgstr "Loading..."
+
+msgid "Group (optional)"
+msgstr "Group (optional)"
+
+msgid "Rename group"
+msgstr "Rename group"
+
+msgid "leave empty → default"
+msgstr "leave empty → default"
+
+msgid "Manage…"
+msgstr "Manage…"
+
+msgid "e.g. tail log"
+msgstr "e.g. tail log"
+
+msgid "Port forwarding"
+msgstr "Port forwarding"
+
+msgid "Advanced (encoding, proxy, tunnels, X11 forwarding)"
+msgstr "Advanced (encoding, proxy, tunnels, X11 forwarding)"
+
+msgid "Terminal character encoding"
+msgstr "Terminal character encoding"
+
+msgid "Use GBK for servers configured for GB2312 or GBK output."
+msgstr "Use GBK for servers configured for GB2312 or GBK output."
+
+msgid "Terminal type"
+msgstr "Terminal type"
+
+msgid "Sent to the server as TERM. Try xterm if a program fails to start or shows garbled output."
+msgstr "Sent to the server as TERM. Try xterm if a program fails to start or shows garbled output."
+
+msgid "Enable VT100 line drawing even in UTF-8 mode"
+msgstr "Enable VT100 line drawing even in UTF-8 mode"
+
+msgid "Show box-drawing output from servers that switch charsets (ESC(0, SO/SI) while staying in UTF-8, e.g. top or mc frames."
+msgstr "Show box-drawing output from servers that switch charsets (ESC(0, SO/SI) while staying in UTF-8, e.g. top or mc frames."
+
+msgid "Local (-L)"
+msgstr "Local (-L)"
+
+msgid "Remote (-R)"
+msgstr "Remote (-R)"
+
+msgid "Dynamic (-D)"
+msgstr "Dynamic (-D)"
+
+msgid "Listen port"
+msgstr "Listen port"
+
+msgid "Target host"
+msgstr "Target host"
+
+msgid "Target port"
+msgstr "Target port"
+
+msgid "Add"
+msgstr "Add"
+
+msgid "X11 forwarding"
+msgstr "X11 forwarding"
+
+msgid "Enable X11 forwarding"
+msgstr "Enable X11 forwarding"
+
+msgid "DISPLAY"
+msgstr "DISPLAY"
+
+msgid ":0.0 (Leave blank to use environment variables)"
+msgstr ":0.0 (Leave blank to use environment variables)"
+
+msgid "XAUTHORITY"
+msgstr "XAUTHORITY"
+
+msgid ".Xauthority (Leave blank to use environment variables)"
+msgstr ".Xauthority (Leave blank to use environment variables)"
+
+msgid "Kimi Terminal — Rust + Slint SSH client"
+msgstr "Kimi Terminal — Rust + Slint SSH client"
+
+msgid "A lightweight and efficient Rust + Slint SSH client"
+msgstr "A lightweight and efficient Rust + Slint SSH client"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Open a terminal or AI agent"
+msgstr "Open a terminal or AI agent"
+
+msgid "Customize…"
+msgstr "Customize…"
+
+msgid "AI agents"
+msgstr "AI agents"
+
+msgid "Quick connect"
+msgstr "Quick connect"
+
+msgid "+ New session"
+msgstr "+ New session"
+
+msgid "No sessions yet"
+msgstr "No sessions yet"
+
+msgid "Use 'New session' (top-right) to add your first server"
+msgstr "Use 'New session' (top-right) to add your first server"
+
+msgid "Import ~/.ssh/config"
+msgstr "Import ~/.ssh/config"
+
+msgid "Proxy (optional)"
+msgstr "Proxy (optional)"
+
+msgid "No proxy — use $ALL_PROXY or connect directly"
+msgstr "No proxy — use $ALL_PROXY or connect directly"
+
+msgid "Proxy address"
+msgstr "Proxy address"
+
+msgid "Format: host:port  (with auth: user:pass@host:port)"
+msgstr "Format: host:port  (with auth: user:pass@host:port)"
+
+msgid "Connection type"
+msgstr "Connection type"
+
+msgid "Serial"
+msgstr "Serial"
+
+msgid "Serial port"
+msgstr "Serial port"
+
+msgid "Baud rate"
+msgstr "Baud rate"
+
+msgid "Data bits / Stop bits / Parity"
+msgstr "Data bits / Stop bits / Parity"
+
+msgid "Flow control"
+msgstr "Flow control"
+
+msgid "None"
+msgstr "None"
+
+msgid "Note (optional)"
+msgstr "Note (optional)"
+
+msgid "Anything to remember about this host"
+msgstr "Anything to remember about this host"
+
+msgid "Hardware"
+msgstr "Hardware"
+
+msgid "Software"
+msgstr "Software"
+
+msgid "Confirm delete"
+msgstr "Confirm delete"
+
+msgid "Delete this item? This cannot be undone."
+msgstr "Delete this item? This cannot be undone."
+
+msgid "Please confirm"
+msgstr "Please confirm"
+
+msgid "Confirm"
+msgstr "Confirm"
+
+msgid "Interactive login compatibility mode"
+msgstr "Interactive login compatibility mode"
+
+msgid "SFTP privileges"
+msgstr "SFTP privileges"
+
+msgid "Login user (default)"
+msgstr "Login user (default)"
+
+msgid "Root, via sudo"
+msgstr "Root, via sudo"
+
+msgid "Custom SFTP server command"
+msgstr "Custom SFTP server command"
+
+msgid "SFTP server command"
+msgstr "SFTP server command"
+
+msgid "The SFTP panel runs sftp-server through sudo, so it can read and write files only root can. Needs passwordless sudo, or the saved login password when sudo asks for one."
+msgstr "The SFTP panel runs sftp-server through sudo, so it can read and write files only root can. Needs passwordless sudo, or the saved login password when sudo asks for one."
+
+msgid "Runs this command instead of the sftp subsystem; it must speak SFTP on stdin/stdout."
+msgstr "Runs this command instead of the sftp subsystem; it must speak SFTP on stdin/stdout."
+
+msgid "The SFTP panel works as the user you log in with."
+msgstr "The SFTP panel works as the user you log in with."
+
+msgid "For auto-login scripts or non-POSIX shells: skips shell hooks and remote monitoring while keeping SFTP available."
+msgstr "For auto-login scripts or non-POSIX shells: skips shell hooks and remote monitoring while keeping SFTP available."
+
+msgid "Split right"
+msgstr "Split right"
+
+msgid "Split down"
+msgstr "Split down"
+
+msgid "Close tab"
+msgstr "Close tab"
+
+msgid "Duplicate connection"
+msgstr "Duplicate connection"
+
+msgid "Clear sort"
+msgstr "Clear sort"
+
+msgid "Search by name or host..."
+msgstr "Search by name or host..."
+
+msgid "No matching sessions"
+msgstr "No matching sessions"
+
+msgid "Clear search"
+msgstr "Clear search"
+
+msgid "Session name"
+msgstr "Session name"
+
+msgid "Leave empty to restore the default name"
+msgstr "Leave empty to restore the default name"
+
+msgid "Login triggers"
+msgstr "Login triggers"
+
+msgid "Expected output"
+msgstr "Expected output"
+
+msgid "Response (leave blank to keep saved value)"
+msgstr "Response (leave blank to keep saved value)"
+
+msgid "Send Enter"
+msgstr "Send Enter"
+
+msgid "Repeat"
+msgstr "Repeat"
+
+msgid "Add trigger"
+msgstr "Add trigger"
+
+msgid "When expected text appears, send the response automatically. Responses are stored encrypted."
+msgstr "When expected text appears, send the response automatically. Responses are stored encrypted."
+
+msgid "DOMAIN\\user or user@domain"
+msgstr "DOMAIN\\user or user@domain"
+
+msgid "Domain (optional)"
+msgstr "Domain (optional)"
+
+msgid "Use system RDP client (mstsc / FreeRDP)"
+msgstr "Use system RDP client (mstsc / FreeRDP)"
+
+msgid "Open in Windows Remote Desktop (mstsc) on Windows or FreeRDP on Linux/macOS instead of the built-in tab."
+msgstr "Open in Windows Remote Desktop (mstsc) on Windows or FreeRDP on Linux/macOS instead of the built-in tab."
+
+
+
+
+
+msgid "Resolution"
+msgstr "Resolution"
+
+msgid "Full screen"
+msgstr "Full screen"
+
+msgid "Custom"
+msgstr "Custom"
+
+msgid "Width"
+msgstr "Width"
+
+msgid "Height"
+msgstr "Height"
+
+msgid "Remote desktop size. In full screen, Ctrl+Alt+Enter switches back to a window."
+msgstr "Remote desktop size. In full screen, Ctrl+Alt+Enter switches back to a window."
+
+msgid "Hide secret"
+msgstr "Hide secret"
+
+msgid "Show secret"
+msgstr "Show secret"
+
+msgid "Jump chain (optional)"
+msgstr "Jump chain (optional)"
+
+msgid "Local → hops below → target. First hop connects first."
+msgstr "Local → hops below → target. First hop connects first."
+
+msgid "+ Add jump host"
+msgstr "+ Add jump host"
+
+msgid "Target"
+msgstr "Target"
+
+msgid "Move to hop"
+msgstr "Move to hop"
+
+msgid "Hop"
+msgstr "Hop"
+
+msgid "Allow MCP access to this session"
+msgstr "Allow MCP access to this session"
+
+msgid "Hidden from MCP clients: they cannot list, connect to, or route through this session. The CLI is unaffected."
+msgstr "Hidden from MCP clients: they cannot list, connect to, or route through this session. The CLI is unaffected."
+
+msgid "Unavailable"
+msgstr "Unavailable"
+
+msgid "Session log"
+msgstr "Session log"
+
+msgid "Follow global"
+msgstr "Follow global"
+
+msgid "Always record"
+msgstr "Always record"
+
+msgid "Never record"
+msgstr "Never record"
+
+msgid "Saves this session's terminal output as timestamped plain text. Keystrokes are not recorded. The folder is set in Settings → Session log."
+msgstr "Saves this session's terminal output as timestamped plain text. Keystrokes are not recorded. The folder is set in Settings → Session log."
+
+msgid "Discard unsaved changes?"
+msgstr "Discard unsaved changes?"
+
+msgid "This file has unsaved changes. Close without saving?"
+msgstr "This file has unsaved changes. Close without saving?"
+
+msgid "Discard and close"
+msgstr "Discard and close"
+
+msgid "Enter a new password"
+msgstr "Enter a new password"
+
+msgid "Enter a key passphrase"
+msgstr "Enter a key passphrase"
+
+msgid "Save session"
+msgstr "Save session"
+
+msgid "Create session"
+msgstr "Create session"
+
+msgid "Bookmarks"
+msgstr "Bookmarks"
+
+msgid "None yet. Click ☆ to bookmark the current folder."
+msgstr "None yet. Click ☆ to bookmark the current folder."
+
+msgid "Recent"
+msgstr "Recent"
+
+msgid "Folders you open will show up here."
+msgstr "Folders you open will show up here."
+
+msgid "Clear recent"
+msgstr "Clear recent"
+
+msgid "Add to session list"
+msgstr "Add to session list"
+
+msgid "Optional, typed at the login prompt"
+msgstr "Optional, typed at the login prompt"
+
+msgid "Optional, typed at the password prompt"
+msgstr "Optional, typed at the password prompt"
+
+msgid "Kimi Terminal answers the device's first login and password prompts with these. Leave them blank to type them yourself."
+msgstr "Kimi Terminal answers the device's first login and password prompts with these. Leave them blank to type them yourself."
+
+msgid "Open"
+msgstr "Open"
+
+msgid "Split view"
+msgstr "Split view"
+
+msgid "Upload to server"
+msgstr "Upload to server"
+
+msgid "Upload checked items"
+msgstr "Upload checked items"
+
+msgid "Download to local folder"
+msgstr "Download to local folder"
+
+msgid "Download checked to local folder"
+msgstr "Download checked to local folder"
+
+msgid "Selected items"
+msgstr "Selected items"
+
+msgid "FreeRDP server compatibility (Linux / macOS)"
+msgstr "FreeRDP server compatibility (Linux / macOS)"
+
+msgid "Legacy TLS (security level 0; less secure)"
+msgstr "Legacy TLS (security level 0; less secure)"
+
+msgid "Administrative session (/admin)"
+msgstr "Administrative session (/admin)"
+
+msgid "Smart sizing (scale fixed resolution)"
+msgstr "Smart sizing (scale fixed resolution)"
+
+msgid "Certificate policy"
+msgstr "Certificate policy"
+
+msgid "Ignore certificate (less secure)"
+msgstr "Ignore certificate (less secure)"
+
+msgid "Trust on first use"
+msgstr "Trust on first use"
+
+msgid "Reject untrusted"
+msgstr "Reject untrusted"
+
+msgid "Network profile"
+msgstr "Network profile"
+
+msgid "Automatic"
+msgstr "Automatic"
+
+msgid "Fast broadband"
+msgstr "Fast broadband"
+
+msgid "Slow broadband"
+msgstr "Slow broadband"
+
+msgid "Redirect sound"
+msgstr "Redirect sound"
+
+msgid "Clipboard sharing"
+msgstr "Clipboard sharing"
+
+msgid "Graphics acceleration (GFX)"
+msgstr "Graphics acceleration (GFX)"
+
+msgid "Advanced FreeRDP arguments"
+msgstr "Advanced FreeRDP arguments"
+
+msgid "One argument per line. Chinese aliases or native English FreeRDP options."
+msgstr "One argument per line. Chinese aliases or native English FreeRDP options."
+
+msgid "Examples: 网络=局域网, 音频=开, /bpp:24, /drive:资料,/tmp/中文路径"
+msgstr "Examples: network=lan, sound=on, /bpp:24, /drive:share,/tmp/path"
+
+msgid "Preview FreeRDP arguments"
+msgstr "Preview FreeRDP arguments"
+
+msgid "Aliases: network/网络, sound/音频, microphone/麦克风, printer/打印机, bpp/色深, drive/共享目录"
+msgstr "Aliases: network/网络, sound/音频, microphone/麦克风, printer/打印机, bpp/色深, drive/共享目录"
+
+msgid "Do not put passwords or tokens in advanced arguments. They are stored and visible in the process list."
+msgstr "Do not put passwords or tokens in advanced arguments. They are stored and visible in the process list."
+
+msgid "Delete checked items"
+msgstr "Delete checked items"
+
+msgid "No results"
+msgstr "No results"
+
+msgid "Stop session log"
+msgstr "Stop session log"
+
+msgid "Start session log..."
+msgstr "Start session log..."
+
+
+msgid "Right-click copy or paste"
+msgstr "Right-click copy or paste"
+
+msgid "Saved credential"
+msgstr "Saved credential"
+
+msgid "This session logs in with the saved credential above. Change its username or password in Settings › Credentials; every session that uses it follows."
+msgstr "This session logs in with the saved credential above. Change its username or password in Settings › Credentials; every session that uses it follows."
+
+
+msgid "SSH agent"
+msgstr "SSH agent"
+
+msgid "Signs in with a key from a running SSH agent: Bitwarden, 1Password, KeePassXC or the OpenSSH agent. Nothing secret is saved with this session. Approve the login in your password manager if it asks."
+msgstr "Signs in with a key from a running SSH agent: Bitwarden, 1Password, KeePassXC or the OpenSSH agent. Nothing secret is saved with this session. Approve the login in your password manager if it asks."
+
+msgid "Default app"
+msgstr "Default app"
+
+msgid "Default editor"
+msgstr "Default editor"
+
+msgid "Choose program…"
+msgstr "Choose program…"
+
+msgid "Recent connections"
+msgstr "Recent connections"
+
+msgid "Clear recents"
+msgstr "Clear recents"
+
+msgid "Remove from recents"
+msgstr "Remove from recents"
+
+msgid "Select all"
+msgstr "Select all"
+
+msgid "Clear selection"
+msgstr "Clear selection"
+
+msgid "Reconnect"
+msgstr "Reconnect"
+
+msgid "Disconnect"
+msgstr "Disconnect"
+
+msgid "Resolution"
+msgstr "Resolution"
+
+msgid "Session traffic"
+msgstr "Session traffic"
+
+msgid "Add tunnel"
+msgstr "Add tunnel"
+
+msgid "Bookmark this folder"
+msgstr "Bookmark this folder"
+
+msgid "Bookmarks and recent folders"
+msgstr "Bookmarks and recent folders"
+
+msgid "Click to sort, right-click to choose columns"
+msgstr "Click to sort, right-click to choose columns"
+
+msgid "Collapse SFTP"
+msgstr "Collapse SFTP"
+
+msgid "Copy checked items"
+msgstr "Copy checked items"
+
+msgid "Delete tunnel"
+msgstr "Delete tunnel"
+
+msgid "Download checked items"
+msgstr "Download checked items"
+
+msgid "Drag to dock SFTP"
+msgstr "Drag to dock SFTP"
+
+msgid "Dynamic port forwarding (SOCKS5)"
+msgstr "Dynamic port forwarding (SOCKS5)"
+
+msgid "Expand SFTP"
+msgstr "Expand SFTP"
+
+msgid "Files"
+msgstr "Files"
+
+msgid "Hide hidden files"
+msgstr "Hide hidden files"
+
+msgid "Hide local pane"
+msgstr "Hide local pane"
+
+msgid "Local folders, drives and bookmarks"
+msgstr "Local folders, drives and bookmarks"
+
+msgid "Local listen address"
+msgstr "Local listen address"
+
+msgid "Local port forwarding"
+msgstr "Local port forwarding"
+
+msgid "Local target host"
+msgstr "Local target host"
+
+msgid "More path actions"
+msgstr "More path actions"
+
+msgid "Move bookmark down"
+msgstr "Move bookmark down"
+
+msgid "Move bookmark up"
+msgstr "Move bookmark up"
+
+msgid "No tunnels"
+msgstr "No tunnels"
+
+msgid "Parent folder"
+msgstr "Parent folder"
+
+msgid "Paste and go"
+msgstr "Paste and go"
+
+msgid "Refresh local folder"
+msgstr "Refresh local folder"
+
+msgid "Refresh remote folder"
+msgstr "Refresh remote folder"
+
+msgid "Remote port forwarding"
+msgstr "Remote port forwarding"
+
+msgid "Remove bookmark"
+msgstr "Remove bookmark"
+
+msgid "Remove from this list"
+msgstr "Remove from this list"
+
+msgid "SFTP files"
+msgstr "SFTP files"
+
+msgid "SSH tunnels"
+msgstr "SSH tunnels"
+
+msgid "Save to this SSH session"
+msgstr "Save to this SSH session"
+
+msgid "Server listen address"
+msgstr "Server listen address"
+
+msgid "Server target host"
+msgstr "Server target host"
+
+msgid "Show hidden files"
+msgstr "Show hidden files"
+
+msgid "Show local and remote panes"
+msgstr "Show local and remote panes"
+
+msgid "Sort by this column"
+msgstr "Sort by this column"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Start automatically when connecting"
+msgstr "Start automatically when connecting"
+
+msgid "Start tunnel"
+msgstr "Start tunnel"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Stop tunnel"
+msgstr "Stop tunnel"
+
+msgid "Tunnels"
+msgstr "Tunnels"
+
+msgid "Upload a file or folder"
+msgstr "Upload a file or folder"
+
+msgid "Upload selected items to server"
+msgstr "Upload selected items to server"
+
+msgid "Close window"
+msgstr "Close window"
+
+msgid "Excluded from broadcast. Click to join."
+msgstr "Excluded from broadcast. Click to join."
+
+msgid "Included in broadcast. Click to exclude."
+msgstr "Included in broadcast. Click to exclude."
+
+msgid "Maximize"
+msgstr "Maximize"
+
+msgid "Minimize"
+msgstr "Minimize"
+
+msgid "Restore window"
+msgstr "Restore window"
+
+msgid "Close search"
+msgstr "Close search"
+
+msgid "Next match"
+msgstr "Next match"
+
+msgid "Previous match"
+msgstr "Previous match"
+
+msgid "SFTP not available"
+msgstr "SFTP not available"
+
+msgid "Collapse quick connect"
+msgstr "Collapse quick connect"
+
+msgid "Connected"
+msgstr "Connected"
+
+msgid "Connecting"
+msgstr "Connecting"
+
+msgid "Disconnected"
+msgstr "Disconnected"
+
+msgid "Merge panes"
+msgstr "Merge panes"
+
+msgid "New tab"
+msgstr "New tab"
+
+msgid "Filter names"
+msgstr "Filter names"
+
+msgid "Open in file manager"
+msgstr "Open in file manager"
+
+msgid "Add to favorites"
+msgstr "Add to favorites"
+
+msgid "All"
+msgstr "All"
+
+msgid "Choose a working folder separately"
+msgstr "Choose a working folder separately"
+
+msgid "Connect group"
+msgstr "Connect group"
+
+msgid "Even the cat found no matches"
+msgstr "Even the cat found no matches"
+
+msgid "Favorites"
+msgstr "Favorites"
+
+msgid "Manual order"
+msgstr "Manual order"
+
+msgid "Name, host, user, group, note…"
+msgstr "Name, host, user, group, note…"
+
+msgid "No recent sessions"
+msgstr "No recent sessions"
+
+msgid "Pin tab"
+msgstr "Pin tab"
+
+msgid "Recents"
+msgstr "Recents"
+
+msgid "Reconnect all disconnected"
+msgstr "Reconnect all disconnected"
+
+msgid "Remove from favorites"
+msgstr "Remove from favorites"
+
+msgid "Right-click a saved session to add it to favorites"
+msgstr "Right-click a saved session to add it to favorites"
+
+msgid "Select several sessions to connect"
+msgstr "Select several sessions to connect"
+
+msgid "Select"
+msgstr "Select"
+
+msgid "Sorted by host"
+msgstr "Sorted by host"
+
+msgid "Sorted by name"
+msgstr "Sorted by name"
+
+msgid "Unpin tab"
+msgstr "Unpin tab"

@@ -1,0 +1,31 @@
+Kimi Terminal 2.0.0
+Kimi Terminal 原生客户端基于开源项目 meatshell 二次开发。
+Based in part on MeatShell, Copyright MeatShell contributors.
+https://github.com/yituorou/meatshell/tree/214e01a3cd72cf34bc02f931a75bef9f1dec9df3
+Native desktop derived from this revision, with changes to session import,
+broadcast controls, SFTP transfers, configuration recovery, terminal rendering,
+cat-themed UI, Windows installation and offline behavior.
+MeatShell is offered under MIT OR Apache-2.0. MIT selected here.
+
+MIT License
+
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Built with Slint (https://slint.dev), software renderer by default.

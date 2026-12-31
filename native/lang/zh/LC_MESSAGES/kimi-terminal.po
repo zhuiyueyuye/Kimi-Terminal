@@ -1,0 +1,1066 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Kimi Terminal\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Not connected"
+msgstr "未连接"
+
+msgid "Save downloads to:"
+msgstr "下载保存到："
+
+msgid "(ask every time)"
+msgstr "（每次下载时询问）"
+
+msgid "Choose save path"
+msgstr "选择保存路径"
+
+msgid "Upload file"
+msgstr "上传文件"
+
+msgid "Upload folder"
+msgstr "上传文件夹"
+
+msgid "Open folder"
+msgstr "打开目录"
+
+msgid "Transfers"
+msgstr "传输记录"
+
+msgid "Clear"
+msgstr "清空"
+
+msgid "No transfers yet"
+msgstr "暂无传输记录"
+
+msgid "About"
+msgstr "关于"
+
+msgid "Transfers manager"
+msgstr "传输管理"
+
+msgid "Open source"
+msgstr "开源"
+
+msgid "Edit session"
+msgstr "编辑会话"
+
+msgid "New session"
+msgstr "新建会话"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Name (optional)"
+msgstr "名称（可选）"
+
+msgid "e.g. production web-01"
+msgstr "例如：生产环境 web-01"
+
+msgid "e.g. Production / Database"
+msgstr "例如：生产 / 数据库"
+
+msgid "Host / IP"
+msgstr "主机 / IP"
+
+msgid "Port"
+msgstr "端口"
+
+msgid "Username"
+msgstr "用户名"
+
+msgid "Prompted on connect if blank"
+msgstr "留空则连接时询问"
+
+msgid "Authentication"
+msgstr "认证方式"
+
+msgid "Password"
+msgstr "密码"
+
+msgid "Private key"
+msgstr "私钥"
+
+msgid "Keyboard-interactive"
+msgstr "键盘交互"
+
+msgid "Password / first answer"
+msgstr "密码 / 首次应答"
+
+msgid "Server prompts are shown during login; MFA / OTP prompts will ask again."
+msgstr "登录时会显示服务器提示；MFA / OTP 会再次询问。"
+
+msgid "Leave blank to keep the current password"
+msgstr "留空则不修改密码"
+
+msgid "Key passphrase"
+msgstr "私钥密码"
+
+msgid "Leave blank if the key isn't encrypted"
+msgstr "若私钥未加密则留空"
+
+msgid "Leave blank to keep the current passphrase"
+msgstr "留空则不修改私钥密码"
+
+msgid "Private key file"
+msgstr "私钥文件"
+
+msgid "Paste private key"
+msgstr "粘贴私钥"
+
+msgid "Private key content is encrypted before saving."
+msgstr "私钥内容会加密后保存。"
+
+msgid "Browse…"
+msgstr "浏览…"
+
+msgid "Pick the private key itself (not the .pub public key)"
+msgstr "选择私钥本身（不是 .pub 公钥文件）"
+
+msgid "Login"
+msgstr "登录"
+
+msgid "Remember for this session"
+msgstr "仅本次会话记住"
+
+msgid "Please enter a host / IP address."
+msgstr "请输入主机 / IP 地址。"
+
+msgid "Please enter a serial port."
+msgstr "请输入串口。"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Create"
+msgstr "创建"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "Test connection"
+msgstr "测试连接"
+
+msgid "Testing..."
+msgstr "测试中..."
+
+msgid "Connection OK"
+msgstr "连接正常"
+
+msgid "SFTP not connected"
+msgstr "SFTP 未连接"
+
+msgid "Upload"
+msgstr "上传"
+
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Modified"
+msgstr "修改时间"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Owner"
+msgstr "用户"
+
+msgid "Group"
+msgstr "用户组"
+
+msgid "Loading..."
+msgstr "加载中..."
+
+msgid "Empty directory"
+msgstr "目录为空"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "Open externally"
+msgstr "外部程序查看"
+
+msgid "Edit externally"
+msgstr "外部程序编辑"
+
+msgid "Rename"
+msgstr "重命名"
+
+msgid "Permissions"
+msgstr "权限"
+
+msgid "Copy path"
+msgstr "复制路径"
+
+msgid "Copy to session..."
+msgstr "复制到会话..."
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "New folder"
+msgstr "新建文件夹"
+
+msgid "New file"
+msgstr "新建文件"
+
+msgid "New name"
+msgstr "新名称"
+
+msgid "Octal mode, e.g. 755"
+msgstr "八进制权限,例如 755"
+
+msgid "Read-only"
+msgstr "只读"
+
+msgid "Modified"
+msgstr "已修改"
+
+msgid "View"
+msgstr "查看"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Duplicate"
+msgstr "复制副本"
+
+msgid "New group"
+msgstr "新建分组"
+
+msgid "Edit group"
+msgstr "编辑分组"
+
+msgid "Delete group"
+msgstr "删除分组"
+
+msgid "Group name"
+msgstr "分组名称"
+
+msgid "Move to"
+msgstr "移动到"
+
+msgid "Color"
+msgstr "颜色"
+
+msgid "No color"
+msgstr "无颜色"
+
+msgid "New subgroup"
+msgstr "新建子分组"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Paste"
+msgstr "粘贴"
+
+msgid "Clear buffer"
+msgstr "清空缓存"
+
+msgid "Find"
+msgstr "查找"
+
+msgid "Command"
+msgstr "命令"
+
+msgid "Quick commands"
+msgstr "快捷命令"
+
+msgid "No quick commands yet"
+msgstr "暂无快捷命令"
+
+msgid "Command parameters"
+msgstr "命令参数"
+
+msgid "Fill the fields the command asks for; a blank field stays as written."
+msgstr "填写命令需要的参数；留空的字段保持原样。"
+
+msgid "Value"
+msgstr "值"
+
+msgid "Loading..."
+msgstr "加载中..."
+
+msgid "Group (optional)"
+msgstr "分组（可选）"
+
+msgid "Rename group"
+msgstr "重命名分组"
+
+msgid "leave empty → default"
+msgstr "留空 → 默认分组"
+
+msgid "Manage…"
+msgstr "管理…"
+
+msgid "e.g. tail log"
+msgstr "例如：查看日志"
+
+msgid "Port forwarding"
+msgstr "端口转发"
+
+msgid "Advanced (encoding, proxy, tunnels, X11 forwarding)"
+msgstr "高级（字符集、代理、隧道、X11转发）"
+
+msgid "Terminal character encoding"
+msgstr "终端字符集"
+
+msgid "Use GBK for servers configured for GB2312 or GBK output."
+msgstr "远端使用 GB2312 或 GBK 输出时请选择 GBK。"
+
+msgid "Terminal type"
+msgstr "终端类型"
+
+msgid "Sent to the server as TERM. Try xterm if a program fails to start or shows garbled output."
+msgstr "作为 TERM 发送给服务器。若程序无法启动或显示乱码，可尝试 xterm。"
+
+msgid "Enable VT100 line drawing even in UTF-8 mode"
+msgstr "启用 VT100 线框绘制（即使 UTF-8 模式）"
+
+msgid "Show box-drawing output from servers that switch charsets (ESC(0, SO/SI) while staying in UTF-8, e.g. top or mc frames."
+msgstr "服务器在 UTF-8 模式下仍通过 ESC(0 或 SO/SI 切换字符集时（如 top、mc 的边框），正确显示线框图形。"
+
+msgid "Local (-L)"
+msgstr "本地 -L"
+
+msgid "Remote (-R)"
+msgstr "远程 -R"
+
+msgid "Dynamic (-D)"
+msgstr "动态 -D"
+
+msgid "Listen port"
+msgstr "监听端口"
+
+msgid "Target host"
+msgstr "目标主机"
+
+msgid "Target port"
+msgstr "目标端口"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "X11 forwarding"
+msgstr "X11转发"
+
+msgid "Enable X11 forwarding"
+msgstr "启用X11转发"
+
+msgid "DISPLAY"
+msgstr "DISPLAY"
+
+msgid ":0.0 (Leave blank to use environment variables)"
+msgstr ":0.0 (留空则使用环境变量)"
+
+msgid "XAUTHORITY"
+msgstr "XAUTHORITY"
+
+msgid ".Xauthority (Leave blank to use environment variables)"
+msgstr ".Xauthority (留空则使用环境变量)"
+
+msgid "Kimi Terminal — Rust + Slint SSH client"
+msgstr "Kimi Terminal — 基于 Rust 和 Slint 的 SSH 客户端"
+
+msgid "A lightweight and efficient Rust + Slint SSH client"
+msgstr "一个轻量、高效的 Rust + Slint SSH 客户端"
+
+msgid "Terminal"
+msgstr "终端"
+
+msgid "Open a terminal or AI agent"
+msgstr "打开终端或 AI 智能体"
+
+msgid "Customize…"
+msgstr "自定义…"
+
+msgid "AI agents"
+msgstr "AI 智能体"
+
+msgid "Quick connect"
+msgstr "快速连接"
+
+msgid "+ New session"
+msgstr "+ 新建会话"
+
+msgid "No sessions yet"
+msgstr "尚无会话"
+
+msgid "Use 'New session' (top-right) to add your first server"
+msgstr "点击右上角 “新建会话” 添加你的第一台服务器"
+
+msgid "Import ~/.ssh/config"
+msgstr "导入 ~/.ssh/config"
+
+msgid "Proxy (optional)"
+msgstr "代理（可选）"
+
+msgid "No proxy — use $ALL_PROXY or connect directly"
+msgstr "不使用代理 — 使用 $ALL_PROXY 或直接连接"
+
+msgid "Proxy address"
+msgstr "代理地址"
+
+msgid "Format: host:port  (with auth: user:pass@host:port)"
+msgstr "格式：host:port（带认证：user:pass@host:port）"
+
+msgid "Connection type"
+msgstr "连接类型"
+
+msgid "Serial"
+msgstr "串口"
+
+msgid "Serial port"
+msgstr "串口号"
+
+msgid "Baud rate"
+msgstr "波特率"
+
+msgid "Data bits / Stop bits / Parity"
+msgstr "数据位 / 停止位 / 校验位"
+
+msgid "Flow control"
+msgstr "流控"
+
+msgid "None"
+msgstr "无"
+
+msgid "Note (optional)"
+msgstr "备注（可选）"
+
+msgid "Anything to remember about this host"
+msgstr "记录这个主机的备注信息"
+
+msgid "Hardware"
+msgstr "硬件"
+
+msgid "Software"
+msgstr "软件"
+
+msgid "Confirm delete"
+msgstr "确认删除"
+
+msgid "Delete this item? This cannot be undone."
+msgstr "确定删除此项？此操作不可撤销。"
+
+msgid "Please confirm"
+msgstr "请确认"
+
+msgid "Confirm"
+msgstr "确认"
+
+msgid "Interactive login compatibility mode"
+msgstr "自动登录脚本兼容模式"
+
+msgid "SFTP privileges"
+msgstr "SFTP 权限"
+
+msgid "Login user (default)"
+msgstr "登录用户（默认）"
+
+msgid "Root, via sudo"
+msgstr "root（通过 sudo）"
+
+msgid "Custom SFTP server command"
+msgstr "自定义 SFTP 服务器命令"
+
+msgid "SFTP server command"
+msgstr "SFTP 服务器命令"
+
+msgid "The SFTP panel runs sftp-server through sudo, so it can read and write files only root can. Needs passwordless sudo, or the saved login password when sudo asks for one."
+msgstr "SFTP 面板通过 sudo 运行 sftp-server，可读写仅 root 有权限的文件。需要免密 sudo，或在 sudo 要求密码时使用已保存的登录密码。"
+
+msgid "Runs this command instead of the sftp subsystem; it must speak SFTP on stdin/stdout."
+msgstr "用此命令代替 sftp 子系统，命令须在标准输入/输出上提供 SFTP 服务。"
+
+msgid "The SFTP panel works as the user you log in with."
+msgstr "SFTP 面板以登录用户的身份工作。"
+
+msgid "For auto-login scripts or non-POSIX shells: skips shell hooks and remote monitoring while keeping SFTP available."
+msgstr "适用于自动登录脚本或非 POSIX shell：跳过 Shell 注入和远程监控，但保留 SFTP。"
+
+msgid "Split right"
+msgstr "向右拆分"
+
+msgid "Split down"
+msgstr "向下拆分"
+
+msgid "Close tab"
+msgstr "关闭标签页"
+
+msgid "Duplicate connection"
+msgstr "复制打开"
+
+msgid "Clear sort"
+msgstr "清除排序"
+
+msgid "Search by name or host..."
+msgstr "按名称或主机搜索..."
+
+msgid "No matching sessions"
+msgstr "没有匹配的会话"
+
+msgid "Clear search"
+msgstr "清除搜索"
+
+msgid "Session name"
+msgstr "会话名称"
+
+msgid "Leave empty to restore the default name"
+msgstr "留空则恢复默认名称"
+
+msgid "Login triggers"
+msgstr "登录触发器"
+
+msgid "Expected output"
+msgstr "期望输出"
+
+msgid "Response (leave blank to keep saved value)"
+msgstr "回复内容（留空则保留已保存的值）"
+
+msgid "Send Enter"
+msgstr "发送 Enter"
+
+msgid "Repeat"
+msgstr "重复触发"
+
+msgid "Add trigger"
+msgstr "添加触发器"
+
+msgid "When expected text appears, send the response automatically. Responses are stored encrypted."
+msgstr "出现期望文本时自动发送回复。回复内容会加密保存。"
+
+msgid "DOMAIN\\user or user@domain"
+msgstr "域名\\用户名 或 user@domain"
+
+msgid "Domain (optional)"
+msgstr "域（可选）"
+
+msgid "Use system RDP client (mstsc / FreeRDP)"
+msgstr "使用系统 RDP 客户端（mstsc / FreeRDP）"
+
+msgid "Open in Windows Remote Desktop (mstsc) on Windows or FreeRDP on Linux/macOS instead of the built-in tab."
+msgstr "在 Windows 上调用系统自带的远程桌面（mstsc），在 Linux/macOS 上调用 FreeRDP，而不使用内置标签页渲染。"
+
+
+
+
+
+msgid "Resolution"
+msgstr "分辨率"
+
+msgid "Full screen"
+msgstr "全屏"
+
+msgid "Custom"
+msgstr "自定义"
+
+msgid "Width"
+msgstr "宽度"
+
+msgid "Height"
+msgstr "高度"
+
+msgid "Remote desktop size. In full screen, Ctrl+Alt+Enter switches back to a window."
+msgstr "远端桌面的分辨率；全屏连接后按 Ctrl+Alt+Enter 可切回窗口。"
+
+msgid "Hide secret"
+msgstr "隐藏凭据"
+
+msgid "Show secret"
+msgstr "查看凭据"
+
+msgid "Jump chain (optional)"
+msgstr "跳板机链路（可选）"
+
+msgid "Local → hops below → target. First hop connects first."
+msgstr "本机 → 下列跳板机 → 目标。按实际连接顺序排列，第一项最先连接。"
+
+msgid "+ Add jump host"
+msgstr "+ 添加跳板机"
+
+msgid "Target"
+msgstr "目标"
+
+msgid "Move to hop"
+msgstr "移至跳板"
+
+msgid "Hop"
+msgstr "跳板"
+
+msgid "Allow MCP access to this session"
+msgstr "允许 MCP 访问此会话"
+
+msgid "Hidden from MCP clients: they cannot list, connect to, or route through this session. The CLI is unaffected."
+msgstr "对 MCP 客户端隐藏：无法列出、连接此会话，也无法将其作为跳板。CLI 不受影响。"
+
+msgid "Unavailable"
+msgstr "不可用"
+
+msgid "Session log"
+msgstr "会话日志"
+
+msgid "Follow global"
+msgstr "跟随全局"
+
+msgid "Always record"
+msgstr "始终记录"
+
+msgid "Never record"
+msgstr "从不记录"
+
+msgid "Saves this session's terminal output as timestamped plain text. Keystrokes are not recorded. The folder is set in Settings → Session log."
+msgstr "将此会话的终端输出保存为带时间戳的纯文本，不记录按键。日志目录在「设置 → 会话日志」中设置。"
+
+msgid "Discard unsaved changes?"
+msgstr "放弃未保存的修改？"
+
+msgid "This file has unsaved changes. Close without saving?"
+msgstr "此文件有未保存的修改。确定不保存并关闭吗？"
+
+msgid "Discard and close"
+msgstr "放弃并关闭"
+
+msgid "Enter a new password"
+msgstr "输入新密码"
+
+msgid "Enter a key passphrase"
+msgstr "输入私钥口令"
+
+msgid "Save session"
+msgstr "保存会话"
+
+msgid "Create session"
+msgstr "创建会话"
+
+msgid "Bookmarks"
+msgstr "书签"
+
+msgid "None yet. Click ☆ to bookmark the current folder."
+msgstr "暂无书签，点击 ☆ 收藏当前目录。"
+
+msgid "Recent"
+msgstr "最近访问"
+
+msgid "Folders you open will show up here."
+msgstr "打开过的目录会显示在这里。"
+
+msgid "Clear recent"
+msgstr "清除最近访问"
+
+msgid "Add to session list"
+msgstr "加入会话列表"
+
+msgid "Optional, typed at the login prompt"
+msgstr "可选，在登录提示时自动输入"
+
+msgid "Optional, typed at the password prompt"
+msgstr "可选，在密码提示时自动输入"
+
+msgid "Kimi Terminal answers the device's first login and password prompts with these. Leave them blank to type them yourself."
+msgstr "Kimi Terminal 会用这些信息自动回应设备首次出现的登录和密码提示。留空则由你手动输入。"
+
+msgid "Open"
+msgstr "打开"
+
+msgid "Split view"
+msgstr "双栏"
+
+msgid "Upload to server"
+msgstr "上传到服务器"
+
+msgid "Upload checked items"
+msgstr "上传选中项"
+
+msgid "Download to local folder"
+msgstr "下载到本地文件夹"
+
+msgid "Download checked to local folder"
+msgstr "下载选中项到本地文件夹"
+
+msgid "Selected items"
+msgstr "选中项"
+
+msgid "FreeRDP server compatibility (Linux / macOS)"
+msgstr "FreeRDP 服务器兼容设置（Linux / macOS）"
+
+msgid "Legacy TLS (security level 0; less secure)"
+msgstr "旧版 TLS（安全等级 0，安全性较低）"
+
+msgid "Administrative session (/admin)"
+msgstr "管理会话（/admin）"
+
+msgid "Smart sizing (scale fixed resolution)"
+msgstr "智能缩放（缩放固定分辨率）"
+
+msgid "Certificate policy"
+msgstr "证书策略"
+
+msgid "Ignore certificate (less secure)"
+msgstr "忽略证书（安全性较低）"
+
+msgid "Trust on first use"
+msgstr "首次连接时信任"
+
+msgid "Reject untrusted"
+msgstr "拒绝不受信任的证书"
+
+msgid "Network profile"
+msgstr "网络类型"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Fast broadband"
+msgstr "高速宽带"
+
+msgid "Slow broadband"
+msgstr "低速宽带"
+
+msgid "Redirect sound"
+msgstr "重定向声音"
+
+msgid "Clipboard sharing"
+msgstr "共享剪贴板"
+
+msgid "Graphics acceleration (GFX)"
+msgstr "图形加速（GFX）"
+
+msgid "Advanced FreeRDP arguments"
+msgstr "高级 FreeRDP 参数"
+
+msgid "One argument per line. Chinese aliases or native English FreeRDP options."
+msgstr "每行一个参数。可用中文别名或 FreeRDP 原生英文参数。"
+
+msgid "Examples: 网络=局域网, 音频=开, /bpp:24, /drive:资料,/tmp/中文路径"
+msgstr "示例：网络=局域网、音频=开、/bpp:24、/drive:资料,/tmp/中文路径"
+
+msgid "Preview FreeRDP arguments"
+msgstr "预览 FreeRDP 参数"
+
+msgid "Aliases: network/网络, sound/音频, microphone/麦克风, printer/打印机, bpp/色深, drive/共享目录"
+msgstr "别名：network/网络、sound/音频、microphone/麦克风、printer/打印机、bpp/色深、drive/共享目录"
+
+msgid "Do not put passwords or tokens in advanced arguments. They are stored and visible in the process list."
+msgstr "不要在高级参数中填写密码或令牌；参数会保存并显示在进程列表中。"
+
+msgid "Delete checked items"
+msgstr "删除选中项"
+
+msgid "No results"
+msgstr "无结果"
+
+msgid "Stop session log"
+msgstr "停止记录会话日志"
+
+msgid "Start session log..."
+msgstr "开始记录会话日志..."
+
+msgid "Filter names"
+msgstr "筛选名称"
+msgid "Open in file manager"
+msgstr "打开所在文件夹"
+
+
+msgid "Right-click copy or paste"
+msgstr "右键复制或粘贴"
+
+msgid "Saved credential"
+msgstr "已保存的认证"
+
+msgid "This session logs in with the saved credential above. Change its username or password in Settings › Credentials; every session that uses it follows."
+msgstr "此会话使用上面选择的已保存认证登录。在 设置 › 认证管理 中修改用户名或密码，所有使用它的会话都会同步更新。"
+
+
+msgid "SSH agent"
+msgstr "SSH Agent"
+
+msgid "Signs in with a key from a running SSH agent: Bitwarden, 1Password, KeePassXC or the OpenSSH agent. Nothing secret is saved with this session. Approve the login in your password manager if it asks."
+msgstr "使用正在运行的 SSH Agent（Bitwarden、1Password、KeePassXC 或 OpenSSH Agent）中的密钥登录，此会话不保存任何密码或私钥。如密码管理器弹出确认，请批准登录。"
+
+msgid "Default app"
+msgstr "系统默认程序"
+
+msgid "Default editor"
+msgstr "默认编辑器"
+
+msgid "Choose program…"
+msgstr "选择程序…"
+
+msgid "Recent connections"
+msgstr "最近连接"
+
+msgid "Clear recents"
+msgstr "清除最近连接"
+
+msgid "Remove from recents"
+msgstr "从最近连接中移除"
+
+msgid "Select all"
+msgstr "全选"
+
+msgid "Clear selection"
+msgstr "取消全选"
+
+msgid "Reconnect"
+msgstr "重新连接"
+
+msgid "Disconnect"
+msgstr "断开连接"
+
+msgid "Resolution"
+msgstr "分辨率"
+
+msgid "Session traffic"
+msgstr "会话带宽"
+
+msgid "Add tunnel"
+msgstr "添加 SSH 隧道"
+
+msgid "Bookmark this folder"
+msgstr "收藏当前目录"
+
+msgid "Bookmarks and recent folders"
+msgstr "书签和最近访问的目录"
+
+msgid "Click to sort, right-click to choose columns"
+msgstr "点击排序，右键选择显示的列"
+
+msgid "Collapse SFTP"
+msgstr "收起 SFTP 面板"
+
+msgid "Copy checked items"
+msgstr "复制选中项"
+
+msgid "Delete tunnel"
+msgstr "删除隧道"
+
+msgid "Download checked items"
+msgstr "下载选中项"
+
+msgid "Drag to dock SFTP"
+msgstr "拖动以调整 SFTP 停靠位置"
+
+msgid "Dynamic port forwarding (SOCKS5)"
+msgstr "动态端口转发（SOCKS5）"
+
+msgid "Expand SFTP"
+msgstr "展开 SFTP 面板"
+
+msgid "Files"
+msgstr "文件"
+
+msgid "Hide hidden files"
+msgstr "不显示隐藏文件"
+
+msgid "Hide local pane"
+msgstr "隐藏本地面板"
+
+msgid "Local folders, drives and bookmarks"
+msgstr "本地目录、磁盘和书签"
+
+msgid "Local listen address"
+msgstr "本地监听地址"
+
+msgid "Local port forwarding"
+msgstr "本地端口转发"
+
+msgid "Local target host"
+msgstr "本地目标主机"
+
+msgid "More path actions"
+msgstr "更多路径操作"
+
+msgid "Move bookmark down"
+msgstr "下移书签"
+
+msgid "Move bookmark up"
+msgstr "上移书签"
+
+msgid "No tunnels"
+msgstr "暂无隧道"
+
+msgid "Parent folder"
+msgstr "返回上级目录"
+
+msgid "Paste and go"
+msgstr "粘贴路径并跳转"
+
+msgid "Refresh local folder"
+msgstr "刷新本地目录"
+
+msgid "Refresh remote folder"
+msgstr "刷新远程目录"
+
+msgid "Remote port forwarding"
+msgstr "远程端口转发"
+
+msgid "Remove bookmark"
+msgstr "取消收藏"
+
+msgid "Remove from this list"
+msgstr "从列表中移除"
+
+msgid "SFTP files"
+msgstr "SFTP 文件管理"
+
+msgid "SSH tunnels"
+msgstr "SSH 隧道"
+
+msgid "Save to this SSH session"
+msgstr "保存到当前 SSH 会话"
+
+msgid "Server listen address"
+msgstr "服务器监听地址"
+
+msgid "Server target host"
+msgstr "服务器目标主机"
+
+msgid "Show hidden files"
+msgstr "显示隐藏文件"
+
+msgid "Show local and remote panes"
+msgstr "同时显示本地和远程目录"
+
+msgid "Sort by this column"
+msgstr "按此列排序"
+
+msgid "Start"
+msgstr "启动"
+
+msgid "Start automatically when connecting"
+msgstr "连接时自动启动"
+
+msgid "Start tunnel"
+msgstr "启动隧道"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stop tunnel"
+msgstr "停止隧道"
+
+msgid "Tunnels"
+msgstr "隧道"
+
+msgid "Upload a file or folder"
+msgstr "上传文件或文件夹"
+
+msgid "Upload selected items to server"
+msgstr "上传选中项到服务器"
+
+msgid "Close window"
+msgstr "关闭窗口"
+
+msgid "Excluded from broadcast. Click to join."
+msgstr "当前会话已排除，点击加入广播"
+
+msgid "Included in broadcast. Click to exclude."
+msgstr "当前会话参与广播，点击排除"
+
+msgid "Maximize"
+msgstr "最大化"
+
+msgid "Minimize"
+msgstr "最小化"
+
+msgid "Restore window"
+msgstr "还原窗口"
+
+msgid "Close search"
+msgstr "关闭搜索"
+
+msgid "Next match"
+msgstr "下一个匹配项"
+
+msgid "Previous match"
+msgstr "上一个匹配项"
+
+msgid "SFTP not available"
+msgstr "当前会话不支持 SFTP"
+
+msgid "Collapse quick connect"
+msgstr "收起快速连接"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Connecting"
+msgstr "正在连接"
+
+msgid "Disconnected"
+msgstr "已断开"
+
+msgid "Merge panes"
+msgstr "合并分屏"
+
+msgid "New tab"
+msgstr "新建标签页"
+
+msgid "Add to favorites"
+msgstr "加入常用"
+
+msgid "All"
+msgstr "全部"
+
+msgid "Choose a working folder separately"
+msgstr "需要单独选择工作目录"
+
+msgid "Connect group"
+msgstr "连接整个分组"
+
+msgid "Even the cat found no matches"
+msgstr "本耄翻遍了，也没找到"
+
+msgid "Favorites"
+msgstr "常用"
+
+msgid "Manual order"
+msgstr "手动排序"
+
+msgid "Name, host, user, group, note…"
+msgstr "名称、主机、用户、分组、备注…"
+
+msgid "No recent sessions"
+msgstr "还没有最近连接"
+
+msgid "Pin tab"
+msgstr "固定标签页"
+
+msgid "Recents"
+msgstr "最近"
+
+msgid "Reconnect all disconnected"
+msgstr "重连所有已断开会话"
+
+msgid "Remove from favorites"
+msgstr "移出常用"
+
+msgid "Right-click a saved session to add it to favorites"
+msgstr "右键点击已保存的会话，可将它加入常用"
+
+msgid "Select several sessions to connect"
+msgstr "选择多个会话并一起连接"
+
+msgid "Select"
+msgstr "多选"
+
+msgid "Sorted by host"
+msgstr "按主机排序"
+
+msgid "Sorted by name"
+msgstr "按名称排序"
+
+msgid "Unpin tab"
+msgstr "取消固定"

@@ -1,0 +1,172 @@
+import { ScrollView, CheckBox } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { GhostButton, PrimaryButton, HintArea, PawTrail } from "widgets.slint";
+
+export struct BroadcastMember {
+    id: string,
+    label: string,
+    heading: bool,
+    included: bool,
+}
+
+// Only connected terminal tabs are listed. Selection actions are immediate;
+// leaving the panel never rewrites the membership chosen by the user.
+export component BroadcastPanel inherits Rectangle {
+    in property <bool> lang-en;
+    in property <[BroadcastMember]> members;
+    in property <int> count;
+    in property <int> total;
+    in property <string> current;
+    in-out property <bool> guard;
+    in property <string> error;
+    callback select(string, string);
+    callback toggle(string);
+    callback guard-changed(bool);
+    callback close-panel();
+    background: Theme.popup-bg;
+    border-radius: Theme.radius-lg;
+    border-width: 1px;
+    border-color: Theme.border-strong;
+    drop-shadow-blur: 22px;
+    drop-shadow-color: #00000080;
+
+    VerticalLayout {
+        padding: 18px; spacing: 10px;
+        HorizontalLayout {
+            height: 26px; spacing: 8px;
+            Text {
+                text: root.lang-en ? "Broadcast input" : "广播输入";
+                font-size: Theme.fs-lg; font-weight: 700;
+                color: Theme.text-primary; vertical-alignment: center;
+            }
+            Rectangle {
+                width: 82px; border-radius: 13px;
+                background: Theme.dark ? #163949 : #e0f4ff;
+                Text {
+                    text: root.count + " / " + root.total;
+                    font-size: Theme.fs-sm; font-weight: 600;
+                    horizontal-alignment: center; vertical-alignment: center;
+                    color: Theme.dark ? #80ddff : #075b83;
+                }
+            }
+            Rectangle {
+                min-width: 0px; preferred-width: 0px; horizontal-stretch: 1;
+                if parent.width >= 84px : PawTrail {
+                    x: parent.width - self.width;
+                    y: (parent.height - self.height) / 2;
+                }
+            }
+        }
+        Text {
+            text: root.lang-en ? "Typing in a checked tab reaches all checked terminals in this window."
+                : "在勾选的终端中键入时，本窗口所有勾选的终端都会收到输入。";
+            color: Theme.text-secondary; font-size: Theme.fs-sm;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: start; spacing: 8px;
+            GhostButton { text: root.lang-en ? "Select all" : "全选"; clicked => { root.select("all", ""); } }
+            GhostButton { text: root.lang-en ? "Invert" : "反选"; clicked => { root.select("invert", ""); } }
+            GhostButton { text: root.lang-en ? "Clear all" : "取消全部"; clicked => { root.select("none", ""); } }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            border-width: 1px; border-color: Theme.border-subtle;
+            border-radius: Theme.radius-sm; clip: true;
+            if root.total == 0 : Text {
+                text: root.lang-en ? "No connected terminals" : "暂无已连接的终端";
+                color: Theme.text-muted; font-size: Theme.fs-sm;
+                horizontal-alignment: center; vertical-alignment: center;
+            }
+            ScrollView {
+                x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px;
+                VerticalLayout {
+                    for m in root.members : Rectangle {
+                        height: max(34px, Theme.fs-md + 14px);
+                        background: m.heading ? Theme.popup-bg-alt : (row-touch.has-hover ? Theme.bg-hover : transparent);
+                        HorizontalLayout {
+                            padding-left: 10px; padding-right: 12px; spacing: 9px;
+                            if !m.heading : Rectangle {
+                                width: 16px; height: 16px;
+                                border-radius: 4px; border-width: 1px;
+                                border-color: m.included ? Theme.accent : Theme.border-strong;
+                                background: m.included ? Theme.accent : transparent;
+                                if m.included : Text {
+                                    text: "\u{E5CA}"; font-family: "Material Icons"; font-size: 14px;
+                                    color: white; horizontal-alignment: center; vertical-alignment: center;
+                                }
+                            }
+                            Text {
+                                text: m.label;
+                                vertical-alignment: center; horizontal-stretch: 1;
+                                overflow: elide; min-width: 0px;
+                                font-weight: m.heading ? 600 : 400;
+                                font-size: m.heading ? Theme.fs-xs : Theme.fs-md;
+                                color: m.heading ? Theme.text-secondary : Theme.text-primary;
+                            }
+                            if m.heading || m.id == root.current : Text {
+                                text: m.heading ? (root.lang-en ? "Only this group" : "仅此分组")
+                                    : (root.lang-en ? "Current" : "当前");
+                                vertical-alignment: center; color: Theme.accent;
+                                font-size: Theme.fs-sm; font-weight: 600;
+                            }
+                        }
+                        row-touch := HintArea {
+                            hint: m.heading ? m.label + (root.lang-en ? " · Include subgroups" : " · 包含子分组") : m.label;
+                            mouse-cursor: pointer;
+                            clicked => {
+                                if m.heading { root.select("group", m.id); }
+                                else { root.toggle(m.id); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        CheckBox {
+            text: root.lang-en ? "Confirm high-risk commands before broadcasting Enter" : "广播高风险命令时二次确认";
+            checked <=> root.guard;
+            toggled => { root.guard-changed(self.checked); }
+        }
+        Text {
+            text: root.error != "" ? root.error : (root.lang-en
+                ? "Checks visible commands such as rm and shutdown on Return. Hidden or delayed output can be missed."
+                : "按回车时识别已显示的删除、关机等命令。未回显或延迟回显的命令可能无法识别。");
+            wrap: word-wrap; color: root.error != "" ? Theme.danger : Theme.text-muted; font-size: Theme.fs-xs;
+        }
+        HorizontalLayout {
+            alignment: end;
+            PrimaryButton { text: root.lang-en ? "Done" : "完成"; clicked => { root.close-panel(); } }
+        }
+    }
+}
+
+export component BroadcastReview inherits Rectangle {
+    in property <bool> lang-en;
+    in property <int> count;
+    callback decide(bool);
+    background: Theme.popup-bg;
+    border-radius: Theme.radius-lg;
+    border-width: 1px;
+    border-color: Theme.border-strong;
+    drop-shadow-blur: 22px;
+    drop-shadow-color: #00000080;
+    VerticalLayout {
+        padding: 20px; spacing: 12px;
+        Text {
+            text: root.lang-en ? "Confirm broadcast" : "检测到高风险命令";
+            font-size: Theme.fs-lg; font-weight: 700; color: Theme.text-primary;
+        }
+        Text {
+            text: root.lang-en ? "Send Enter to " + root.count + " terminals? Cancelling leaves typed commands in place."
+                : "即将向 " + root.count + " 个终端发送回车。取消只拦截这次回车，已输入的内容会保留。";
+            wrap: word-wrap; font-size: Theme.fs-md; color: Theme.text-secondary;
+            vertical-stretch: 1; vertical-alignment: center;
+        }
+        HorizontalLayout {
+            alignment: end; spacing: 10px;
+            GhostButton { text: root.lang-en ? "Cancel" : "取消"; clicked => { root.decide(false); } }
+            PrimaryButton { text: root.lang-en ? "Send Enter" : "确认广播回车"; clicked => { root.decide(true); } }
+        }
+    }
+}

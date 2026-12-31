@@ -1,0 +1,83 @@
+[
+  {
+    "pattern": "(?:\\bhttps?:\\/\\/\\[[0-9A-Fa-f:.]+\\](?::\\d+)?(?:[/?#][^\\s<>\"'`]*)?(?<![.,;:!?\\)}])|\\b(?:https?:\\/\\/|www\\.)[^\\s<>\"'`]+(?<![.,;:!?\\])}]))",
+    "note": "https://example.com",
+    "regex": true,
+    "case_sensitive": false,
+    "whole_line": false,
+    "color": "#6C9BCA",
+    "enabled": true
+  },
+  {
+    "pattern": "(?<![\\w:.-])([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}(?![\\w:.-])",
+    "note": "MAC 00:11:22:33:44:55",
+    "regex": true,
+    "case_sensitive": false,
+    "whole_line": false,
+    "color": "2",
+    "enabled": true
+  },
+  {
+    "pattern": "(?<![\\w:.])(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,7}:|(?:[0-9A-Fa-f]{1,4}:){1,6}:[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,5}(?::[0-9A-Fa-f]{1,4}){1,2}|(?:[0-9A-Fa-f]{1,4}:){1,4}(?::[0-9A-Fa-f]{1,4}){1,3}|(?:[0-9A-Fa-f]{1,4}:){1,3}(?::[0-9A-Fa-f]{1,4}){1,4}|(?:[0-9A-Fa-f]{1,4}:){1,2}(?::[0-9A-Fa-f]{1,4}){1,5}|[0-9A-Fa-f]{1,4}:(?::[0-9A-Fa-f]{1,4}){1,6}|::(?:[0-9A-Fa-f]{1,4}:){0,6}[0-9A-Fa-f]{1,4})(?![\\w:.])",
+    "note": "IPv6 2001:db8::1",
+    "regex": true,
+    "case_sensitive": false,
+    "whole_line": false,
+    "color": "5",
+    "enabled": true
+  },
+  {
+    "pattern": "(?<![\\w.])(?<!\\bver\\s)(?<!\\bversion\\s)(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?![\\w.])",
+    "note": "IPv4 192.168.1.1",
+    "regex": true,
+    "case_sensitive": false,
+    "whole_line": false,
+    "color": "5",
+    "enabled": true
+  },
+  {
+    "pattern": "\\b(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])\\b",
+    "note": "日期 2026-12-24",
+    "regex": true,
+    "case_sensitive": false,
+    "whole_line": false,
+    "color": "162",
+    "enabled": true
+  },
+  {
+    "pattern": "\\b(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\b",
+    "note": "时间 17:30:59",
+    "regex": true,
+    "case_sensitive": false,
+    "whole_line": false,
+    "color": "#E231D3",
+    "enabled": true
+  },
+  {
+    "pattern": "\\b(error|err|failed|no|critical|crit|fatal|exception|traceback|panic|abort|segfault|coredump|SIGSEGV)\\b",
+    "note": "error / failed / fatal / panic",
+    "regex": true,
+    "case_sensitive": false,
+    "whole_line": false,
+    "color": "#C41E3A",
+    "enabled": true
+  },
+  {
+    "pattern": "\\b(?i:debug|trace|verbose|diagnostic|tracing|warn(?:ing)?|deprecated|deprecation|caution|alert|attention)\\b",
+    "note": "DEBUG / WARN / alert",
+    "regex": true,
+    "case_sensitive": false,
+    "whole_line": false,
+    "color": "#F57C00",
+    "enabled": true
+  },
+  {
+    "pattern": "\\b(start(?:ed|ing)?|begin(?:ning)?|enabl(?:e|ed|ing)?|creat(?:e|ed|ing)?|open|active|activated|success(?:ful(?:ly)?)?|true|ok|up|run|running|deployed|unlocked|info)\\b",
+    "note": "success / ok / running / info",
+    "regex": true,
+    "case_sensitive": false,
+    "whole_line": false,
+    "color": "6",
+    "enabled": true
+  }
+]

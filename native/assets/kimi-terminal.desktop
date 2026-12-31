@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=kimi-terminal
+GenericName=SSH Client
+Comment=Lightweight Rust + Slint SSH/SFTP client
+Comment[zh_CN]=轻量级 Rust + Slint SSH/SFTP 客户端
+Exec=kimi-terminal
+Icon=kimi-terminal
+Terminal=false
+# Network is the single freedesktop main category; the remaining category is
+# an additional hint. Multiple main categories can make GNOME app-grid
+# indexing inconsistent on Ubuntu 26.04.
+Categories=Network;TerminalEmulator;
+Keywords=ssh;sftp;terminal;shell;
+StartupNotify=true
+StartupWMClass=kimi-terminal
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New Window
+Name[zh_CN]=新建窗口
+Exec=kimi-terminal --new-window

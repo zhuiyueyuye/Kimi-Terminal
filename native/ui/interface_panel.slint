@@ -1,0 +1,3663 @@
+// Interface settings content (#23 follow-up).
+//
+// Embedded panel (not a window): it lives inside AppWindow's modal overlay, so
+// the settings can't be dragged out of the parent and block input while open —
+// while keeping the clean, minimal "label-left · control-right" design.
+// Typography is fixed (literal px in the chrome) so it stays compact regardless
+// of the global UI scale; only the font-preview reflects the real terminal size.
+
+import { Theme } from "theme.slint";
+import { ComboBox, Slider, ScrollView, LineEdit } from "std-widgets.slint";
+import { LabeledInput, PrimaryButton, GhostButton, PawMark } from "widgets.slint";
+
+export struct OutputRuleItem {
+    note: string,
+    pattern: string,
+    regex: bool,
+    case-sensitive: bool,
+    whole-line: bool,
+    color: string,
+    enabled: bool,
+}
+
+
+export struct WslProfileInfo {
+    id: string,
+    name: string,
+    distribution: string,
+    directory: string,
+}
+
+// One colour theme preset in Settings › Wallpaper & theme. `swatch` is the
+// dot shown next to the name.
+export struct ColorThemeItem {
+    id: string,
+    name-en: string,
+    name-zh: string,
+    swatch: color,
+}
+
+// One terminal colour scheme in Settings › Terminal colours. `ansi` holds the
+// 16 ANSI colours; `selection` is already adjusted to stay readable.
+export struct TermSchemeItem {
+    id: string,
+    name: string,
+    subtitle: string,
+    dark: bool,
+    imported: bool,
+    bg: color,
+    fg: color,
+    cursor: color,
+    selection: color,
+    ansi: [color],
+}
+
+// Live preview of a terminal scheme: a fake prompt and log line in the
+// scheme's colours, a selection sample, and the 16 ANSI swatches.
+component SchemePreview inherits Rectangle {
+    in property <TermSchemeItem> item;
+    in property <bool> lang-en;
+    height: 150px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: Theme.border-subtle;
+    background: root.item.bg;
+    clip: true;
+    VerticalLayout {
+        padding: 12px;
+        padding-top: 10px;
+        spacing: 5px;
+        HorizontalLayout {
+            spacing: 6px;
+            for c in [#ff5f57, #febc2e, #28c840] : VerticalLayout {
+                alignment: center;
+                Rectangle { width: 9px; height: 9px; border-radius: 4.5px; background: c; }
+            }
+            Rectangle { width: 4px; }
+            Text { text: root.item.name; color: root.item.fg; font-size: 12px * Theme.panel-font;
+                   font-weight: 700; vertical-alignment: center; }
+            Text { text: root.item.subtitle; color: root.item.ansi[8]; font-size: 11px * Theme.panel-font;
+                   vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+            Rectangle {
+                width: tag.preferred-width + 12px; height: 18px; border-radius: 9px;
+                background: root.item.fg.with-alpha(0.12);
+                tag := Text {
+                    text: root.item.dark ? (root.lang-en ? "Dark" : "深色") : (root.lang-en ? "Light" : "浅色");
+                    color: root.item.fg; font-size: 10px * Theme.panel-font;
+                    horizontal-alignment: center; vertical-alignment: center;
+                }
+            }
+        }
+        Rectangle { height: 2px; }
+        HorizontalLayout {
+            alignment: start;
+            Text { text: "root@Kimi Terminal"; color: root.item.ansi[2]; font-weight: 700;
+                   font-family: Theme.term-font-family; font-size: 12px; }
+            Text { text: ":"; color: root.item.fg; font-family: Theme.term-font-family; font-size: 12px; }
+            Text { text: "~/workspace"; color: root.item.ansi[4]; font-weight: 700;
+                   font-family: Theme.term-font-family; font-size: 12px; }
+            Text { text: "$ git status && "; color: root.item.fg; font-family: Theme.term-font-family; font-size: 12px; }
+            Rectangle {
+                background: root.item.selection;
+                width: sel.preferred-width;
+                sel := Text { text: "cargo test"; color: root.item.fg;
+                              font-family: Theme.term-font-family; font-size: 12px; }
+            }
+            Rectangle { width: 4px; }
+            Rectangle { width: 7px; background: root.item.cursor; }
+        }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 10px;
+            Text { text: "[INFO] ready"; color: root.item.ansi[6]; font-family: Theme.term-font-family; font-size: 12px; }
+            Text { text: "✔ 42 passed"; color: root.item.ansi[2]; font-family: Theme.term-font-family; font-size: 12px; }
+            Text { text: "⚠ 1 warning"; color: root.item.ansi[3]; font-family: Theme.term-font-family; font-size: 12px; }
+            Text { text: "✖ 0 errors"; color: root.item.ansi[1]; font-family: Theme.term-font-family; font-size: 12px; }
+            Text { text: "#TrueColor"; color: root.item.ansi[5]; font-family: Theme.term-font-family; font-size: 12px; }
+        }
+        Rectangle { vertical-stretch: 1; }
+        HorizontalLayout {
+            spacing: 3px;
+            for i in 8 : Rectangle { height: 11px; border-radius: 2px; background: root.item.ansi[i];
+                                     border-width: 1px; border-color: root.item.fg.with-alpha(0.10); }
+        }
+        HorizontalLayout {
+            spacing: 3px;
+            for i in 8 : Rectangle { height: 11px; border-radius: 2px; background: root.item.ansi[i + 8];
+                                     border-width: 1px; border-color: root.item.fg.with-alpha(0.10); }
+        }
+    }
+}
+
+// One row of the scheme list: mini terminal thumbnail, name + source, the
+// dark/light tag, "in use" badge, and a delete button for imported schemes.
+component SchemeRow inherits Rectangle {
+    in property <TermSchemeItem> item;
+    in property <bool> current;
+    in property <bool> lang-en;
+    callback clicked();
+    callback remove();
+    height: 50px;
+    border-radius: 6px;
+    border-width: root.current ? 1px : 0px;
+    border-color: Theme.accent;
+    background: root.current ? Theme.select-wash(0.10) : (ta.has-hover ? Theme.bg-hover : transparent);
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 62px; height: 36px; border-radius: 4px;
+                background: root.item.bg;
+                border-width: 1px; border-color: Theme.border-subtle;
+                Text { x: 6px; y: 3px; text: ">_"; color: root.item.fg;
+                       font-family: Theme.term-font-family; font-size: 10px; font-weight: 700; }
+                Rectangle { x: 22px; y: 7px; width: 6px; height: 9px; background: root.item.cursor; }
+                HorizontalLayout {
+                    x: 6px; y: 23px; width: parent.width - 12px; height: 7px;
+                    spacing: 2px;
+                    for i in 6 : Rectangle { border-radius: 1px; background: root.item.ansi[i + 1]; }
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                Text { text: root.item.name; color: Theme.text-primary; font-size: 13px * Theme.panel-font;
+                       font-weight: root.current ? 700 : 400; overflow: elide; }
+                Rectangle {
+                    width: chip.preferred-width + 10px; height: 16px; border-radius: 4px;
+                    background: Theme.bg-elevated;
+                    chip := Text {
+                        text: root.item.dark ? (root.lang-en ? "Dark" : "深色") : (root.lang-en ? "Light" : "浅色");
+                        color: Theme.text-muted; font-size: 10px * Theme.panel-font;
+                        horizontal-alignment: center; vertical-alignment: center;
+                    }
+                }
+            }
+            Text { text: root.item.subtitle; color: Theme.text-muted; font-size: 11px * Theme.panel-font; overflow: elide; }
+        }
+        if root.current : VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: in-use.preferred-width + 24px; height: 22px; border-radius: 11px;
+                background: Theme.accent;
+                HorizontalLayout {
+                    padding-left: 8px; spacing: 3px; alignment: start;
+                    Text { text: "\u{E5CA}"; font-family: "Material Icons"; color: white;
+                           font-size: 12px; vertical-alignment: center; }
+                    in-use := Text { text: root.lang-en ? "In use" : "当前使用"; color: white;
+                                     font-size: 11px * Theme.panel-font; vertical-alignment: center; }
+                }
+            }
+        }
+        if root.item.imported : VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 26px; height: 26px; border-radius: 5px;
+                background: del-ta.has-hover ? Theme.bg-active : transparent;
+                del-ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.remove(); }
+                }
+                Text { text: "\u{E872}"; font-family: "Material Icons";
+                       color: del-ta.has-hover ? Theme.danger : Theme.text-muted; font-size: 16px;
+                       width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; }
+            }
+        }
+    }
+}
+
+// Dark / light mode switch above the scheme picker.
+component ModeChip inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <string> value;
+    in property <bool> selected;
+    callback clicked();
+    height: 30px;
+    width: chip-row.preferred-width + 20px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: root.selected ? Theme.accent : Theme.border-subtle;
+    background: root.selected ? Theme.select-wash(0.12) : (ta.has-hover ? Theme.bg-hover : transparent);
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    chip-row := HorizontalLayout {
+        padding-left: 10px;
+        spacing: 6px;
+        alignment: start;
+        Text { text: root.icon; font-family: "Material Icons"; font-size: 14px;
+               color: root.selected ? Theme.accent : Theme.text-secondary; vertical-alignment: center; }
+        Text { text: root.label; font-size: 12px * Theme.panel-font;
+               color: root.selected ? Theme.text-primary : Theme.text-secondary; vertical-alignment: center; }
+        Text { text: "· " + root.value; font-size: 12px * Theme.panel-font; color: Theme.text-muted;
+               vertical-alignment: center; overflow: elide; max-width: 150px; }
+    }
+}
+
+// Folders recorded for one agent launcher by the working-folder popup.
+export struct AgentFolderRecordInfo {
+    id: string,
+    name: string,
+    directories: [string],
+}
+
+// A user-defined agent launcher (#427).
+export struct CustomAgentInfo {
+    id: string,
+    name: string,
+    command: string,
+    directory: string,
+}
+
+// A user-defined local shell in Settings › Local shells (#538).
+export struct CustomShellInfo {
+    id: string,
+    name: string,
+    program: string,
+    args: string,
+    directory: string,
+}
+
+// A built-in or detected shell / agent CLI in Settings (#612). The user can
+// edit it or remove it (`hidden`); `edited` marks a changed one.
+export struct BuiltinLauncherInfo {
+    id: string,
+    name: string,
+    detail: string,
+    hidden: bool,
+    edited: bool,
+}
+
+// One built-in or detected launcher in Settings (#612): edit or remove it,
+// or restore it once removed. A removed one stays listed, greyed out.
+component BuiltinLauncherRow inherits Rectangle {
+    in property <BuiltinLauncherInfo> item;
+    in property <bool> lang-en;
+    callback edit();
+    callback set-hidden(bool);
+    height: 54px;
+    border-radius: Theme.radius-sm;
+    background: Theme.bg-elevated;
+    HorizontalLayout {
+        padding-left: 10px; padding-right: 8px; spacing: 8px;
+        VerticalLayout {
+            horizontal-stretch: 1; alignment: center;
+            Text {
+                text: root.item.name
+                    + (root.item.edited ? (root.lang-en ? "  ·  edited" : "  ·  已修改") : "")
+                    + (root.item.hidden ? (root.lang-en ? "  ·  removed" : "  ·  已删除") : "");
+                color: root.item.hidden ? Theme.text-muted : Theme.text-primary;
+                font-size: 13px * Theme.panel-font;
+                overflow: elide;
+            }
+            Text {
+                text: root.item.detail;
+                color: Theme.text-muted; font-size: 11px * Theme.panel-font; overflow: elide;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing: 8px;
+                if !root.item.hidden : GhostButton {
+                    text: root.lang-en ? "Edit" : "编辑";
+                    clicked => { root.edit(); }
+                }
+                if !root.item.hidden : GhostButton {
+                    text: root.lang-en ? "Remove" : "删除";
+                    clicked => { root.set-hidden(true); }
+                }
+                if root.item.hidden : GhostButton {
+                    text: root.lang-en ? "Restore" : "恢复";
+                    clicked => { root.set-hidden(false); }
+                }
+            }
+        }
+    }
+}
+
+// A saved SSH login in Settings › Credentials (#526). Secrets never leave Rust.
+export struct CredentialInfo {
+    id: string,
+    name: string,
+    summary: string,   // "root · password"
+    usage: int,        // sessions that log in with it
+}
+
+// One choice of the credential form's authentication selector.
+component AuthChoice inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected;
+    callback clicked();
+    height: 30px;
+    horizontal-stretch: 1;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: root.selected ? Theme.accent : Theme.border-subtle;
+    background: root.selected ? Theme.select-wash(0.12) : (auth-ta.has-hover ? Theme.bg-hover : Theme.bg-elevated);
+    auth-ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    Text {
+        text: root.label;
+        color: root.selected ? Theme.text-primary : Theme.text-secondary;
+        font-size: 12px * Theme.panel-font;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// One left-nav row (icon + label).
+component NavItem inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <bool> active;
+    callback clicked();
+    height: 30px;
+    border-radius: 6px;
+    background: root.active ? Theme.bg-active : (ta.has-hover ? Theme.bg-hover : transparent);
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        spacing: 9px;
+        Text { text: root.icon; font-family: "Material Icons";
+               color: root.active ? Theme.text-primary : Theme.text-secondary;
+               font-size: 15px * Theme.panel-font; vertical-alignment: center; }
+        nav-label := Text {
+            text: root.label;
+            color: root.active ? Theme.text-primary : Theme.text-secondary;
+            font-size: 13px * Theme.panel-font; vertical-alignment: center; horizontal-stretch: 1;
+            if root.active && nav-label.width >= nav-label.preferred-width + 32px : PawMark {
+                size: 14px;
+                x: parent.width - self.width - 9px;
+                y: (parent.height - self.height) / 2;
+            }
+        }
+    }
+}
+
+// One settings-search result (Rust fills these from an index of this file).
+export struct SettingsHit {
+    page: string,        // ifd-page id to open
+    page-title: string,  // nav title, in the current language
+    label: string,       // row / section / page label
+    detail: string,      // row description ("" if none)
+    focus: string,       // row or section to scroll to + highlight ("" = top)
+}
+
+// Search matches both section headings and individual settings on long pages.
+global SettingsFocus {
+    in-out property <string> label;
+    in-out property <int> request;
+    in-out property <length> target-y;
+    in-out property <int> reported;
+}
+
+// A non-interactive marker at the top of each heading or row.
+component SearchAnchor inherits Rectangle {
+    in property <bool> matched;
+    property <int> handled-request: -1;
+    x: 0px; y: 0px; width: 0px; height: 0px;
+    Timer {
+        // A short delay so the freshly opened page has its final layout.
+        interval: 40ms;
+        running: root.matched && root.handled-request != SettingsFocus.request;
+        triggered => {
+            root.handled-request = SettingsFocus.request;
+            SettingsFocus.target-y = root.absolute-position.y;
+            SettingsFocus.reported = SettingsFocus.request;
+        }
+    }
+}
+
+// Small muted group heading (字体 / 预览 / SFTP …).
+component SectionHeader inherits Text {
+    font-size: 11px * Theme.panel-font;
+    font-weight: 700;
+    property <bool> search-hit: SettingsFocus.label != "" && root.text == SettingsFocus.label;
+    color: root.search-hit ? Theme.accent : Theme.text-muted;
+    vertical-alignment: center;
+    SearchAnchor { matched: root.search-hit; }
+}
+
+// A settings row: label (+ optional description) on the left, a control slot on
+// the right via @children. Right-aligned and vertically centered.
+component SettingRow inherits Rectangle {
+    in property <string> label;
+    in property <string> desc;
+    in property <bool> show-divider: true;
+    // Settings search: highlight + scroll into view when this row was opened.
+    property <bool> search-hit: SettingsFocus.label != "" && root.label == SettingsFocus.label;
+    SearchAnchor { matched: root.search-hit; }
+    // Drawn a little wider than the row so the text isn't flush with its edge.
+    Rectangle {
+        x: -8px;
+        width: parent.width + 16px;
+        height: parent.height;
+        border-radius: 6px;
+        background: root.search-hit ? Theme.select-wash(0.16) : transparent;
+        animate background { duration: 250ms; }
+    }
+    VerticalLayout {
+        HorizontalLayout {
+            spacing: 14px;
+            padding-top: 9px;
+            padding-bottom: 9px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 3px;
+                Text { text: root.label; font-size: 13px * Theme.panel-font; color: Theme.text-primary; }
+                if root.desc != "" : Text { text: root.desc; font-size: 11px * Theme.panel-font;
+                       color: Theme.text-muted; wrap: word-wrap; }
+            }
+            VerticalLayout {
+                alignment: center;
+                @children
+            }
+        }
+        if root.show-divider : Rectangle { height: 1px; background: Theme.border-subtle; }
+    }
+}
+
+// iOS-style toggle switch. Display-only `on` (driven by the parent); a tap emits
+// the intended new value so the parent owns the state (avoids Slint's
+// binding-break-on-self-assign gotcha).
+component Switch inherits Rectangle {
+    in property <bool> on;
+    callback toggled(bool);
+    width: 38px;
+    height: 22px;
+    border-radius: 11px;
+    background: root.on ? Theme.accent : Theme.bg-active;
+    animate background { duration: 120ms; }
+    Rectangle {
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        y: 3px;
+        x: root.on ? parent.width - self.width - 3px : 3px;
+        background: white;
+        animate x { duration: 120ms; easing: ease-out; }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.toggled(!root.on); }
+    }
+}
+
+// [- value +] stepper. Display-only `value`; emits the clamped new value.
+component Stepper inherits Rectangle {
+    in property <int> value;
+    in property <int> minimum: 0;
+    in property <int> maximum: 100;
+    in property <int> step: 1;
+    in property <string> unit;
+    callback changed(int);
+    width: 112px;
+    height: 26px;
+    border-radius: 6px;
+    background: Theme.bg-elevated;
+    border-width: 1px;
+    border-color: Theme.border-subtle;
+    clip: true;
+    HorizontalLayout {
+        Rectangle {
+            width: 30px;
+            background: minus-ta.has-hover ? Theme.bg-hover : transparent;
+            minus-ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.changed(max(root.minimum, root.value - root.step)); }
+            }
+            Text { text: "\u{E15B}"; font-family: "Material Icons"; font-size: 14px * Theme.panel-font;
+                   color: Theme.text-secondary; horizontal-alignment: center; vertical-alignment: center; }
+        }
+        Rectangle { width: 1px; background: Theme.border-subtle; }
+        Text { text: root.value + root.unit; horizontal-stretch: 1;
+               font-size: 12px * Theme.panel-font; color: Theme.text-primary;
+               horizontal-alignment: center; vertical-alignment: center; }
+        Rectangle { width: 1px; background: Theme.border-subtle; }
+        Rectangle {
+            width: 30px;
+            background: plus-ta.has-hover ? Theme.bg-hover : transparent;
+            plus-ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.changed(min(root.maximum, root.value + root.step)); }
+            }
+            Text { text: "\u{E145}"; font-family: "Material Icons"; font-size: 14px * Theme.panel-font;
+                   color: Theme.text-secondary; horizontal-alignment: center; vertical-alignment: center; }
+        }
+    }
+}
+
+// Compact cursor-shape choice with a live visual sample (#275).
+component CursorStyleButton inherits Rectangle {
+    in property <string> label;
+    in property <string> cursor-kind;
+    in property <bool> selected;
+    callback clicked();
+    width: 74px;
+    height: 30px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: root.selected ? Theme.accent : Theme.border-subtle;
+    background: root.selected ? Theme.bg-active : (cursor-ta.has-hover ? Theme.bg-hover : Theme.bg-elevated);
+    cursor-ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        padding-left: 7px;
+        padding-right: 7px;
+        spacing: 6px;
+        alignment: center;
+        Rectangle {
+            width: 14px;
+            height: 100%;
+            background: transparent;
+            Rectangle {
+                y: (parent.height - self.height) / 2;
+                width: 14px;
+                height: 18px;
+                background: Theme.term-bg;
+                Rectangle {
+                    x: 2px;
+                    y: root.cursor-kind == "underline" ? parent.height - 3px : 2px;
+                    width: root.cursor-kind == "bar" ? 2px : 10px;
+                    height: root.cursor-kind == "underline" ? 2px : 14px;
+                    background: Theme.term-fg;
+                }
+            }
+        }
+        Text {
+            text: root.label;
+            color: root.selected ? Theme.text-primary : Theme.text-secondary;
+            font-size: 11px * Theme.panel-font;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component CursorPaletteSwatch inherits Rectangle {
+    in property <string> hex;
+    in property <color> swatch-color;
+    in property <bool> selected;
+    callback chosen(string);
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    border-width: root.selected ? 2px : 1px;
+    border-color: root.selected ? Theme.accent : Theme.border-strong;
+    background: root.swatch-color;
+    swatch-ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.chosen(root.hex); }
+    }
+}
+
+// Hex RGB editor with a live swatch. Incomplete/invalid input remains editable
+// but is marked red and is not applied or persisted.
+component CursorColorInput inherits Rectangle {
+    in-out property <string> value;
+    in property <color> preview-color;
+    property <bool> valid: true;
+    callback apply-color(string) -> bool;
+    width: 160px;
+    height: 30px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: root.valid ? Theme.border-subtle : #e05252;
+    background: Theme.bg-elevated;
+    Rectangle {
+        x: 7px;
+        y: 6px;
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: Theme.border-strong;
+        background: root.preview-color;
+        color-button := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { color-picker.show(); }
+        }
+    }
+    color-input := TextInput {
+        x: 34px;
+        width: parent.width - 41px;
+        height: parent.height;
+        text <=> root.value;
+        color: Theme.text-primary;
+        font-family: Theme.term-font-family;
+        font-size: 12px * Theme.panel-font;
+        vertical-alignment: center;
+        single-line: true;
+        changed text => { root.valid = root.apply-color(self.text); }
+    }
+    color-picker := PopupWindow {
+        x: parent.width - self.width;
+        y: parent.height + 4px;
+        width: 210px;
+        height: 160px;
+        Rectangle {
+            background: Theme.popup-bg;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Theme.border-strong;
+            drop-shadow-blur: 12px;
+            drop-shadow-color: #00000060;
+            VerticalLayout {
+                padding: 10px;
+                spacing: 7px;
+                Text {
+                    text: root.value;
+                    color: Theme.text-secondary;
+                    font-family: Theme.term-font-family;
+                    font-size: 11px * Theme.panel-font;
+                    vertical-alignment: center;
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    CursorPaletteSwatch { hex: "#D4D4D4"; swatch-color: #D4D4D4; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#FFFFFF"; swatch-color: #FFFFFF; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#FF5252"; swatch-color: #FF5252; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#FF9800"; swatch-color: #FF9800; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#FFD740"; swatch-color: #FFD740; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#69F0AE"; swatch-color: #69F0AE; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    CursorPaletteSwatch { hex: "#00E676"; swatch-color: #00E676; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#00E5FF"; swatch-color: #00E5FF; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#40C4FF"; swatch-color: #40C4FF; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#448AFF"; swatch-color: #448AFF; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#7C4DFF"; swatch-color: #7C4DFF; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#E040FB"; swatch-color: #E040FB; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    CursorPaletteSwatch { hex: "#F48FB1"; swatch-color: #F48FB1; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#FF8A65"; swatch-color: #FF8A65; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#FFF176"; swatch-color: #FFF176; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#A5D6A7"; swatch-color: #A5D6A7; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#80CBC4"; swatch-color: #80CBC4; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#90CAF9"; swatch-color: #90CAF9; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    CursorPaletteSwatch { hex: "#B39DDB"; swatch-color: #B39DDB; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#CE93D8"; swatch-color: #CE93D8; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#BCAAA4"; swatch-color: #BCAAA4; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#9E9E9E"; swatch-color: #9E9E9E; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#607D8B"; swatch-color: #607D8B; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                    CursorPaletteSwatch { hex: "#2D2D2F"; swatch-color: #2D2D2F; selected: root.value == self.hex; chosen(v) => { if root.apply-color(v) { root.value = v; root.valid = true; color-picker.close(); } } }
+                }
+            }
+        }
+    }
+}
+
+// Colour dot used by the colour theme picker.
+component ThemeDot inherits Rectangle {
+    in property <color> swatch;
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    background: root.swatch;
+    border-width: 1px;
+    border-color: Theme.border-strong;
+}
+
+// Colour theme dropdown: the current theme's dot + name, opening a list of
+// presets with a check on the selected one.
+component ColorThemePicker inherits Rectangle {
+    in property <[ColorThemeItem]> items;
+    in property <string> current;
+    in property <bool> lang-en;
+    callback selected(string);
+    height: 30px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: picker-ta.has-hover ? Theme.border-strong : Theme.border-subtle;
+    background: Theme.bg-elevated;
+
+    picker-ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { theme-list.show(); }
+    }
+    // The current theme's row; all rows are stacked and only the match shows.
+    for item in root.items : Rectangle {
+        x: 0; y: 0;
+        width: parent.width - 26px;
+        height: parent.height;
+        visible: item.id == root.current;
+        HorizontalLayout {
+            padding-left: 10px;
+            spacing: 8px;
+            alignment: start;
+            VerticalLayout { alignment: center; ThemeDot { swatch: item.swatch; } }
+            Text {
+                text: root.lang-en ? item.name-en : item.name-zh;
+                color: Theme.text-primary;
+                font-size: 12px * Theme.panel-font;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+    }
+    Text {
+        x: parent.width - 24px;
+        width: 18px;
+        height: parent.height;
+        text: "\u{E5CF}"; // expand_more
+        font-family: "Material Icons";
+        font-size: 16px * Theme.panel-font;
+        color: Theme.text-secondary;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+
+    theme-list := PopupWindow {
+        x: 0;
+        y: root.height + 4px;
+        width: root.width;
+        height: min(root.items.length * 28px + 10px, 360px);
+        Rectangle {
+            background: Theme.popup-bg;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Theme.border-strong;
+            drop-shadow-blur: 12px;
+            drop-shadow-color: #00000060;
+            ScrollView {
+                content-width: self.visible-width;
+                content-height: list.preferred-height;
+                list := VerticalLayout {
+                    padding: 5px;
+                    spacing: 0;
+                    for item in root.items : Rectangle {
+                        height: 28px;
+                        border-radius: 5px;
+                        background: item.id == root.current
+                            ? Theme.bg-active
+                            : (row-ta.has-hover ? Theme.bg-hover : transparent);
+                        row-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.selected(item.id);
+                                theme-list.close();
+                            }
+                        }
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            padding-right: 8px;
+                            spacing: 8px;
+                            VerticalLayout { alignment: center; ThemeDot { swatch: item.swatch; } }
+                            Text {
+                                text: root.lang-en ? item.name-en : item.name-zh;
+                                color: Theme.text-primary;
+                                font-size: 12px * Theme.panel-font;
+                                vertical-alignment: center;
+                                horizontal-stretch: 1;
+                            }
+                            Text {
+                                text: item.id == root.current ? "\u{E5CA}" : ""; // check
+                                font-family: "Material Icons";
+                                font-size: 15px * Theme.panel-font;
+                                color: Theme.text-primary;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// A macOS-style wallpaper thumbnail: a rounded, clipped preview (passed via
+// @children) with a selection ring + check badge. The label sits below it in
+// the page, not inside.
+component WallpaperSwatch inherits Rectangle {
+    in property <bool> selected;
+    callback clicked();
+    width: 120px;
+    height: 74px;
+    border-radius: 8px;
+    border-width: root.selected ? 3px : 1px;
+    border-color: root.selected ? Theme.accent : Theme.border-strong;
+    clip: true;
+    @children
+    if root.selected : Rectangle {
+        x: parent.width - self.width - 5px;
+        y: 5px;
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: Theme.accent;
+        Text {
+            text: "\u{E5CA}"; // check
+            font-family: "Material Icons"; color: white; font-size: 13px * Theme.panel-font;
+            width: 100%; height: 100%;
+            horizontal-alignment: center; vertical-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// The settings content (nav + pages). Embedded in AppWindow's modal overlay.
+export component InterfacePanel inherits Rectangle {
+    in property <bool> lang-en;
+    in property <bool> is-windows;
+    // Light / dark preference (#646): "system" follows the OS appearance,
+    // "light" / "dark" pin one.
+    in-out property <string> theme-pref: "dark";
+    callback set-theme-pref(string);
+    in-out property <string> renderer-mode: "software";
+    in property <[string]> term-fonts;
+    in property <string> term-font-family;
+    in property <length> term-font-size;
+    in-out property <float> terminal-line-spacing: 1.0;
+    in-out property <bool> term-font-bold;
+    in-out property <string> term-cursor-style: "block";
+    in-out property <string> term-cursor-color-hex: "#D4D4D4";
+    in property <color> term-cursor-color: #D4D4D4;
+    in-out property <bool> output-highlight-enabled;
+    in-out property <bool> json-format-output: true;
+    in-out property <string> output-highlight-preset;
+    in property <[OutputRuleItem]> output-highlight-rules;
+    in-out property <string> output-highlight-rule-status;
+    in property <float> ui-scale;
+    in-out property <bool> sftp-follow-cd;
+    in-out property <bool> editor-embedded;
+    // Settings › SFTP › External editor (#553); empty = OS default app.
+    in-out property <string> external-editor;
+    in-out property <string> external-editor-args;
+    in property <bool> is-mac;
+    in-out property <bool> auto-collapse-home: true;
+    callback set-auto-collapse-home(bool);
+    in-out property <bool> collapse-sftp-default;
+    in-out property <bool> sync-upload-enabled;
+    // Backup & restore (#604). Rust fills the inventory / preview text.
+    in-out property <bool> backup-connections: true;
+    in-out property <bool> backup-credentials: true;
+    in-out property <bool> backup-quick: true;
+    in-out property <bool> backup-prefs: true;
+    in-out property <bool> backup-secrets: false;
+    in-out property <string> backup-passphrase;
+    in-out property <string> backup-passphrase2;
+    in-out property <string> backup-inventory;
+    in-out property <string> backup-status;
+    in-out property <bool> backup-busy;
+    in-out property <bool> restore-loaded;
+    in-out property <bool> restore-locked;
+    in-out property <string> restore-passphrase;
+    in-out property <string> restore-preview;
+    in-out property <int> restore-conflicts;
+    in-out property <bool> restore-overwrite;
+    property <bool> restore-confirming: false;
+    in-out property <bool> download-always-ask;
+    in-out property <bool> download-resume;
+    in-out property <bool> session-log-enabled;
+    in property <string> session-log-dir;
+    in property <bool> session-log-dir-custom;
+    in-out property <bool> paste-confirm-enabled: true;
+    in-out property <bool> right-click-copy: false;
+    in-out property <bool> osc52-clipboard: true;   // #605
+    in-out property <bool> extra-paste-shortcuts-enabled: true;
+    in-out property <bool> prompt-hint-enabled: true;
+    // SSH keepalive (Settings › Connection, #515).
+    in-out property <bool> ssh-keepalive-enabled: true;
+    in-out property <int> ssh-keepalive-interval: 30;
+    in-out property <int> ssh-keepalive-max: 3;
+    in-out property <bool> zen-mode: false;
+    in-out property <bool> welcome-as-sidebar;
+    in-out property <bool> quick-commands-as-sidebar;
+    in-out property <bool> mcp-enabled: true;
+    in-out property <bool> mcp-use-saved-credentials: true;
+    in-out property <bool> mcp-allow-commands: true;
+    in-out property <bool> mcp-allow-file-transfers: true;
+    // #614: elevation stays off until the user opts in; auditing starts on.
+    in-out property <bool> mcp-allow-sudo: false;
+    in-out property <bool> mcp-audit-enabled: true;
+    // Ready-to-paste MCP client entry with this executable's path (Rust).
+    in property <string> mcp-config-json;
+    callback copy-text(string);
+    property <bool> mcp-json-copied: false;
+    // Background opacity shared by every page/window (0 = wallpaper fully
+    // visible, 1 = fully covered); the slider below shows it as transparency.
+    in-out property <float> wallpaper-overlay;
+    // Pin dialogs/menus/editors to an opaque surface over a wallpaper.
+    in-out property <bool> opaque-popups;
+    callback set-opaque-popups(bool);
+    // Panel layout style: false = rounded floating cards with gaps, true =
+    // square flush panels divided by 1px lines.
+    in property <bool> flat-panels;
+    callback set-flat-panels(bool);
+    // Active wallpaper id: "" / "builtin:light" / "builtin:dark" / a file path.
+    in property <string> current-wallpaper;
+    in property <string> custom-wallpaper-name;   // basename for the file row
+    // Colour theme presets + immersive colours (Wallpaper & theme page).
+    in property <[ColorThemeItem]> color-themes;
+    in property <string> color-theme: "default";
+    in-out property <string> color-theme-custom: "#4A90E2";
+    in property <bool> immersive-colors: true;
+    in property <bool> wallpaper-frost: false;     // display mode: frosted glass (true) / transparency
+    callback set-color-theme(string);
+    callback set-color-theme-custom(string) -> bool;
+    // Terminal colours page: one scheme for dark mode, one for light.
+    in property <[TermSchemeItem]> term-schemes;
+    in property <TermSchemeItem> term-scheme-preview;
+    in property <bool> term-scheme-slot-dark: true;
+    in property <string> term-scheme-query;
+    in property <string> term-scheme-dark-id: "default";
+    in property <string> term-scheme-light-id: "default";
+    in property <string> term-scheme-dark-name;
+    in property <string> term-scheme-light-name;
+    in property <string> term-scheme-status;
+    callback set-term-scheme(bool, string);
+    callback term-scheme-filter(bool, string);
+    callback import-term-scheme(bool);
+    callback remove-term-scheme(string);
+    callback set-immersive-colors(bool);
+    callback set-wallpaper-frost(bool);
+    in property <[WslProfileInfo]> wsl-profiles;
+    in-out property <string> wsl-new-name: "WSL";
+    in-out property <string> wsl-new-distribution;
+    in-out property <string> wsl-new-directory: "~";
+
+    // Page shown when the panel opens; "agents" when opened from the tab
+    // bar's launch menu (#427).
+    in property <string> start-page: "font";
+    property <string> ifd-page: root.start-page;
+    changed ifd-page => { settings-scroll.content-y = 0; }
+
+    // --- Settings search ----------------------------------------------------
+    // Rust searches an index built from this file (labels, descriptions,
+    // section headers, option text — both languages).
+    callback search-settings(string /* query */, bool /* lang-en */) -> [SettingsHit];
+    property <string> settings-query;
+    property <[SettingsHit]> settings-hits;
+    function run-settings-search(q: string) {
+        root.settings-query = q;
+        root.settings-hits = q == "" ? [] : root.search-settings(q, root.lang-en);
+    }
+    function open-settings-hit(h: SettingsHit) {
+        search-box.text = "";
+        root.run-settings-search("");
+        root.ifd-page = h.page;
+        settings-scroll.content-y = 0;
+        SettingsFocus.request += 1;
+        SettingsFocus.label = h.focus;
+    }
+    // Place the matching row or section ~24px below the top.
+    property <int> focus-reported: SettingsFocus.reported;
+    changed focus-reported => {
+        let delta = SettingsFocus.target-y - settings-scroll.absolute-position.y - 24px;
+        settings-scroll.content-y = max(
+            min(0px, settings-scroll.content-y - delta),
+            min(0px, settings-scroll.visible-height - settings-scroll.content-height));
+    }
+    // Fade the highlight out after a moment.
+    Timer {
+        interval: 2200ms;
+        running: SettingsFocus.label != "";
+        triggered => { SettingsFocus.label = ""; }
+    }
+    in property <[CustomAgentInfo]> custom-agents;
+    // Folder every agent launcher starts in (#629). Empty = the user's home,
+    // which is what a shell opens in on its own.
+    in property <string> agent-directory;
+    // Folders the launch popup recorded per agent; the same store feeds the
+    // popup, so pruning here updates the popup and vice versa.
+    in property <[AgentFolderRecordInfo]> agent-folder-records;
+    in-out property <string> agent-new-name;
+    in-out property <string> agent-new-command;
+    in-out property <string> agent-new-directory;
+    // Settings › Local shells (#533, #538).
+    in property <[CustomShellInfo]> custom-shells;
+    // Built-in and detected launchers, editable (#612). `*-edit-id` is the
+    // launcher in the form ("" while adding); `*-edit-builtin` marks a
+    // built-in one, whose blank fields mean "the default".
+    in property <[BuiltinLauncherInfo]> builtin-shells;
+    in property <[BuiltinLauncherInfo]> builtin-agents;
+    in-out property <string> shell-edit-id;
+    in-out property <bool> shell-edit-builtin;
+    in-out property <string> agent-edit-id;
+    in-out property <bool> agent-edit-builtin;
+    in property <bool> launchers-scanning;
+    in-out property <string> shell-new-name;
+    in-out property <string> shell-new-program;
+    in-out property <string> shell-new-args;
+    in-out property <string> shell-new-directory;
+    // Settings › Credentials (#526). `cred-edit-id` is "" while adding.
+    in property <[CredentialInfo]> credentials;
+    in-out property <string> cred-edit-id;
+    in-out property <string> cred-new-name;
+    in-out property <string> cred-new-user;
+    in-out property <string> cred-new-auth: "password";
+    in-out property <string> cred-new-password;
+    in-out property <string> cred-new-key-path;
+    in-out property <string> cred-status;
+    property <string> cred-confirm-remove;
+    property <string> new-rule-pattern;
+    property <string> new-rule-note;
+    property <int> editing-rule: -1;
+    function reset-editor() {
+        root.new-rule-note = "";
+        root.new-rule-pattern = "";
+        root.new-rule-color = "red";
+        root.new-rule-regex = false;
+        root.new-rule-case-sensitive = false;
+        root.new-rule-whole-line = false;
+        root.editing-rule = -1;
+        root.output-highlight-rule-status = "";
+    }
+    property <bool> new-rule-regex;
+    property <bool> new-rule-case-sensitive;
+    property <bool> new-rule-whole-line;
+    property <string> new-rule-color: "red";
+    property <bool> renderer-restart-required;
+    property <bool> wp-is-custom:
+        root.current-wallpaper != "" && root.current-wallpaper != "builtin:light"
+        && root.current-wallpaper != "builtin:dark" && root.current-wallpaper != "builtin:tech"
+        && root.current-wallpaper != "builtin:miku" && root.current-wallpaper != "builtin:ms";
+
+    callback set-term-font(string);
+    callback set-term-font-size(int);
+    callback set-terminal-line-spacing(float);
+    callback set-term-font-bold(bool);
+    callback set-term-cursor-style(string);
+    callback set-term-cursor-color(string) -> bool;
+    callback set-output-highlight(bool, string);
+    callback set-json-format-output(bool);
+    callback add-output-highlight-rule(string, bool, bool, bool, string, string, int) -> bool;
+    callback remove-output-highlight-rule(int);
+    callback set-output-highlight-rule-enabled(int, bool);
+    callback set-ui-scale(int);
+    callback set-panel-font(int);   // settings-panel font scale, percent
+    callback set-renderer-mode(string);
+    callback set-sftp-follow-cd(bool);
+    callback set-editor-embedded(bool);
+    callback set-external-editor(string /* program */, string /* args */);
+    callback pick-external-editor();
+    callback set-collapse-sftp-default(bool);
+    callback set-sync-upload-enabled(bool);
+    callback backup-page-opened();
+    callback backup-export-file();
+    callback restore-open-file();
+    callback restore-unlock();
+    callback restore-apply(bool);
+    callback restore-cancel();
+    callback set-download-always-ask(bool);
+    callback set-download-resume(bool);
+    callback set-session-log-enabled(bool);
+    callback pick-session-log-dir();
+    callback reset-session-log-dir();
+    callback open-session-log-dir();
+    callback set-paste-confirm-enabled(bool);
+    callback set-right-click-copy(bool);
+    callback set-osc52-clipboard(bool);
+    callback set-extra-paste-shortcuts-enabled(bool);
+    callback set-prompt-hint-enabled(bool);
+    callback set-ssh-keepalive(bool /* enabled */, int /* interval s */, int /* max missed */);
+    callback set-zen-mode(bool);
+    callback set-welcome-as-sidebar(bool);
+    callback set-quick-commands-as-sidebar(bool);
+    callback set-mcp-permissions(bool, bool, bool, bool, bool, bool);
+    callback persist-wallpaper-overlay(float);   // save the overlay opacity
+    callback set-wallpaper(string);    // none / builtin selection
+    callback pick-wallpaper-file();    // open the OS file dialog (Rust)
+    callback add-wsl-profile(string, string, string);
+    callback remove-wsl-profile(string);
+    callback pick-wsl-directory();
+    callback add-custom-agent(string /* name */, string /* command */, string /* directory */);
+    callback remove-custom-agent(string /* id */);
+    callback pick-agent-directory();
+    callback pick-agent-default-directory();
+    callback clear-agent-default-directory();
+    callback remove-agent-folder-record(string /* id */, string /* directory */);
+    callback clear-agent-folder-records(string /* id */);
+    callback add-custom-shell(string /* name */, string /* program */, string /* args */, string /* directory */);
+    callback remove-custom-shell(string /* id */);
+    // #612: any launcher (built-in, detected or custom) into its form; save
+    // the form over a launcher; remove / restore a built-in one; and forget
+    // every change of a page ("shells" | "agents") and detect again.
+    callback edit-launcher(string /* id */);
+    callback update-shell(string /* id */, string /* name */, string /* program */, string /* args */, string /* directory */);
+    callback update-agent(string /* id */, string /* name */, string /* command */, string /* directory */);
+    callback set-launcher-hidden(string /* id */, bool /* hidden */);
+    callback reset-launchers(string /* kind */);
+    callback pick-shell-program();
+    callback pick-shell-directory();
+    callback save-credential(string /* id */, string /* name */, string /* user */,
+        string /* auth */, string /* password */, string /* key path */);
+    callback edit-credential(string /* id */);
+    callback cancel-credential-edit();
+    callback remove-credential(string /* id */);
+    callback pick-credential-key();
+
+    HorizontalLayout {
+        // --- Left nav ------------------------------------------------------
+        Rectangle {
+            width: 168px;
+            // Transparent so the whole dialog is one frosted layer (the card's
+            // bg-panel); a 1px divider keeps the nav/content separation (items 6/7).
+            background: transparent;
+            Rectangle {
+                x: parent.width - 1px; width: 1px; height: parent.height;
+                background: Theme.border-subtle;
+            }
+            // Settings search box (searches every page; see search-settings).
+            search-box := LineEdit {
+                x: 10px;
+                y: 10px;
+                width: parent.width - 21px;
+                height: 30px;
+                font-size: 12px * Theme.panel-font;
+                placeholder-text: root.lang-en ? "Search settings…" : "搜索设置…";
+                edited(text) => { root.run-settings-search(text); }
+                // Enter opens the top result.
+                accepted(text) => {
+                    if (root.settings-hits.length > 0) {
+                        root.open-settings-hit(root.settings-hits[0]);
+                    }
+                }
+            }
+            if root.settings-query != "" : Rectangle {
+                // Clear (×) inside the box's right edge.
+                x: search-box.x + search-box.width - 26px;
+                y: search-box.y + 4px;
+                width: 22px;
+                height: 22px;
+                border-radius: 11px;
+                background: clear-ta.has-hover ? Theme.bg-hover : transparent;
+                Text {
+                    text: "\u{E5CD}";
+                    font-family: "Material Icons";
+                    font-size: 14px;
+                    color: Theme.text-secondary;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                clear-ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        search-box.text = "";
+                        root.run-settings-search("");
+                    }
+                }
+            }
+            nav-scroll := ScrollView {
+                y: 44px;
+                width: 100%;
+                height: parent.height - 44px;
+                content-width: self.visible-width;
+                content-height: max(self.visible-height, nav-items.preferred-height);
+                nav-items := VerticalLayout {
+                    width: nav-scroll.visible-width;
+                    padding: 10px;
+                    padding-top: 2px;
+                    spacing: 2px;
+                    alignment: start;
+                NavItem {
+                    icon: "\u{E167}"; label: root.lang-en ? "Font" : "字体";
+                    active: root.ifd-page == "font";
+                    clicked => { root.ifd-page = "font"; }
+                }
+                NavItem {
+                    icon: "\u{E40A}"; label: root.lang-en ? "Terminal colors" : "终端配色";
+                    active: root.ifd-page == "term-colors";
+                    clicked => { root.ifd-page = "term-colors"; }
+                }
+                NavItem {
+                    icon: "\u{E312}"; label: root.lang-en ? "Input" : "输入";
+                    active: root.ifd-page == "input";
+                    clicked => { root.ifd-page = "input"; }
+                }
+                NavItem {
+                    icon: "\u{E8D4}"; label: root.lang-en ? "Output" : "输出高亮";
+                    active: root.ifd-page == "output";
+                    clicked => { root.ifd-page = "output"; }
+                }
+                NavItem {
+                    icon: "\u{E1BC}"; label: root.lang-en ? "Wallpaper & theme" : "壁纸与主题";
+                    active: root.ifd-page == "wallpaper";
+                    clicked => { root.ifd-page = "wallpaper"; }
+                }
+                NavItem {
+                    icon: "\u{E8BE}"; label: root.lang-en ? "Connection" : "连接";
+                    active: root.ifd-page == "connection";
+                    clicked => { root.ifd-page = "connection"; }
+                }
+                NavItem {
+                    icon: "\u{E0DA}"; label: root.lang-en ? "Credentials" : "认证管理";
+                    active: root.ifd-page == "credentials";
+                    clicked => { root.ifd-page = "credentials"; }
+                }
+                NavItem {
+                    icon: "\u{E2C7}"; label: "SFTP";
+                    active: root.ifd-page == "sftp";
+                    clicked => { root.ifd-page = "sftp"; }
+                }
+                NavItem {
+                    icon: "\u{EB8E}"; label: root.lang-en ? "Local shells" : "本地终端";
+                    active: root.ifd-page == "shells";
+                    clicked => { root.ifd-page = "shells"; }
+                }
+                if root.is-windows : NavItem {
+                    icon: "\u{E30A}"; label: "WSL";
+                    active: root.ifd-page == "wsl";
+                    clicked => { root.ifd-page = "wsl"; }
+                }
+                NavItem {
+                    icon: "\u{F06C}"; label: root.lang-en ? "AI agents" : "AI 智能体";
+                    active: root.ifd-page == "agents";
+                    clicked => { root.ifd-page = "agents"; }
+                }
+                NavItem {
+                    icon: "\u{E5CB}"; label: root.lang-en ? "Sidebars" : "侧栏";
+                    active: root.ifd-page == "sidebar";
+                    clicked => { root.ifd-page = "sidebar"; }
+                }
+                NavItem {
+                    icon: "\u{E8BA}"; label: root.lang-en ? "Backup & restore" : "备份与恢复";
+                    active: root.ifd-page == "backup";
+                    clicked => { root.ifd-page = "backup"; root.backup-page-opened(); }
+                }
+                NavItem {
+                    icon: "\u{E873}"; label: root.lang-en ? "Session log" : "会话日志";
+                    active: root.ifd-page == "session-log";
+                    clicked => { root.ifd-page = "session-log"; }
+                }
+                NavItem {
+                    icon: "\u{E335}"; label: "MCP";
+                    active: root.ifd-page == "mcp";
+                    clicked => { root.ifd-page = "mcp"; }
+                }
+                }
+            }
+        }
+        // --- Right content -------------------------------------------------
+        Rectangle {
+            horizontal-stretch: 1;
+            // Transparent: the card's single bg-panel frost shows through, so the
+            // settings panel matches the welcome/resource panels and tracks the
+            // wallpaper-opacity slider (items 6/7).
+            background: transparent;
+
+            // --- Settings search results (replace the page while typing) ---
+            if root.settings-query != "" : results-scroll := ScrollView {
+                width: 100%;
+                height: 100%;
+                content-width: self.visible-width;
+                content-height: max(self.visible-height, results-list.preferred-height);
+                results-list := VerticalLayout {
+                    width: results-scroll.visible-width;
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    padding-top: 12px;
+                    padding-bottom: 16px;
+                    spacing: 2px;
+                    alignment: start;
+                    SectionHeader {
+                        height: 24px;
+                        text: root.settings-hits.length == 0
+                            ? (root.lang-en ? "NO MATCHING SETTINGS" : "没有匹配的设置")
+                            : (root.lang-en ? "\{root.settings-hits.length} RESULTS" : "\{root.settings-hits.length} 个结果");
+                    }
+                    for hit in root.settings-hits : Rectangle {
+                        height: hit-col.preferred-height;
+                        border-radius: 6px;
+                        background: hit-ta.has-hover ? Theme.bg-hover : transparent;
+                        hit-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.open-settings-hit(hit); }
+                        }
+                        hit-col := VerticalLayout {
+                            padding-left: 10px;
+                            padding-right: 10px;
+                            padding-top: 7px;
+                            padding-bottom: 7px;
+                            spacing: 2px;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: hit.label;
+                                    font-size: 13px * Theme.panel-font;
+                                    color: Theme.text-primary;
+                                    overflow: elide;
+                                    horizontal-stretch: 1;
+                                }
+                                // Which page it lives on.
+                                Rectangle {
+                                    width: page-chip.preferred-width + 14px;
+                                    height: 18px;
+                                    border-radius: 9px;
+                                    background: Theme.bg-active;
+                                    page-chip := Text {
+                                        text: hit.page-title;
+                                        font-size: 10px * Theme.panel-font;
+                                        color: Theme.text-secondary;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                            if hit.detail != "" : Text {
+                                text: hit.detail;
+                                font-size: 11px * Theme.panel-font;
+                                color: Theme.text-muted;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                }
+            }
+
+            settings-scroll := ScrollView {
+                visible: root.settings-query == "";
+                width: 100%;
+                height: 100%;
+                content-width: self.visible-width;
+                // `settings-pages-end.y` reflects the true laid-out height
+                // after conditional pages wrap text at `visible-width`
+                // (Slint queries conditional sub-layouts without a cross-width
+                // constraint for `preferred-height`).
+                content-height: max(self.visible-height, settings-pages.preferred-height, settings-pages-end.y);
+
+                settings-pages := VerticalLayout {
+                    x: 0px;
+                    y: 0px;
+                    width: settings-scroll.visible-width;
+                    height: self.preferred-height;
+                    alignment: start;
+                    spacing: 0px;
+
+            // --- Font page ---------------------------------------------
+            if root.ifd-page == "font" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 24px;
+                spacing: 0;
+                alignment: start;
+
+                SectionHeader { text: root.lang-en ? "FONT" : "字体"; height: 24px; }
+                SettingRow {
+                    label: root.lang-en ? "Terminal font" : "终端字体";
+                    ComboBox {
+                        width: 220px;
+                        model: root.term-fonts;
+                        current-value: root.term-font-family;
+                        selected(v) => { root.set-term-font(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Terminal font size" : "终端字体大小";
+                    Stepper {
+                        value: root.term-font-size / 1px; minimum: 8; maximum: 32; step: 1; unit: "px";
+                        changed(v) => { root.set-term-font-size(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Terminal line spacing" : "终端行距";
+                    desc: root.lang-en ? "Adjust terminal row height from compact to loose."
+                                       : "调整终端行高，可设置得更紧凑或更宽松。";
+                    Stepper {
+                        value: round(root.terminal-line-spacing * 100);
+                        minimum: 80; maximum: 150; step: 5; unit: "%";
+                        changed(v) => { root.terminal-line-spacing = v / 100; root.set-terminal-line-spacing(root.terminal-line-spacing); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Installed fonts" : "已安装字体";
+                    desc: root.lang-en
+                        ? "Install a TTF/OTF font in Windows, then restart Kimi Terminal to refresh this list."
+                        : "在 Windows 中安装 TTF/OTF 字体后，重启 Kimi Terminal 即可刷新字体列表。";
+                    show-divider: false;
+                    Rectangle { width: 1px; height: 1px; background: transparent; }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Bold terminal text" : "终端字体加粗";
+                    desc: root.lang-en ? "Makes regular terminal output use a bold face."
+                                       : "让普通终端输出使用加粗字重。";
+                    Switch {
+                        on: root.term-font-bold;
+                        toggled(v) => { root.term-font-bold = v; root.set-term-font-bold(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Cursor shape" : "光标类型";
+                    desc: root.lang-en ? "Choose the terminal insertion cursor shape."
+                                       : "选择终端输入光标的形状。";
+                    HorizontalLayout {
+                        spacing: 5px;
+                        CursorStyleButton {
+                            label: root.lang-en ? "Block" : "块状";
+                            cursor-kind: "block";
+                            selected: root.term-cursor-style == "block";
+                            clicked => { root.term-cursor-style = "block"; root.set-term-cursor-style("block"); }
+                        }
+                        CursorStyleButton {
+                            label: root.lang-en ? "Bar" : "竖线";
+                            cursor-kind: "bar";
+                            selected: root.term-cursor-style == "bar";
+                            clicked => { root.term-cursor-style = "bar"; root.set-term-cursor-style("bar"); }
+                        }
+                        CursorStyleButton {
+                            label: root.lang-en ? "Line" : "下划线";
+                            cursor-kind: "underline";
+                            selected: root.term-cursor-style == "underline";
+                            clicked => { root.term-cursor-style = "underline"; root.set-term-cursor-style("underline"); }
+                        }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Cursor color" : "光标颜色";
+                    desc: root.lang-en ? "Enter a hexadecimal RGB color."
+                                       : "输入十六进制 RGB 颜色。";
+                    CursorColorInput {
+                        value <=> root.term-cursor-color-hex;
+                        preview-color: root.term-cursor-color;
+                        apply-color(v) => { root.set-term-cursor-color(v) }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "UI scale" : "界面缩放";
+                    desc: root.lang-en ? "Zooms the whole interface (not this panel)."
+                                       : "缩放整个界面(不影响本面板)。";
+                    Stepper {
+                        value: round(root.ui-scale * 100); minimum: 80; maximum: 200; step: 10; unit: "%";
+                        changed(v) => { root.set-ui-scale(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Settings font size" : "界面字体大小";
+                    desc: root.lang-en ? "Enlarges this settings panel (font + window)."
+                                       : "放大本设置面板的字体和窗口。";
+                    show-divider: false;
+                    Stepper {
+                        value: round(Theme.panel-font * 100); minimum: 80; maximum: 160; step: 10; unit: "%";
+                        changed(v) => { root.set-panel-font(v); }
+                    }
+                }
+
+                Rectangle { height: 14px; }
+                SectionHeader { text: root.lang-en ? "PREVIEW" : "预览"; height: 22px; }
+                Rectangle {
+                    height: 52px;
+                    background: Theme.term-bg;
+                    border-radius: 6px;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    Text {
+                        x: 12px;
+                        text: "Kimi Terminal ~$ echo preview 0123";
+                        font-family: Theme.term-font-family;
+                        font-size: Theme.term-font-size;
+                        font-weight: Theme.term-font-bold ? 700 : 400;
+                        color: Theme.term-fg;
+                        vertical-alignment: center;
+                        height: parent.height;
+                    }
+                }
+            }
+
+            // --- Input page -------------------------------------------
+            if root.ifd-page == "input" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 24px;
+                spacing: 0;
+                alignment: start;
+
+                SectionHeader { text: root.lang-en ? "INPUT" : "输入"; height: 24px; }
+                SettingRow {
+                    label: @tr("Right-click copy or paste");
+                    desc: root.lang-en ? "Copy selection or paste. Middle-click or Shift+right-click opens the menu." : "有选区时复制，否则粘贴。中键或 Shift + 右键打开菜单。";
+                    Switch {
+                        on: root.right-click-copy;
+                        toggled(v) => { root.right-click-copy = v; root.set-right-click-copy(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Let remote programs copy to the clipboard" : "允许远程程序复制到剪贴板";
+                    desc: root.lang-en
+                        ? "tmux, Claude Code, Codex, Neovim and others copy over SSH with OSC 52. They can only write the clipboard, never read it. In tmux, set set-clipboard on."
+                        : "tmux、Claude Code、Codex、Neovim 等通过 OSC 52 在 SSH 中复制。远程程序只能写入剪贴板，不能读取。tmux 中请设置 set-clipboard on。";
+                    Switch {
+                        on: root.osc52-clipboard;
+                        toggled(v) => { root.osc52-clipboard = v; root.set-osc52-clipboard(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Confirm multiline paste" : "确认多行粘贴";
+                    desc: root.lang-en ? "Show a review dialog before sending multiline content."
+                                       : "发送多行内容前显示预览确认窗口。";
+                    Switch {
+                        on: root.paste-confirm-enabled;
+                        toggled(v) => { root.paste-confirm-enabled = v; root.set-paste-confirm-enabled(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Additional paste shortcuts" : "额外粘贴快捷键";
+                    desc: root.lang-en ? "Enable Ctrl+Alt+V, Shift+Insert, and middle-click paste when right-click copy is off."
+                                       : "启用 Ctrl+Alt+V、Shift+Insert 粘贴。关闭右键复制或粘贴后，中键也可粘贴。";
+                    Switch {
+                        on: root.extra-paste-shortcuts-enabled;
+                        toggled(v) => { root.extra-paste-shortcuts-enabled = v; root.set-extra-paste-shortcuts-enabled(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Terminal command hints" : "终端命令行提示";
+                    desc: root.lang-en ? "Show inline command completion popup under the shell prompt cursor."
+                                       : "在终端光标下方弹出命令行补全提示词列表。";
+                    show-divider: false;
+                    Switch {
+                        on: root.prompt-hint-enabled;
+                        toggled(v) => { root.prompt-hint-enabled = v; root.set-prompt-hint-enabled(v); }
+                    }
+                }
+            }
+
+            // --- Output highlighting page -----------------------------
+            if root.ifd-page == "output" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 24px;
+                spacing: 0;
+                alignment: start;
+
+                SectionHeader { text: root.lang-en ? "OUTPUT HIGHLIGHTING" : "输出高亮"; height: 24px; }
+                SettingRow {
+                    label: root.lang-en ? "Highlight plain terminal output" : "高亮纯文本终端输出";
+                    desc: root.lang-en
+                        ? "Adds client-side colours only when the program did not provide ANSI styling."
+                        : "仅在程序未提供 ANSI 样式时由客户端补充颜色。";
+                    Switch {
+                        on: root.output-highlight-enabled;
+                        toggled(v) => {
+                            root.output-highlight-enabled = v;
+                            root.set-output-highlight(v, root.output-highlight-preset);
+                        }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Built-in rule set" : "内置规则集";
+                    desc: root.lang-en
+                        ? "Log levels is conservative; DevOps also recognises deployment and health states."
+                        : "日志级别更保守；DevOps 还识别部署与健康状态。";
+                    show-divider: false;
+                    ComboBox {
+                        width: 190px;
+                        enabled: root.output-highlight-enabled;
+                        model: [root.lang-en ? "Log levels" : "日志级别", "DevOps"];
+                        current-value: root.output-highlight-preset == "devops"
+                            ? "DevOps"
+                            : (root.lang-en ? "Log levels" : "日志级别");
+                        selected(v) => {
+                            root.output-highlight-preset = v == "DevOps" ? "devops" : "log";
+                            root.set-output-highlight(
+                                root.output-highlight-enabled,
+                                root.output-highlight-preset);
+                        }
+                    }
+                }
+
+                SettingRow {
+                    label: root.lang-en ? "Format and colour JSON lines" : "格式化并着色 JSON 行";
+                    desc: root.lang-en
+                        ? "Pretty-prints only complete JSON objects or arrays that occupy a whole terminal line. Other output is unchanged."
+                        : "仅美化占据完整一行且可正确解析的 JSON 对象或数组，其他终端输出保持原样。";
+                    show-divider: false;
+                    Switch {
+                        on: root.json-format-output;
+                        toggled(v) => {
+                            root.json-format-output = v;
+                            root.set-json-format-output(v);
+                        }
+                    }
+                }
+
+                Rectangle { height: 18px; }
+                SectionHeader { text: root.lang-en ? "PREVIEW" : "预览"; height: 22px; }
+                Rectangle {
+                    height: root.output-highlight-preset == "devops" ? 116px : 92px;
+                    background: Theme.term-bg;
+                    border-radius: 6px;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 5px;
+                        Text { text: "DEBUG cache lookup"; color: root.output-highlight-enabled ? Theme.text-muted : Theme.term-fg; font-family: Theme.term-font-family; font-size: 12px; }
+                        Text { text: "INFO server ready"; color: root.output-highlight-enabled ? Theme.accent : Theme.term-fg; font-family: Theme.term-font-family; font-size: 12px; }
+                        Text { text: "WARN disk nearly full"; color: root.output-highlight-enabled ? Theme.warning : Theme.term-fg; font-family: Theme.term-font-family; font-size: 12px; }
+                        Text { text: "ERROR connection failed"; color: root.output-highlight-enabled ? Theme.danger : Theme.term-fg; font-family: Theme.term-font-family; font-size: 12px; }
+                        if root.output-highlight-preset == "devops" : Text { text: "SUCCESS deployment completed"; color: root.output-highlight-enabled ? Theme.success : Theme.term-fg; font-family: Theme.term-font-family; font-size: 12px; }
+                    }
+                }
+
+                Rectangle { height: 18px; }
+                SectionHeader { text: root.lang-en ? "CUSTOM RULES" : "自定义规则"; height: 22px; }
+                Text {
+                    text: root.lang-en
+                        ? "Custom rules run before the built-in preset and never overwrite ANSI colours."
+                        : "自定义规则优先于内置规则，且不会覆盖程序输出的 ANSI 颜色。";
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                Rectangle { height: 10px; }
+                LabeledInput {
+                    label: root.lang-en ? "Note (optional)" : "备注（可选）";
+                    placeholder: "ERROR / failed";
+                    value <=> root.new-rule-note;
+                }
+                LabeledInput {
+                    label: root.lang-en ? "Keyword or regular expression" : "关键词或正则表达式";
+                    placeholder: root.new-rule-regex ? "timeout|connection refused" : "connection refused";
+                    value <=> root.new-rule-pattern;
+                    accepted => {
+                        if root.add-output-highlight-rule(
+                            root.new-rule-pattern, root.new-rule-regex,
+                            root.new-rule-case-sensitive, root.new-rule-whole-line,
+                            root.new-rule-color, root.new-rule-note, root.editing-rule) {
+                            root.reset-editor();
+                        }
+                    }
+                }
+                Rectangle { height: 8px; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    ComboBox {
+                        width: 130px;
+                        model: [root.lang-en ? "Keyword" : "关键词", root.lang-en ? "Regex" : "正则"];
+                        current-value: root.new-rule-regex
+                            ? (root.lang-en ? "Regex" : "正则")
+                            : (root.lang-en ? "Keyword" : "关键词");
+                        selected(v) => {
+                            root.new-rule-regex = v == "Regex" || v == "正则";
+                        }
+                    }
+                    ComboBox {
+                        width: 120px;
+                        model: ["Red", "Yellow", "Green", "Cyan", "Magenta", "Gray", "162", "6", "2", "5", "#E231D3", "#C41E3A", "#F57C00", "#6C9BCA"];
+                        current-value: root.new-rule-color == "yellow" ? "Yellow"
+                            : root.new-rule-color == "green" ? "Green"
+                            : root.new-rule-color == "cyan" ? "Cyan"
+                            : root.new-rule-color == "magenta" ? "Magenta"
+                            : root.new-rule-color == "gray" ? "Gray" : root.new-rule-color == "red" ? "Red" : root.new-rule-color;
+                        selected(v) => {
+                            root.new-rule-color = v == "Yellow" ? "yellow"
+                                : v == "Green" ? "green"
+                                : v == "Cyan" ? "cyan"
+                                : v == "Magenta" ? "magenta"
+                                : v == "Gray" ? "gray" : v == "Red" ? "red" : v;
+                        }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    if root.editing-rule >= 0 : PrimaryButton {
+                        text: root.lang-en ? "Cancel" : "取消";
+                        clicked => { root.reset-editor(); }
+                    }
+                    PrimaryButton {
+                        text: root.editing-rule >= 0 ? (root.lang-en ? "Save" : "保存修改") : (root.lang-en ? "Add rule" : "添加规则");
+                        disabled: root.new-rule-pattern == "";
+                        clicked => {
+                            if root.add-output-highlight-rule(
+                                root.new-rule-pattern, root.new-rule-regex,
+                                root.new-rule-case-sensitive, root.new-rule-whole-line,
+                                root.new-rule-color, root.new-rule-note, root.editing-rule) {
+                                root.reset-editor();
+                            }
+                        }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Case sensitive" : "区分大小写";
+                    Switch {
+                        on: root.new-rule-case-sensitive;
+                        toggled(v) => { root.new-rule-case-sensitive = v; }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Highlight whole line" : "高亮整行";
+                    desc: root.lang-en
+                        ? "Otherwise only matching text is coloured."
+                        : "关闭时仅高亮匹配到的文字。";
+                    show-divider: false;
+                    Switch {
+                        on: root.new-rule-whole-line;
+                        toggled(v) => { root.new-rule-whole-line = v; }
+                    }
+                }
+                if root.output-highlight-rule-status != "" : Text {
+                    text: root.output-highlight-rule-status;
+                    color: Theme.danger;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+
+                if root.output-highlight-rules.length == 0 : Text {
+                    text: root.lang-en ? "No custom rules yet." : "暂无自定义规则。";
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    height: 34px;
+                    vertical-alignment: center;
+                }
+                for rule[index] in root.output-highlight-rules : Rectangle {
+                    height: 44px;
+                    Rectangle { y: 0px; width: 100%; height: 1px; background: Theme.border-subtle; }
+                    HorizontalLayout {
+                        spacing: 9px;
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            border-radius: 4px;
+                            background: rule.color == "162" ? #d70087 : rule.color == "6" ? #008080 : rule.color == "2" ? #008000 : rule.color == "5" ? #800080 : rule.color == "#E231D3" ? #E231D3 : rule.color == "#C41E3A" ? #C41E3A : rule.color == "#F57C00" ? #F57C00 : rule.color == "#6C9BCA" ? #6C9BCA : rule.color == "yellow" ? Theme.warning
+                                : rule.color == "green" ? Theme.success
+                                : rule.color == "cyan" ? Theme.accent
+                                : rule.color == "magenta" ? Theme.magenta
+                                : rule.color == "gray" ? Theme.text-muted
+                                : Theme.danger;
+                            vertical-stretch: 0;
+                        }
+                        PrimaryButton {
+                            text: root.lang-en ? "Edit" : "编辑";
+                            clicked => {
+                                root.editing-rule = index;
+                                root.new-rule-note = rule.note;
+                                root.new-rule-pattern = rule.pattern;
+                                root.new-rule-color = rule.color;
+                                root.new-rule-case-sensitive = rule.case-sensitive;
+                                root.new-rule-regex = rule.regex;
+                                root.new-rule-whole-line = rule.whole-line;
+                                root.output-highlight-rule-status = "";
+                            }
+                        }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            spacing: 2px;
+                            Text {
+                                text: rule.note == "" ? rule.pattern : rule.note;
+                                color: rule.enabled ? Theme.text-primary : Theme.text-muted;
+                                font-family: Theme.term-font-family;
+                                font-size: 12px * Theme.panel-font;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: (rule.regex ? "Regex" : (root.lang-en ? "Keyword" : "关键词"))
+                                    + (rule.case-sensitive ? " · Aa" : "")
+                                    + (rule.whole-line ? (root.lang-en ? " · whole line" : " · 整行") : "") + (rule.note == "" ? "" : " · " + rule.pattern);
+                                overflow: elide;
+                                color: Theme.text-muted;
+                                font-size: 10px * Theme.panel-font;
+                            }
+                        }
+                        Switch {
+                            on: rule.enabled;
+                            toggled(v) => { root.set-output-highlight-rule-enabled(index, v); }
+                        }
+                        Rectangle {
+                            width: 28px;
+                            height: 28px;
+                            border-radius: 5px;
+                            background: delete-ta.has-hover ? Theme.bg-hover : transparent;
+                            delete-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.reset-editor(); root.remove-output-highlight-rule(index); }
+                            }
+                            Text {
+                                text: "\u{E872}";
+                                font-family: "Material Icons";
+                                color: Theme.text-muted;
+                                font-size: 15px * Theme.panel-font;
+                                width: 100%; height: 100%;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // --- Terminal colours page ---------------------------------
+            if root.ifd-page == "term-colors" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 40px;
+                spacing: 0;
+                alignment: start;
+
+                SectionHeader { text: root.lang-en ? "TERMINAL COLORS" : "终端配色"; height: 24px; }
+                Text {
+                    text: root.lang-en
+                        ? "Pick one scheme for dark mode and one for light mode; the terminal follows the light/dark switch."
+                        : "为深色和浅色模式各选一套配色，终端会跟随浅色 / 深色切换。";
+                    color: Theme.text-muted; font-size: 11px * Theme.panel-font; wrap: word-wrap;
+                }
+                Rectangle { height: 10px; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    ModeChip {
+                        icon: "\u{E51C}"; // dark mode
+                        label: root.lang-en ? "Dark mode" : "深色模式";
+                        value: root.term-scheme-dark-name;
+                        selected: root.term-scheme-slot-dark;
+                        clicked => { root.term-scheme-filter(true, root.term-scheme-query); }
+                    }
+                    ModeChip {
+                        icon: "\u{E518}"; // light mode
+                        label: root.lang-en ? "Light mode" : "浅色模式";
+                        value: root.term-scheme-light-name;
+                        selected: !root.term-scheme-slot-dark;
+                        clicked => { root.term-scheme-filter(false, root.term-scheme-query); }
+                    }
+                }
+                Rectangle { height: 10px; }
+                SchemePreview { item: root.term-scheme-preview; lang-en: root.lang-en; }
+                Rectangle { height: 12px; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    LineEdit {
+                        horizontal-stretch: 1;
+                        height: 30px;
+                        text: root.term-scheme-query;
+                        placeholder-text: root.lang-en
+                            ? "Search schemes (Dracula, Catppuccin, Solarized…)"
+                            : "搜索配色（Dracula、Catppuccin、Solarized…）";
+                        edited(t) => { root.term-scheme-filter(root.term-scheme-slot-dark, t); }
+                    }
+                    GhostButton {
+                        text: root.lang-en ? "Import .itermcolors…" : "导入 .itermcolors…";
+                        width: 150px;
+                        clicked => { root.import-term-scheme(root.term-scheme-slot-dark); }
+                    }
+                }
+                if root.term-scheme-status != "" : Text {
+                    text: root.term-scheme-status;
+                    color: Theme.text-muted; font-size: 11px * Theme.panel-font; wrap: word-wrap;
+                }
+                Rectangle { height: 8px; }
+                Rectangle {
+                    height: 320px;
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    clip: true;
+                    scheme-scroll := ScrollView {
+                        width: 100%;
+                        height: 100%;
+                        content-width: self.visible-width;
+                        content-height: max(self.visible-height, scheme-list.preferred-height);
+                        scheme-list := VerticalLayout {
+                            width: scheme-scroll.visible-width;
+                            padding: 6px;
+                            spacing: 3px;
+                            alignment: start;
+                            for s in root.term-schemes : SchemeRow {
+                                item: s;
+                                lang-en: root.lang-en;
+                                current: s.id == (root.term-scheme-slot-dark
+                                    ? root.term-scheme-dark-id : root.term-scheme-light-id);
+                                clicked => { root.set-term-scheme(root.term-scheme-slot-dark, s.id); }
+                                remove => { root.remove-term-scheme(s.id); }
+                            }
+                            if root.term-schemes.length == 0 : Text {
+                                text: root.lang-en ? "No schemes match." : "没有匹配的配色。";
+                                color: Theme.text-muted; font-size: 12px * Theme.panel-font;
+                                horizontal-alignment: center;
+                                height: 60px; vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // --- Wallpaper page ----------------------------------------
+            if root.ifd-page == "wallpaper" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                // Room below the last section (Overlay) so its controls scroll
+                // fully clear of the dialog's bottom edge.
+                padding-bottom: 40px;
+                spacing: 0;
+                alignment: start;
+
+                SectionHeader { text: root.lang-en ? "APPEARANCE" : "外观"; height: 24px; }
+                SettingRow {
+                    label: root.lang-en ? "Light / dark" : "深浅模式";
+                    desc: root.lang-en
+                        ? "Follow the system appearance, or pin light / dark."
+                        : "跟随系统外观，或固定浅色 / 深色。";
+                    HorizontalLayout {
+                        width: 300px;
+                        spacing: 6px;
+                        AuthChoice {
+                            label: root.lang-en ? "System" : "跟随系统";
+                            selected: root.theme-pref == "system";
+                            clicked => { root.set-theme-pref("system"); }
+                        }
+                        AuthChoice {
+                            label: root.lang-en ? "Light" : "浅色";
+                            selected: root.theme-pref == "light";
+                            clicked => { root.set-theme-pref("light"); }
+                        }
+                        AuthChoice {
+                            label: root.lang-en ? "Dark" : "深色";
+                            selected: root.theme-pref == "dark";
+                            clicked => { root.set-theme-pref("dark"); }
+                        }
+                    }
+                }
+                Rectangle { height: 16px; }
+
+                SectionHeader { text: root.lang-en ? "COLOR THEME" : "配色主题"; height: 24px; }
+                SettingRow {
+                    label: root.lang-en ? "Color theme" : "配色主题";
+                    desc: root.lang-en
+                        ? "Accent and surface colors. Follows the light/dark switch."
+                        : "强调色与面板配色，随浅色 / 深色切换。";
+                    show-divider: root.color-theme == "custom";
+                    ColorThemePicker {
+                        width: 220px;
+                        items: root.color-themes;
+                        current: root.color-theme;
+                        lang-en: root.lang-en;
+                        selected(id) => { root.set-color-theme(id); }
+                    }
+                }
+                if root.color-theme == "custom" : SettingRow {
+                    label: root.lang-en ? "Custom color" : "自定义颜色";
+                    desc: root.lang-en
+                        ? "Hex color (#RRGGBB) used as the accent; surfaces pick up a hint of it."
+                        : "十六进制颜色（#RRGGBB），作为强调色，并轻微染到面板上。";
+                    show-divider: false;
+                    CursorColorInput {
+                        value <=> root.color-theme-custom;
+                        preview-color: Theme.palette-dark.accent;
+                        apply-color(hex) => { return root.set-color-theme-custom(hex); }
+                    }
+                }
+                if root.immersive-colors && root.current-wallpaper != "" : Text {
+                    text: root.lang-en
+                        ? "Immersive colors are on, so the wallpaper's colors override the theme accent. Turn them off below to use the theme with this wallpaper."
+                        : "已开启沉浸式配色，壁纸颜色会覆盖主题强调色。在下方关闭后，可在保留壁纸的同时使用该主题。";
+                    color: Theme.text-muted; font-size: 11px * Theme.panel-font; wrap: word-wrap;
+                }
+                Rectangle { height: 16px; }
+
+                SectionHeader { text: root.lang-en ? "RENDERING" : "渲染"; height: 24px; }
+                SettingRow {
+                    label: root.lang-en ? "Renderer" : "渲染器";
+                    desc: Theme.is-mac
+                        ? (root.lang-en
+                            ? "CPU is the compatibility default. FemtoVG and Skia use GPU acceleration."
+                            : "CPU 是兼容性默认渲染器；FemtoVG 和 Skia 使用 GPU 加速。")
+                        : (root.lang-en
+                            ? "Auto tries GPU acceleration and lets Slint fall back to software. Software is best for VMs and compatibility."
+                            : "自动模式会尝试 GPU 加速，并由 Slint 在初始化失败时回退到软件渲染；虚拟机或兼容性优先时请选择软件。");
+                    show-divider: false;
+                    ComboBox {
+                        width: 150px;
+                        model: Theme.is-mac
+                            ? ["CPU", "FemtoVG", "Skia"]
+                            : (root.lang-en
+                                ? ["Automatic", "GPU", "Software"]
+                                : ["自动", "GPU", "软件"]);
+                        current-value: Theme.is-mac
+                            ? (root.renderer-mode == "skia"
+                                ? "Skia"
+                                : root.renderer-mode == "femtovg" ? "FemtoVG" : "CPU")
+                            : (root.renderer-mode == "auto"
+                                ? (root.lang-en ? "Automatic" : "自动")
+                                : root.renderer-mode == "gpu"
+                                    ? "GPU"
+                                    : (root.lang-en ? "Software" : "软件"));
+                        selected(v) => {
+                            if (Theme.is-mac && v == "CPU"
+                                    && root.renderer-mode != "software") {
+                                root.renderer-mode = "software";
+                                root.set-renderer-mode("software");
+                                root.renderer-restart-required = true;
+                            } else if (Theme.is-mac && v == "FemtoVG"
+                                    && root.renderer-mode != "femtovg") {
+                                root.renderer-mode = "femtovg";
+                                root.set-renderer-mode("femtovg");
+                                root.renderer-restart-required = true;
+                            } else if (Theme.is-mac && v == "Skia"
+                                    && root.renderer-mode != "skia") {
+                                root.renderer-mode = "skia";
+                                root.set-renderer-mode("skia");
+                                root.renderer-restart-required = true;
+                            } else if (!Theme.is-mac && (v == "Automatic" || v == "自动")
+                                    && root.renderer-mode != "auto") {
+                                root.renderer-mode = "auto";
+                                root.set-renderer-mode("auto");
+                                root.renderer-restart-required = true;
+                            } else if (!Theme.is-mac && v == "GPU" && root.renderer-mode != "gpu") {
+                                root.renderer-mode = "gpu";
+                                root.set-renderer-mode("gpu");
+                                root.renderer-restart-required = true;
+                            } else if (!Theme.is-mac && (v == "Software" || v == "软件")
+                                    && root.renderer-mode != "software") {
+                                root.renderer-mode = "software";
+                                root.set-renderer-mode("software");
+                                root.renderer-restart-required = true;
+                            }
+                        }
+                    }
+                }
+                Rectangle { height: 10px; }
+                Text {
+                    text: root.renderer-restart-required
+                        ? (root.lang-en
+                            ? "Restart Kimi Terminal to apply the renderer change."
+                            : "重启 Kimi Terminal 后渲染器设置才会生效。")
+                        : (root.lang-en
+                            ? (Theme.is-mac
+                                ? "CPU is the default renderer on macOS."
+                                : (root.is-windows
+                                    ? "Software remains the compatibility default for existing installations."
+                                    : "Automatic remains the default renderer on Linux."))
+                            : (Theme.is-mac
+                                ? "macOS 默认使用 CPU 渲染器。"
+                                : (root.is-windows
+                                    ? "现有安装继续默认使用兼容性更好的软件渲染。"
+                                    : "Linux 默认继续使用自动渲染器。")));
+                    color: root.renderer-restart-required ? Theme.accent : Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                Rectangle { height: 16px; }
+
+                SectionHeader { text: root.lang-en ? "WALLPAPER" : "壁纸"; height: 24px; }
+                Text {
+                    text: root.lang-en
+                        ? "Pick a wallpaper. With immersive colors on, the interface tints itself to match (accent, panels, light/dark)."
+                        : "选一张壁纸。开启沉浸式配色时，界面会适配它的颜色（强调色、面板、深浅）。";
+                    color: Theme.text-muted; font-size: 11px * Theme.panel-font; wrap: word-wrap;
+                }
+                Rectangle { height: 12px; }
+
+                // Built-in choices: keep this row horizontally scrollable as
+                // bundled wallpapers grow.
+                builtin-wallpapers-scroll := ScrollView {
+                    height: 106px;
+                    width: 100%;
+                    content-width: max(self.visible-width, builtin-wallpapers-row.preferred-width);
+                    content-height: self.visible-height;
+
+                    builtin-wallpapers-row := HorizontalLayout {
+                        spacing: 11px;
+                        alignment: start;
+                    VerticalLayout {
+                        spacing: 5px;
+                        WallpaperSwatch {
+                            width: 100px;
+                            selected: root.current-wallpaper == "";
+                            clicked => { root.set-wallpaper(""); }
+                            Rectangle {
+                                width: 100%; height: 100%;
+                                background: Theme.window-base;
+                                Text {
+                                    text: "\u{E14C}"; // clear / none
+                                    font-family: "Material Icons"; color: Theme.text-muted;
+                                    font-size: 22px * Theme.panel-font;
+                                    width: 100%; height: 100%;
+                                    horizontal-alignment: center; vertical-alignment: center;
+                                }
+                            }
+                        }
+                        Text { text: root.lang-en ? "None" : "无"; font-size: 11px * Theme.panel-font;
+                               color: Theme.text-secondary; horizontal-alignment: center; }
+                    }
+                    VerticalLayout {
+                        spacing: 5px;
+                        WallpaperSwatch {
+                            width: 100px;
+                            selected: root.current-wallpaper == "builtin:light";
+                            clicked => { root.set-wallpaper("builtin:light"); }
+                            Rectangle {
+                                width: 100%; height: 100%;
+                                background: @linear-gradient(135deg, #eff3fb 0%, #d5e1f2 100%);
+                                Rectangle {
+                                    x: parent.width * 0.66; y: -parent.height * 0.2;
+                                    width: 56px; height: 56px; border-radius: 28px;
+                                    background: #4a90e2; opacity: 0.30;
+                                }
+                            }
+                        }
+                        Text { text: root.lang-en ? "Meat Light" : "简约·浅"; font-size: 11px * Theme.panel-font;
+                               color: Theme.text-secondary; horizontal-alignment: center; }
+                    }
+                    VerticalLayout {
+                        spacing: 5px;
+                        WallpaperSwatch {
+                            width: 100px;
+                            selected: root.current-wallpaper == "builtin:dark";
+                            clicked => { root.set-wallpaper("builtin:dark"); }
+                            Rectangle {
+                                width: 100%; height: 100%;
+                                background: @linear-gradient(135deg, #10131a 0%, #1b2233 100%);
+                                Rectangle {
+                                    x: parent.width * 0.66; y: -parent.height * 0.2;
+                                    width: 56px; height: 56px; border-radius: 28px;
+                                    background: #4a6ce0; opacity: 0.40;
+                                }
+                            }
+                        }
+                        Text { text: root.lang-en ? "Meat Dark" : "简约·暗"; font-size: 11px * Theme.panel-font;
+                               color: Theme.text-secondary; horizontal-alignment: center; }
+                    }
+                    VerticalLayout {
+                        spacing: 5px;
+                        WallpaperSwatch {
+                            width: 100px;
+                            selected: root.current-wallpaper == "builtin:tech";
+                            clicked => { root.set-wallpaper("builtin:tech"); }
+                            Rectangle {
+                                width: 100%; height: 100%;
+                                background: @linear-gradient(180deg, #05060f 0%, #0b1430 55%, #1a0a2e 100%);
+                                clip: true;
+                                // glowing planet
+                                Rectangle {
+                                    x: parent.width * 0.5 - 16px; y: parent.height * 0.22;
+                                    width: 32px; height: 32px; border-radius: 16px;
+                                    background: @radial-gradient(circle, #ff5ea8 0%, #ff5ea800 70%);
+                                }
+                                // neon horizon line
+                                Rectangle {
+                                    y: parent.height * 0.58; width: parent.width; height: 2px;
+                                    background: #19e6ff; opacity: 0.85;
+                                }
+                            }
+                        }
+                        Text { text: root.lang-en ? "Fantasy 3048" : "幻想3048"; font-size: 11px * Theme.panel-font;
+                               color: Theme.text-secondary; horizontal-alignment: center; }
+                    }
+                    VerticalLayout {
+                        spacing: 5px;
+                        WallpaperSwatch {
+                            width: 100px;
+                            selected: root.current-wallpaper == "builtin:ms";
+                            clicked => { root.set-wallpaper("builtin:ms"); }
+                            Image {
+                                width: 100%; height: 100%;
+                                source: @image-url("../assets/night-map.jpg");
+                                image-fit: cover;
+                            }
+                        }
+                        Text { text: root.lang-en ? "Night map" : "夜航"; font-size: 11px * Theme.panel-font;
+                               color: Theme.text-secondary; horizontal-alignment: center; }
+                    }
+                    VerticalLayout {
+                        spacing: 5px;
+                        WallpaperSwatch {
+                            width: 100px;
+                            selected: root.current-wallpaper == "builtin:miku";
+                            clicked => { root.set-wallpaper("builtin:miku"); }
+                            Image {
+                                width: 100%; height: 100%;
+                                source: @image-url("../assets/miku.jpg");
+                                image-fit: cover;
+                            }
+                        }
+                        Text { text: "Miku"; font-size: 11px * Theme.panel-font;
+                               color: Theme.text-secondary; horizontal-alignment: center; }
+                    }
+                    }
+                }
+
+                Rectangle { height: 16px; }
+                SectionHeader { text: root.lang-en ? "CUSTOM" : "自定义"; height: 22px; }
+                HorizontalLayout {
+                    spacing: 14px;
+                    alignment: start;
+                    WallpaperSwatch {
+                        selected: root.wp-is-custom;
+                        clicked => { root.pick-wallpaper-file(); }
+                        // Show the real image when a custom one is active, else a
+                        // "choose a file" placeholder.
+                        if root.wp-is-custom : Image {
+                            width: 100%; height: 100%;
+                            source: Theme.wallpaper;
+                            image-fit: cover;
+                        }
+                        if !root.wp-is-custom : Rectangle {
+                            width: 100%; height: 100%;
+                            background: Theme.bg-elevated;
+                            Text {
+                                text: "\u{E2C6}"; // folder-open
+                                font-family: "Material Icons"; color: Theme.text-secondary;
+                                font-size: 22px * Theme.panel-font;
+                                width: 100%; height: 100%;
+                                horizontal-alignment: center; vertical-alignment: center;
+                            }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 6px;
+                        Rectangle {
+                            width: 130px; height: 30px;
+                            border-radius: 6px;
+                            background: pick-ta.has-hover ? Theme.accent-hover : Theme.accent;
+                            pick-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.pick-wallpaper-file(); }
+                            }
+                            Text {
+                                text: root.lang-en ? "Choose file…" : "选择文件…";
+                                color: white; font-size: 12px * Theme.panel-font;
+                                width: 100%; height: 100%;
+                                horizontal-alignment: center; vertical-alignment: center;
+                            }
+                        }
+                        if root.wp-is-custom : Text {
+                            text: root.custom-wallpaper-name;
+                            color: Theme.text-muted; font-size: 11px * Theme.panel-font;
+                            width: 150px; overflow: elide;
+                        }
+                    }
+                }
+
+                Rectangle { height: 16px; }
+                SectionHeader { text: root.lang-en ? "IMMERSIVE" : "沉浸式"; height: 22px; }
+                SettingRow {
+                    label: root.lang-en ? "Immersive colors" : "沉浸式配色";
+                    desc: root.lang-en
+                        ? "Recolor the interface from the wallpaper. Off keeps the wallpaper but uses the color theme and your light/dark choice."
+                        : "根据壁纸重新着色界面。关闭后保留壁纸，但使用配色主题和你选择的浅色 / 深色。";
+                    show-divider: false;
+                    Switch {
+                        on: root.immersive-colors;
+                        toggled(v) => { root.set-immersive-colors(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Wallpaper display mode" : "壁纸显示模式";
+                    desc: root.lang-en
+                        ? "Transparency keeps the wallpaper sharp behind translucent panels. Frosted glass blurs it and tints it light or dark to match the theme, so bright wallpapers don't glare between panels. Switching mode sets wallpaper transparency to 20% (transparency) or 60% (frosted glass); adjust it below."
+                        : "透明：壁纸保持清晰，透过半透明面板显示。毛玻璃：将壁纸模糊，并按浅色 / 深色主题蒙上对应色调，避免亮色壁纸在面板间隙处过于刺眼。切换模式时，壁纸遮罩透明度会设为 20%（透明）或 60%（毛玻璃），之后可在下方调整。";
+                    show-divider: false;
+                    ComboBox {
+                        width: 150px;
+                        model: root.lang-en
+                            ? ["Frosted glass", "Transparency"]
+                            : ["毛玻璃", "透明"];
+                        current-index: root.wallpaper-frost ? 0 : 1;
+                        selected(v) => {
+                            let frost = v == "Frosted glass" || v == "毛玻璃";
+                            if (frost != root.wallpaper-frost) {
+                                root.set-wallpaper-frost(frost);
+                            }
+                        }
+                    }
+                }
+
+                
+                Rectangle { height: 16px; }
+                SectionHeader { text: root.lang-en ? "PANELS" : "面板"; height: 22px; }
+                SettingRow {
+                    label: root.lang-en ? "Flat panels" : "扁平面板";
+                    desc: root.lang-en
+                        ? "Off keeps the rounded cards separated by gaps. On removes the rounding and gaps, dividing the panels with thin lines."
+                        : "关闭时保留圆角卡片和卡片间隔；开启后取消圆角与间隔，改用细线分隔各个面板。";
+                    show-divider: false;
+                    Switch {
+                        on: root.flat-panels;
+                        toggled(v) => { root.set-flat-panels(v); }
+                    }
+                }
+                
+                Rectangle { height: 16px; }
+                SectionHeader { text: root.lang-en ? "OVERLAY" : "遮罩"; height: 22px; }
+                SettingRow {
+                    label: root.lang-en ? "Wallpaper transparency" : "壁纸遮罩透明度";
+                    desc: root.lang-en
+                        ? "One setting for the whole UI: how much of the wallpaper shows through every page and window (main panels, terminal, SFTP, settings, system info, processes, editor). No effect without a wallpaper."
+                        : "全局统一设置：壁纸透过所有页面 / 窗口（主面板、终端、SFTP、设置页、系统信息、进程、编辑器）的程度，壁纸透出的强弱处处一致；没设壁纸时不生效。";
+                    show-divider: false;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Slider {
+                            width: 150px;
+                            minimum: 0;
+                            maximum: 100;
+                            value: (1.0 - root.wallpaper-overlay) * 100;
+                            changed(v) => { root.wallpaper-overlay = 1.0 - v / 100; }
+                            released(v) => { root.persist-wallpaper-overlay(1.0 - v / 100); }
+                        }
+                        Text {
+                            text: "\{round((1.0 - root.wallpaper-overlay) * 100)}%";
+                            color: Theme.text-secondary;
+                            font-size: 12px * Theme.panel-font;
+                            vertical-alignment: center;
+                            width: 34px;
+                        }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Opaque dialogs & menus" : "弹窗与菜单保持不透明";
+                    desc: root.lang-en
+                        ? "Dialogs, menus, dropdowns and editors follow the wallpaper transparency above, but always keep a readable glass base. Turn this on to make them fully solid if the wallpaper still makes their text hard to read."
+                        : "弹窗、菜单、下拉框和编辑器默认跟随上面的壁纸透明度，但始终保留一层可读的玻璃底色；若壁纸仍让文字难以辨认，可开启此项让它们完全实色。";
+                    show-divider: false;
+                    Switch {
+                        on: root.opaque-popups;
+                        toggled(v) => { root.set-opaque-popups(v); }
+                    }
+                }
+            }
+
+            // --- Connection page (#515) -------------------------------
+            if root.ifd-page == "connection" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 24px;
+                spacing: 0;
+                alignment: start;
+
+                SectionHeader { text: root.lang-en ? "SSH KEEPALIVE" : "SSH 保活"; height: 24px; }
+                SettingRow {
+                    label: root.lang-en ? "Send keepalives" : "发送保活包";
+                    desc: root.lang-en
+                        ? "Stops NAT, firewalls and gateways from dropping idle SSH / SFTP connections, and reports a dead connection instead of waiting for a keypress. Applies to new connections."
+                        : "防止空闲的 SSH / SFTP 连接被 NAT、防火墙或网关回收，连接断开时也能及时提示，而不是等到按键才发现。对新建连接生效。";
+                    show-divider: root.ssh-keepalive-enabled;
+                    Switch {
+                        on: root.ssh-keepalive-enabled;
+                        toggled(v) => {
+                            root.ssh-keepalive-enabled = v;
+                            root.set-ssh-keepalive(v, root.ssh-keepalive-interval, root.ssh-keepalive-max);
+                        }
+                    }
+                }
+                if root.ssh-keepalive-enabled : SettingRow {
+                    label: root.lang-en ? "Interval" : "发送间隔";
+                    desc: root.lang-en ? "Send a keepalive after the server has been silent this long."
+                                       : "服务器持续无数据多久后发送一次保活包。";
+                    Stepper {
+                        value: root.ssh-keepalive-interval; minimum: 5; maximum: 300; step: 5; unit: "s";
+                        changed(v) => {
+                            root.ssh-keepalive-interval = v;
+                            root.set-ssh-keepalive(true, v, root.ssh-keepalive-max);
+                        }
+                    }
+                }
+                if root.ssh-keepalive-enabled : SettingRow {
+                    label: root.lang-en ? "Unanswered keepalives" : "最大无响应次数";
+                    desc: root.lang-en
+                        ? "Disconnect after this many keepalives in a row get no reply (about " + (root.ssh-keepalive-max + 1) * root.ssh-keepalive-interval + " s)."
+                        : "连续这么多次保活包无响应后断开连接(约 " + (root.ssh-keepalive-max + 1) * root.ssh-keepalive-interval + " 秒)。";
+                    show-divider: false;
+                    Stepper {
+                        value: root.ssh-keepalive-max; minimum: 2; maximum: 10; step: 1;
+                        changed(v) => {
+                            root.ssh-keepalive-max = v;
+                            root.set-ssh-keepalive(true, root.ssh-keepalive-interval, v);
+                        }
+                    }
+                }
+            }
+
+            // --- Credentials page (#526) --------------------------------
+            if root.ifd-page == "credentials" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 20px;
+                spacing: 8px;
+                alignment: start;
+                SectionHeader { text: root.lang-en ? "SAVED CREDENTIALS" : "已保存的认证"; height: 24px; }
+                Text {
+                    text: root.lang-en
+                        ? "Save a login once and pick it in any SSH session's editor. Changing the password here changes it for every session that uses it. Secrets are encrypted on disk like session passwords."
+                        : "登录信息只需保存一次，在任意 SSH 会话的编辑窗口中选择即可。在这里修改密码，所有使用它的会话都会同步更新。密码和私钥与会话密码一样加密保存。";
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                LabeledInput {
+                    label: root.lang-en ? "Name" : "名称";
+                    placeholder: root.lang-en ? "e.g. Lab servers (root)" : "例如：实验室服务器 (root)";
+                    value <=> root.cred-new-name;
+                }
+                LabeledInput {
+                    label: root.lang-en ? "Username" : "用户名";
+                    placeholder: "root";
+                    value <=> root.cred-new-user;
+                }
+                Text {
+                    text: root.lang-en ? "Authentication" : "认证方式";
+                    color: Theme.text-secondary;
+                    font-size: Theme.fs-sm;
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    AuthChoice {
+                        label: root.lang-en ? "Password" : "密码";
+                        selected: root.cred-new-auth == "password";
+                        clicked => { root.cred-new-auth = "password"; }
+                    }
+                    AuthChoice {
+                        label: root.lang-en ? "Keyboard-interactive" : "键盘交互";
+                        selected: root.cred-new-auth == "keyboard-interactive";
+                        clicked => { root.cred-new-auth = "keyboard-interactive"; }
+                    }
+                    AuthChoice {
+                        label: root.lang-en ? "Private key" : "私钥";
+                        selected: root.cred-new-auth == "key";
+                        clicked => { root.cred-new-auth = "key"; }
+                    }
+                    AuthChoice {
+                        label: root.lang-en ? "SSH agent" : "SSH Agent";
+                        selected: root.cred-new-auth == "agent";
+                        clicked => { root.cred-new-auth = "agent"; }
+                    }
+                }
+                if root.cred-new-auth == "agent" : Text {
+                    text: root.lang-en
+                        ? "Uses a key from a running SSH agent (Bitwarden, 1Password, KeePassXC, OpenSSH agent). Nothing secret is saved here."
+                        : "使用正在运行的 SSH Agent（Bitwarden、1Password、KeePassXC、OpenSSH Agent）中的密钥，这里不保存任何密码或私钥。";
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                if root.cred-new-auth == "key" : HorizontalLayout {
+                    spacing: 8px;
+                    LabeledInput {
+                        horizontal-stretch: 1;
+                        label: root.lang-en ? "Private key file" : "私钥文件";
+                        placeholder: "~/.ssh/id_ed25519";
+                        value <=> root.cred-new-key-path;
+                    }
+                    VerticalLayout {
+                        alignment: end;
+                        GhostButton {
+                            text: root.lang-en ? "Browse…" : "选择文件…";
+                            clicked => { root.pick-credential-key(); }
+                        }
+                    }
+                }
+                if root.cred-new-auth != "agent" : LabeledInput {
+                    label: root.cred-new-auth == "key"
+                        ? (root.lang-en ? "Key passphrase" : "私钥密码")
+                        : (root.lang-en ? "Password" : "密码");
+                    placeholder: root.cred-edit-id != ""
+                        ? (root.lang-en ? "Leave blank to keep the current one" : "留空则保留原来的")
+                        : (root.cred-new-auth == "key"
+                            ? (root.lang-en ? "Leave blank if the key isn't encrypted" : "私钥未加密时留空")
+                            : (root.lang-en ? "Leave blank to be asked on connect" : "留空则在连接时询问"));
+                    password: true;
+                    value <=> root.cred-new-password;
+                }
+                if root.cred-status != "" : Text {
+                    text: root.cred-status;
+                    color: Theme.danger;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: 8px;
+                    if root.cred-edit-id != "" : GhostButton {
+                        text: root.lang-en ? "Cancel" : "取消";
+                        clicked => { root.cancel-credential-edit(); }
+                    }
+                    PrimaryButton {
+                        text: root.cred-edit-id != ""
+                            ? (root.lang-en ? "Save changes" : "保存修改")
+                            : (root.lang-en ? "Add credential" : "添加认证");
+                        clicked => {
+                            root.save-credential(root.cred-edit-id, root.cred-new-name, root.cred-new-user,
+                                root.cred-new-auth, root.cred-new-password, root.cred-new-key-path);
+                        }
+                    }
+                }
+                Rectangle { height: 1px; background: Theme.border-subtle; }
+                if root.credentials.length == 0 : Text {
+                    text: root.lang-en ? "No saved credentials yet." : "暂无已保存的认证。";
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                }
+                for cred in root.credentials : Rectangle {
+                    height: 54px;
+                    border-radius: Theme.radius-sm;
+                    border-width: root.cred-edit-id == cred.id ? 1px : 0px;
+                    border-color: Theme.accent;
+                    background: Theme.bg-elevated;
+                    HorizontalLayout {
+                        padding-left: 10px; padding-right: 8px; spacing: 8px;
+                        VerticalLayout {
+                            horizontal-stretch: 1; alignment: center;
+                            Text { text: cred.name; color: Theme.text-primary; font-size: 13px * Theme.panel-font; overflow: elide; }
+                            Text {
+                                text: root.cred-confirm-remove == cred.id && cred.usage > 0
+                                    ? (root.lang-en
+                                        ? "The " + cred.usage + " session(s) using it keep their own copy of the login."
+                                        : "使用它的 " + cred.usage + " 个会话会各自保留一份登录信息。")
+                                    : cred.summary + "  ·  " + (root.lang-en
+                                        ? (cred.usage == 1 ? "used by 1 session" : "used by " + cred.usage + " sessions")
+                                        : cred.usage + " 个会话在用");
+                                color: Theme.text-muted; font-size: 11px * Theme.panel-font; overflow: elide;
+                            }
+                        }
+                        if root.cred-confirm-remove != cred.id : GhostButton {
+                            text: root.lang-en ? "Edit" : "编辑";
+                            clicked => { root.cred-confirm-remove = ""; root.edit-credential(cred.id); }
+                        }
+                        if root.cred-confirm-remove != cred.id : GhostButton {
+                            text: root.lang-en ? "Remove" : "删除";
+                            clicked => { root.cred-confirm-remove = cred.id; }
+                        }
+                        if root.cred-confirm-remove == cred.id : GhostButton {
+                            text: root.lang-en ? "Keep" : "保留";
+                            clicked => { root.cred-confirm-remove = ""; }
+                        }
+                        if root.cred-confirm-remove == cred.id : PrimaryButton {
+                            text: root.lang-en ? "Delete" : "确认删除";
+                            clicked => { root.cred-confirm-remove = ""; root.remove-credential(cred.id); }
+                        }
+                    }
+                }
+            }
+
+            // --- SFTP page ---------------------------------------------
+            if root.ifd-page == "sftp" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 24px;
+                spacing: 0;
+                alignment: start;
+                SectionHeader { text: "SFTP"; height: 24px; }
+                SettingRow {
+                    label: root.lang-en ? "SFTP follows terminal cd" : "SFTP 跟随 cd 更新";
+                    desc: root.lang-en
+                        ? "A cd in the terminal switches the SFTP panel to the same directory."
+                        : "终端里执行 cd 时,SFTP 面板自动切到相同目录。";
+                    Switch {
+                        on: root.sftp-follow-cd;
+                        toggled(v) => { root.sftp-follow-cd = v; root.set-sftp-follow-cd(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Open files in a tab" : "在标签页中打开文件";
+                    desc: root.lang-en
+                        ? "On: text files open as editor tabs in the main window (drag a tab to split it). Off: they open in a separate editor window."
+                        : "开启:文本文件以编辑器标签页在主界面中打开(拖动标签可分屏)。关闭:在单独的编辑器窗口中打开。";
+                    show-divider: false;
+                    Switch {
+                        on: root.editor-embedded;
+                        toggled(v) => { root.editor-embedded = v; root.set-editor-embedded(v); }
+                    }
+                }
+                Rectangle { height: 16px; }
+                SectionHeader { text: root.lang-en ? "SESSION SYNC" : "会话同步"; height: 24px; }
+                SettingRow {
+                    label: root.lang-en ? "Sync file uploads" : "文件上传同步";
+                    desc: root.lang-en
+                        ? "When input sync is on, uploads go to each participating session’s current SFTP folder."
+                        : "开启广播输入后，文件会上传到各参与会话当前的 SFTP 目录。";
+                    show-divider: false;
+                    Switch {
+                        on: root.sync-upload-enabled;
+                        toggled(v) => { root.sync-upload-enabled = v; root.set-sync-upload-enabled(v); }
+                    }
+                }
+                Rectangle { height: 6px; }
+                Text {
+                    text: root.lang-en
+                        ? "Use the Sync input button in the top-right toolbar to switch broadcasting on or off."
+                        : "在窗口右上角点击「广播输入」可开启或关闭广播。";
+                    color: Theme.text-muted; font-size: 11px * Theme.panel-font; wrap: word-wrap;
+                }
+                Rectangle { height: 16px; }
+                SectionHeader { text: root.lang-en ? "DOWNLOAD" : "下载"; height: 24px; }
+                SettingRow {
+                    label: root.lang-en ? "Always ask where to save" : "下载前总是询问保存位置";
+                    desc: root.lang-en
+                        ? "Every download prompts for a location instead of using the preset folder."
+                        : "开启后，每次下载都可以选择保存位置。关闭时使用预设下载目录。";
+                    Switch {
+                        on: root.download-always-ask;
+                        toggled(v) => { root.download-always-ask = v; root.set-download-always-ask(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Resume SFTP downloads" : "SFTP 断点续传";
+                    desc: root.lang-en
+                        ? "Keep .filepart files on interruption. Download again to the same folder to resume."
+                        : "中断或取消时保留 .filepart 文件，再次下载到同一目录即可续传。";
+                    show-divider: false;
+                    Switch {
+                        on: root.download-resume;
+                        toggled(v) => { root.download-resume = v; root.set-download-resume(v); }
+                    }
+                }
+                // External editor (#553), like Xshell / FinalShell.
+                VerticalLayout {
+                    padding-top: 14px;
+                    spacing: 8px;
+                    SectionHeader { text: root.lang-en ? "EXTERNAL EDITOR" : "外部编辑器"; height: 24px; }
+                    Text {
+                        text: root.lang-en
+                            ? "Used by \"Edit with external editor\". Leave it empty to use the system's default app for each file type (on Windows that can run .js / .vbs files instead of opening them)."
+                            : "用于「用外部编辑器编辑」。留空则按文件类型使用系统默认程序（Windows 下 .js / .vbs 等文件可能会被直接运行，而不是打开编辑）。";
+                        color: Theme.text-muted;
+                        font-size: 11px * Theme.panel-font;
+                        wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        LabeledInput {
+                            horizontal-stretch: 1;
+                            label: root.lang-en ? "Program" : "程序";
+                            placeholder: root.is-windows
+                                ? "C:\\Program Files\\Notepad++\\notepad++.exe"
+                                : (root.is-mac ? "/Applications/Visual Studio Code.app" : "/usr/bin/gedit");
+                            value <=> root.external-editor;
+                            accepted => { root.set-external-editor(root.external-editor, root.external-editor-args); }
+                        }
+                        VerticalLayout {
+                            alignment: end;
+                            GhostButton {
+                                text: root.lang-en ? "Browse…" : "选择程序…";
+                                clicked => { root.pick-external-editor(); }
+                            }
+                        }
+                    }
+                    LabeledInput {
+                        label: root.lang-en ? "Arguments (optional)" : "启动参数（可选）";
+                        placeholder: root.lang-en
+                            ? "e.g. -multiInst -nosession; {file} = the file, else it goes last"
+                            : "例如 -multiInst -nosession；{file} 代表文件，不写则放在最后";
+                        value <=> root.external-editor-args;
+                        accepted => { root.set-external-editor(root.external-editor, root.external-editor-args); }
+                    }
+                    HorizontalLayout {
+                        alignment: end;
+                        spacing: 8px;
+                        GhostButton {
+                            text: root.lang-en ? "Use system default" : "使用系统默认";
+                            clicked => {
+                                root.external-editor = "";
+                                root.external-editor-args = "";
+                                root.set-external-editor("", "");
+                            }
+                        }
+                        PrimaryButton {
+                            text: root.lang-en ? "Save" : "保存";
+                            clicked => { root.set-external-editor(root.external-editor, root.external-editor-args); }
+                        }
+                    }
+                }
+            }
+
+            // --- Local shells page (#533, #538) ------------------------
+            if root.ifd-page == "shells" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 24px;
+                spacing: 8px;
+                alignment: start;
+                SectionHeader { text: root.lang-en ? "LOCAL SHELLS" : "本地终端"; height: 24px; }
+                Text {
+                    text: root.is-windows
+                        ? (root.lang-en
+                            ? "PowerShell 7, Git Bash and Nushell are listed automatically when installed. Add any other shell here: the program starts directly as the tab's shell, e.g. C:\\msys64\\usr\\bin\\zsh.exe with arguments -l -i."
+                            : "已安装的 PowerShell 7、Git Bash 和 Nushell 会被自动列出。其他终端可在此添加：程序会直接作为标签页的 shell 启动，例如 C:\\msys64\\usr\\bin\\zsh.exe，参数 -l -i。")
+                        : (root.lang-en
+                            ? "PowerShell 7 and Nushell are listed automatically when installed. Add any other shell here: the program starts directly as the tab's shell, e.g. /usr/bin/fish with arguments -l."
+                            : "已安装的 PowerShell 7 和 Nushell 会被自动列出。其他终端可在此添加：程序会直接作为标签页的 shell 启动，例如 /usr/bin/fish，参数 -l。");
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                if root.shell-edit-id != "" : Text {
+                    text: root.shell-edit-builtin
+                        ? (root.lang-en
+                            ? "Editing a built-in shell. A blank name or program goes back to the original."
+                            : "正在编辑内置终端。名称或程序留空即恢复原值。")
+                        : (root.lang-en ? "Editing a custom shell." : "正在编辑自定义终端。");
+                    color: Theme.accent;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                LabeledInput {
+                    label: root.lang-en ? "Display name" : "显示名称";
+                    placeholder: "zsh";
+                    value <=> root.shell-new-name;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    LabeledInput {
+                        horizontal-stretch: 1;
+                        label: root.lang-en ? "Program" : "程序";
+                        placeholder: root.shell-edit-builtin
+                            ? (root.lang-en ? "Built-in default" : "内置默认")
+                            : (root.is-windows ? "C:\\msys64\\usr\\bin\\zsh.exe" : "/usr/bin/fish");
+                        value <=> root.shell-new-program;
+                    }
+                    VerticalLayout {
+                        alignment: end;
+                        GhostButton {
+                            text: root.lang-en ? "Browse…" : "选择程序…";
+                            clicked => { root.pick-shell-program(); }
+                        }
+                    }
+                }
+                LabeledInput {
+                    label: root.lang-en ? "Arguments (optional)" : "启动参数（可选）";
+                    placeholder: "-l -i";
+                    value <=> root.shell-new-args;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    LabeledInput {
+                        horizontal-stretch: 1;
+                        label: root.lang-en ? "Start folder (optional)" : "启动目录（可选）";
+                        placeholder: root.is-windows ? "D:\\Projects" : "~/projects";
+                        value <=> root.shell-new-directory;
+                    }
+                    VerticalLayout {
+                        alignment: end;
+                        GhostButton {
+                            text: root.lang-en ? "Browse…" : "选择目录…";
+                            clicked => { root.pick-shell-directory(); }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: 8px;
+                    if root.shell-edit-id != "" : GhostButton {
+                        text: root.lang-en ? "Cancel" : "取消";
+                        clicked => {
+                            root.shell-new-name = ""; root.shell-new-program = "";
+                            root.shell-new-args = ""; root.shell-new-directory = "";
+                            root.shell-edit-id = ""; root.shell-edit-builtin = false;
+                        }
+                    }
+                    PrimaryButton {
+                        text: root.shell-edit-id != ""
+                            ? (root.lang-en ? "Save changes" : "保存修改")
+                            : (root.lang-en ? "Add shell" : "添加终端");
+                        clicked => {
+                            if (root.shell-edit-id != "") {
+                                root.update-shell(root.shell-edit-id, root.shell-new-name,
+                                    root.shell-new-program, root.shell-new-args, root.shell-new-directory);
+                            } else {
+                                root.add-custom-shell(root.shell-new-name, root.shell-new-program,
+                                    root.shell-new-args, root.shell-new-directory);
+                            }
+                        }
+                    }
+                }
+                Rectangle { height: 1px; background: Theme.border-subtle; }
+                // Built-in and detected shells (#612): editable and removable;
+                // "Re-scan & reset" forgets every change and detects again.
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.lang-en ? "Built-in and detected" : "内置与自动检测";
+                        color: Theme.text-secondary;
+                        font-size: 12px * Theme.panel-font;
+                        vertical-alignment: center;
+                    }
+                    GhostButton {
+                        text: root.launchers-scanning
+                            ? (root.lang-en ? "Scanning…" : "正在检测…")
+                            : (root.lang-en ? "Re-scan & reset" : "重新检测并恢复");
+                        clicked => { root.reset-launchers("shells"); }
+                    }
+                }
+                Text {
+                    text: root.lang-en
+                        ? "Removed shells leave Quick connect and the + menu. Re-scan & reset brings every built-in shell back as it was found and lists newly installed ones; your own shells below are kept."
+                        : "删除的终端不再出现在快速连接和 + 菜单中。“重新检测并恢复”会把所有内置终端恢复为检测到的原样，并列出新安装的终端；下方自定义终端不受影响。";
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                for item in root.builtin-shells : BuiltinLauncherRow {
+                    item: item;
+                    lang-en: root.lang-en;
+                    edit => { root.edit-launcher(item.id); }
+                    set-hidden(hidden) => { root.set-launcher-hidden(item.id, hidden); }
+                }
+                Text {
+                    text: root.lang-en ? "Custom" : "自定义";
+                    color: Theme.text-secondary;
+                    font-size: 12px * Theme.panel-font;
+                }
+                if root.custom-shells.length == 0 : Text {
+                    text: root.lang-en ? "No custom shells yet." : "暂无自定义终端。";
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                }
+                for shell in root.custom-shells : Rectangle {
+                    height: 54px;
+                    border-radius: Theme.radius-sm;
+                    background: Theme.bg-elevated;
+                    HorizontalLayout {
+                        padding-left: 10px; padding-right: 8px; spacing: 8px;
+                        VerticalLayout {
+                            horizontal-stretch: 1; alignment: center;
+                            Text { text: shell.name; color: Theme.text-primary; font-size: 13px * Theme.panel-font; }
+                            Text {
+                                text: shell.program + (shell.args == "" ? "" : " " + shell.args)
+                                    + (shell.directory == "" ? "" : "  ·  " + shell.directory);
+                                color: Theme.text-muted; font-size: 11px * Theme.panel-font; overflow: elide;
+                            }
+                        }
+                        GhostButton {
+                            text: root.lang-en ? "Edit" : "编辑";
+                            clicked => { root.edit-launcher("system:custom:" + shell.id); }
+                        }
+                        GhostButton {
+                            text: root.lang-en ? "Remove" : "删除";
+                            clicked => { root.remove-custom-shell(shell.id); }
+                        }
+                    }
+                }
+            }
+
+            // --- WSL page ----------------------------------------------
+            if root.ifd-page == "wsl" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 24px;
+                spacing: 8px;
+                alignment: start;
+                SectionHeader { text: "WSL"; height: 24px; }
+                Text {
+                    text: root.lang-en
+                        ? "Add multiple WSL launch entries. A blank distribution uses the Windows default; ~ opens the selected Linux user's home directory."
+                        : "可添加多个 WSL 启动项。发行版留空时使用 Windows 默认发行版；~ 表示所选 Linux 用户的主目录。";
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                LabeledInput {
+                    label: root.lang-en ? "Display name" : "显示名称";
+                    placeholder: "Ubuntu";
+                    value <=> root.wsl-new-name;
+                }
+                LabeledInput {
+                    label: root.lang-en ? "Distribution (optional)" : "发行版（可选）";
+                    placeholder: "Ubuntu-24.04";
+                    value <=> root.wsl-new-distribution;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    LabeledInput {
+                        horizontal-stretch: 1;
+                        label: root.lang-en ? "Startup directory" : "启动目录";
+                        placeholder: "~ or /home/user/project";
+                        value <=> root.wsl-new-directory;
+                    }
+                    VerticalLayout {
+                        alignment: end;
+                        GhostButton {
+                            text: root.lang-en ? "Browse…" : "选择目录…";
+                            clicked => { root.pick-wsl-directory(); }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    PrimaryButton {
+                        text: root.lang-en ? "Add WSL" : "添加 WSL";
+                        clicked => {
+                            root.add-wsl-profile(root.wsl-new-name, root.wsl-new-distribution, root.wsl-new-directory);
+                            root.wsl-new-name = "WSL";
+                            root.wsl-new-distribution = "";
+                            root.wsl-new-directory = "~";
+                        }
+                    }
+                }
+                Rectangle { height: 1px; background: Theme.border-subtle; }
+                for profile in root.wsl-profiles : Rectangle {
+                    height: 54px;
+                    border-radius: Theme.radius-sm;
+                    background: Theme.bg-elevated;
+                    HorizontalLayout {
+                        padding-left: 10px; padding-right: 8px; spacing: 8px;
+                        VerticalLayout {
+                            horizontal-stretch: 1; alignment: center;
+                            Text { text: profile.name; color: Theme.text-primary; font-size: 13px * Theme.panel-font; }
+                            Text {
+                                text: (profile.distribution == "" ? (root.lang-en ? "Default distribution" : "默认发行版") : profile.distribution)
+                                    + "  ·  " + profile.directory;
+                                color: Theme.text-muted; font-size: 11px * Theme.panel-font; overflow: elide;
+                            }
+                        }
+                        GhostButton {
+                            text: root.lang-en ? "Remove" : "删除";
+                            clicked => { root.remove-wsl-profile(profile.id); }
+                        }
+                    }
+                }
+            }
+
+            // --- AI agents page (#427) ---------------------------------
+            if root.ifd-page == "agents" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 24px;
+                spacing: 8px;
+                alignment: start;
+                SectionHeader { text: root.lang-en ? "AI AGENTS" : "AI 智能体"; height: 24px; }
+                Text {
+                    text: root.is-windows
+                        ? (root.lang-en
+                            ? "Installed agents such as Claude Code, Codex and Gemini CLI are found automatically. Add any other agent here: the command runs in PowerShell, e.g. kiro-cli chat or & 'C:\\Tools\\My Agent\\agent.exe' --fast."
+                            : "Claude Code、Codex、Gemini CLI 等已安装的智能体会被自动识别。其他智能体可在此添加：命令在 PowerShell 中运行，例如 kiro-cli chat 或 & 'C:\\Tools\\My Agent\\agent.exe' --fast。")
+                        : (root.lang-en
+                            ? "Installed agents such as Claude Code, Codex and Gemini CLI are found automatically. Add any other agent here: the command runs in your login shell, e.g. kiro-cli chat."
+                            : "Claude Code、Codex、Gemini CLI 等已安装的智能体会被自动识别。其他智能体可在此添加：命令在登录 shell 中运行，例如 kiro-cli chat。");
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                // Where every agent starts (#629). A coding agent works on a
+                // repository, so a tab that opens in the user's profile folder
+                // means every session begins with a cd; the folder is set once.
+                Text {
+                    text: root.lang-en ? "Start folder for every agent" : "所有智能体的启动目录";
+                    color: Theme.text-secondary;
+                    font-size: 12px * Theme.panel-font;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        height: 26px;
+                        background: Theme.bg-root;
+                        border-radius: Theme.radius-sm;
+                        Text {
+                            x: 8px;
+                            width: parent.width - 16px;
+                            height: parent.height;
+                            text: root.agent-directory == ""
+                                ? (root.lang-en ? "(the user's home folder)" : "（用户主目录）")
+                                : root.agent-directory;
+                            color: root.agent-directory == "" ? Theme.text-muted : Theme.text-primary;
+                            font-size: Theme.fs-sm;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                    GhostButton {
+                        text: root.lang-en ? "Browse…" : "选择目录…";
+                        clicked => { root.pick-agent-default-directory(); }
+                    }
+                    if root.agent-directory != "" : GhostButton {
+                        text: root.lang-en ? "Use home" : "恢复默认";
+                        clicked => { root.clear-agent-default-directory(); }
+                    }
+                }
+                // Folders recorded by the working-folder popup, grouped per
+                // agent. The popup reads the same store, so the two views
+                // stay in sync: picking a folder there shows up here, and
+                // pruning a record here removes it from the popup's list.
+                if root.agent-folder-records.length > 0 : VerticalLayout {
+                    spacing: 4px;
+                    Text {
+                        text: root.lang-en ? "Folders recorded by the launch popup" : "启动弹窗记录的目录";
+                        color: Theme.text-secondary;
+                        font-size: 12px * Theme.panel-font;
+                    }
+                    for rec in root.agent-folder-records : VerticalLayout {
+                        spacing: 2px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: rec.name;
+                                color: Theme.text-primary;
+                                font-size: 12px * Theme.panel-font;
+                                vertical-alignment: center;
+                                horizontal-stretch: 1;
+                            }
+                            GhostButton {
+                                text: root.lang-en ? "Clear" : "清除记录";
+                                clicked => { root.clear-agent-folder-records(rec.id); }
+                            }
+                        }
+                        for dir in rec.directories : Rectangle {
+                            height: 26px;
+                            border-radius: Theme.radius-sm;
+                            background: Theme.bg-root;
+                            HorizontalLayout {
+                                padding-left: 8px;
+                                padding-right: 4px;
+                                spacing: 4px;
+                                Text {
+                                    text: dir;
+                                    color: Theme.text-primary;
+                                    font-family: Theme.font-mono;
+                                    font-size: Theme.fs-sm;
+                                    vertical-alignment: center;
+                                    horizontal-stretch: 1;
+                                    overflow: elide;
+                                }
+                                GhostButton {
+                                    text: root.lang-en ? "Remove" : "移除";
+                                    clicked => { root.remove-agent-folder-record(rec.id, dir); }
+                                }
+                            }
+                        }
+                    }
+                    Rectangle { height: 1px; background: Theme.border-subtle; }
+                }
+                Rectangle { height: 1px; background: Theme.border-subtle; }
+                if root.agent-edit-id != "" : Text {
+                    text: root.agent-edit-builtin
+                        ? (root.lang-en
+                            ? "Editing a detected agent. A blank name or command goes back to the original."
+                            : "正在编辑自动检测的智能体。名称或命令留空即恢复原值。")
+                        : (root.lang-en ? "Editing a custom agent." : "正在编辑自定义智能体。");
+                    color: Theme.accent;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                LabeledInput {
+                    label: root.lang-en ? "Display name" : "显示名称";
+                    placeholder: "Kiro";
+                    value <=> root.agent-new-name;
+                }
+                LabeledInput {
+                    label: root.lang-en ? "Command" : "启动命令";
+                    placeholder: "kiro-cli chat";
+                    value <=> root.agent-new-command;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    LabeledInput {
+                        horizontal-stretch: 1;
+                        label: root.lang-en ? "Start folder (optional)" : "启动目录（可选）";
+                        placeholder: root.is-windows ? "D:\\Projects\\app" : "~/projects/app";
+                        value <=> root.agent-new-directory;
+                    }
+                    VerticalLayout {
+                        alignment: end;
+                        GhostButton {
+                            text: root.lang-en ? "Browse…" : "选择目录…";
+                            clicked => { root.pick-agent-directory(); }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: 8px;
+                    if root.agent-edit-id != "" : GhostButton {
+                        text: root.lang-en ? "Cancel" : "取消";
+                        clicked => {
+                            root.agent-new-name = ""; root.agent-new-command = "";
+                            root.agent-new-directory = "";
+                            root.agent-edit-id = ""; root.agent-edit-builtin = false;
+                        }
+                    }
+                    PrimaryButton {
+                        text: root.agent-edit-id != ""
+                            ? (root.lang-en ? "Save changes" : "保存修改")
+                            : (root.lang-en ? "Add agent" : "添加智能体");
+                        clicked => {
+                            if (root.agent-edit-id != "") {
+                                root.update-agent(root.agent-edit-id, root.agent-new-name,
+                                    root.agent-new-command, root.agent-new-directory);
+                            } else {
+                                root.add-custom-agent(root.agent-new-name, root.agent-new-command,
+                                    root.agent-new-directory);
+                            }
+                        }
+                    }
+                }
+                Rectangle { height: 1px; background: Theme.border-subtle; }
+                // Detected agents (#612): editable and removable; "Re-scan &
+                // reset" forgets every change and detects again.
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.lang-en ? "Detected on this computer" : "本机检测到的智能体";
+                        color: Theme.text-secondary;
+                        font-size: 12px * Theme.panel-font;
+                        vertical-alignment: center;
+                    }
+                    GhostButton {
+                        text: root.launchers-scanning
+                            ? (root.lang-en ? "Scanning…" : "正在检测…")
+                            : (root.lang-en ? "Re-scan & reset" : "重新检测并恢复");
+                        clicked => { root.reset-launchers("agents"); }
+                    }
+                }
+                Text {
+                    text: root.builtin-agents.length == 0
+                        ? (root.lang-en ? "No known agent CLI was found." : "未检测到已知的智能体 CLI。")
+                        : (root.lang-en
+                            ? "Removed agents leave Quick connect and the + menu. Re-scan & reset brings every detected agent back as it was found and lists newly installed ones; your own agents below are kept."
+                            : "删除的智能体不再出现在快速连接和 + 菜单中。“重新检测并恢复”会把所有检测到的智能体恢复原样，并列出新安装的；下方自定义智能体不受影响。");
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                for item in root.builtin-agents : BuiltinLauncherRow {
+                    item: item;
+                    lang-en: root.lang-en;
+                    edit => { root.edit-launcher(item.id); }
+                    set-hidden(hidden) => { root.set-launcher-hidden(item.id, hidden); }
+                }
+                Text {
+                    text: root.lang-en ? "Custom" : "自定义";
+                    color: Theme.text-secondary;
+                    font-size: 12px * Theme.panel-font;
+                }
+                if root.custom-agents.length == 0 : Text {
+                    text: root.lang-en ? "No custom agents yet." : "暂无自定义智能体。";
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                }
+                for agent in root.custom-agents : Rectangle {
+                    height: 54px;
+                    border-radius: Theme.radius-sm;
+                    background: Theme.bg-elevated;
+                    HorizontalLayout {
+                        padding-left: 10px; padding-right: 8px; spacing: 8px;
+                        VerticalLayout {
+                            horizontal-stretch: 1; alignment: center;
+                            Text { text: agent.name; color: Theme.text-primary; font-size: 13px * Theme.panel-font; }
+                            Text {
+                                text: agent.command + (agent.directory == "" ? "" : "  ·  " + agent.directory);
+                                color: Theme.text-muted; font-size: 11px * Theme.panel-font; overflow: elide;
+                            }
+                        }
+                        GhostButton {
+                            text: root.lang-en ? "Edit" : "编辑";
+                            clicked => { root.edit-launcher("agent:custom:" + agent.id); }
+                        }
+                        GhostButton {
+                            text: root.lang-en ? "Remove" : "删除";
+                            clicked => { root.remove-custom-agent(agent.id); }
+                        }
+                    }
+                }
+            }
+
+            // --- Sidebars page -----------------------------------------
+            if root.ifd-page == "sidebar" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 24px;
+                spacing: 0;
+                alignment: start;
+                SectionHeader { text: root.lang-en ? "SIDEBARS" : "侧栏"; height: 24px; }
+                SettingRow {
+                    label: root.lang-en ? "Zen mode" : "专注模式";
+                    desc: root.lang-en
+                        ? "Hide side panels and collapsed edge strips so the terminal fills the window."
+                        : "隐藏侧栏、底栏和收起图标，让终端填满窗口内容区。";
+                    Switch {
+                        on: root.zen-mode;
+                        toggled(v) => { root.zen-mode = v; root.set-zen-mode(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Collapse the SFTP panel by default" : "默认收起 SFTP 侧栏";
+                    desc: root.lang-en
+                        ? "Takes effect on next launch; handy on low-spec jump hosts."
+                        : "下次启动生效;低配跳板机上可减少常驻面板开销。";
+                    Switch {
+                        on: root.collapse-sftp-default;
+                        toggled(v) => { root.collapse-sftp-default = v; root.set-collapse-sftp-default(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Auto-collapse Home after connecting" : "连接后自动收起 Home 侧栏";
+                    desc: root.lang-en
+                        ? "Collapse once on the first successful connection in this window. Reopen Home to keep it open."
+                        : "每个窗口仅在首次连接成功时自动收起。手动展开后，继续连接其他会话也会保持展开。";
+                    Switch {
+                        on: root.auto-collapse-home;
+                        toggled(v) => { root.auto-collapse-home = v; root.set-auto-collapse-home(v); }
+                    }
+                }
+                // Welcome page as a sidebar — lived on its own "Welcome page"
+                // settings page before; it is a sidebar option like the rest.
+                SettingRow {
+                    label: root.lang-en ? "Show the welcome page as a sidebar" : "欢迎页设为侧栏";
+                    desc: root.lang-en
+                        ? "Dock the session list on the left instead of a \"New tab\" tab; opened sessions fill the center."
+                        : "把会话列表停靠在左侧,不再用「新标签页」标签;打开的会话占据中央区域。";
+                    Switch {
+                        on: root.welcome-as-sidebar;
+                        // Applying this binding destroys/recreates the Welcome
+                        // subtree. Rust defers that work until this Switch
+                        // callback has returned, so do not mutate it here (#323).
+                        toggled(v) => { root.set-welcome-as-sidebar(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Quick commands as a sidebar" : "快捷命令作为侧栏";
+                    desc: root.lang-en
+                        ? "Allows the quick-command popup to be dragged to a window edge. After docking, use the sidebar or its collapsed icon."
+                        : "允许把快捷命令弹窗拖到窗口边缘；停靠后通过侧栏或收起图标使用。";
+                    show-divider: false;
+                    Switch {
+                        on: root.quick-commands-as-sidebar;
+                        toggled(v) => {
+                            root.quick-commands-as-sidebar = v;
+                            root.set-quick-commands-as-sidebar(v);
+                        }
+                    }
+                }
+            }
+
+            // --- Backup & restore page (#604) --------------------------
+            if root.ifd-page == "backup" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 24px;
+                spacing: 10px;
+                alignment: start;
+                SectionHeader { text: root.lang-en ? "BACK UP" : "备份"; height: 24px; }
+                Text {
+                    text: root.backup-inventory;
+                    color: Theme.text-muted; font-size: 11px * Theme.panel-font; wrap: word-wrap;
+                }
+                SettingRow {
+                    label: root.lang-en ? "Connections" : "连接";
+                    desc: root.lang-en
+                        ? "Saved connections with their groups, jump hosts and SFTP bookmarks."
+                        : "已保存的连接，含分组、跳板关系和 SFTP 书签。";
+                    Switch { on: root.backup-connections; toggled(v) => { root.backup-connections = v; } }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Saved logins" : "已保存身份";
+                    desc: root.lang-en ? "Logins shared by several connections." : "多个连接共用的登录身份。";
+                    Switch { on: root.backup-credentials; toggled(v) => { root.backup-credentials = v; } }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Quick commands" : "快捷命令";
+                    Switch { on: root.backup-quick; toggled(v) => { root.backup-quick = v; } }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Preferences" : "偏好设置";
+                    desc: root.lang-en
+                        ? "Appearance, terminal, input and other settings. Folders, window size and custom wallpaper files stay on this computer."
+                        : "外观、终端、输入等设置。本机文件夹路径、窗口大小和自定义壁纸文件不会备份。";
+                    Switch { on: root.backup-prefs; toggled(v) => { root.backup-prefs = v; } }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Include passwords and keys" : "包含密码和私钥";
+                    desc: root.lang-en
+                        ? "Off: no secret leaves this computer. On: they are encrypted with a passphrase you choose; Kimi Terminal cannot recover it if you forget it. Key files referenced by path are not copied."
+                        : "关闭：任何密钥都不会离开本机。开启：用你设定的口令加密，忘记口令将无法恢复。按路径引用的私钥文件不会被复制。";
+                    show-divider: false;
+                    Switch { on: root.backup-secrets; toggled(v) => { root.backup-secrets = v; } }
+                }
+                if root.backup-secrets : LabeledInput {
+                    label: root.lang-en ? "Passphrase (8+ characters)" : "口令（至少 8 个字符）";
+                    password: true;
+                    value <=> root.backup-passphrase;
+                }
+                if root.backup-secrets : LabeledInput {
+                    label: root.lang-en ? "Repeat passphrase" : "再次输入口令";
+                    password: true;
+                    value <=> root.backup-passphrase2;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: end;
+                    PrimaryButton {
+                        text: root.lang-en ? "Save backup file…" : "保存备份文件…";
+                        clicked => { root.backup-export-file(); }
+                    }
+                }
+
+                SectionHeader { text: root.lang-en ? "RESTORE" : "恢复"; height: 24px; }
+                if !root.restore-loaded : VerticalLayout {
+                    spacing: 10px;
+                    Text {
+                        text: root.lang-en
+                            ? "Nothing changes until you have checked the preview. Existing items are kept unless you choose to overwrite them."
+                            : "确认预览前不会做任何改动。默认保留现有配置，选择覆盖时才替换。";
+                        color: Theme.text-muted; font-size: 11px * Theme.panel-font; wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        PrimaryButton {
+                            text: root.lang-en ? "Open backup file…" : "打开备份文件…";
+                            clicked => { root.restore-open-file(); }
+                        }
+                    }
+                }
+                if root.restore-loaded : VerticalLayout {
+                    spacing: 10px;
+                    Rectangle {
+                        background: Theme.bg-panel-alt;
+                        border-radius: 6px;
+                        VerticalLayout {
+                            padding: 10px;
+                            Text {
+                                text: root.restore-preview;
+                                color: Theme.text-primary; font-size: 12px * Theme.panel-font; wrap: word-wrap;
+                            }
+                        }
+                    }
+                    if root.restore-locked : HorizontalLayout {
+                        spacing: 8px;
+                        LabeledInput {
+                            horizontal-stretch: 1;
+                            label: root.lang-en ? "Backup passphrase" : "备份口令";
+                            password: true;
+                            value <=> root.restore-passphrase;
+                        }
+                        GhostButton {
+                            y: parent.height - self.height;
+                            text: root.lang-en ? "Unlock" : "解锁";
+                            clicked => { root.restore-unlock(); }
+                        }
+                    }
+                    if root.restore-conflicts > 0 : SettingRow {
+                        label: root.lang-en ? "Overwrite conflicting items" : "覆盖冲突项";
+                        desc: root.lang-en
+                            ? "Replace your current version of each conflicting item with the one in the backup."
+                            : "用备份中的版本替换当前每个冲突项。";
+                        show-divider: false;
+                        Switch {
+                            on: root.restore-overwrite;
+                            toggled(v) => { root.restore-overwrite = v; root.restore-confirming = false; }
+                        }
+                    }
+                    if root.restore-confirming : Text {
+                        text: root.lang-en
+                            ? "This replaces " + root.restore-conflicts + " item(s) on this computer. Click Overwrite to continue."
+                            : "这将替换本机的 " + root.restore-conflicts + " 项配置。点击「确认覆盖」继续。";
+                        color: Theme.danger; font-size: 12px * Theme.panel-font; wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        GhostButton {
+                            text: root.lang-en ? "Cancel" : "取消";
+                            clicked => { root.restore-confirming = false; root.restore-cancel(); }
+                        }
+                        PrimaryButton {
+                            text: root.restore-confirming
+                                ? (root.lang-en ? "Overwrite" : "确认覆盖")
+                                : (root.lang-en ? "Restore" : "恢复");
+                            clicked => {
+                                if (root.restore-overwrite && root.restore-conflicts > 0 && !root.restore-confirming) {
+                                    root.restore-confirming = true;
+                                } else {
+                                    root.restore-confirming = false;
+                                    root.restore-apply(root.restore-overwrite && root.restore-conflicts > 0);
+                                }
+                            }
+                        }
+                    }
+                }
+                Text {
+                    text: root.backup-status;
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+            }
+
+            // --- Session log page (#265) -------------------------------
+            if root.ifd-page == "session-log" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 24px;
+                spacing: 0;
+                alignment: start;
+                SectionHeader { text: root.lang-en ? "SESSION LOG" : "会话日志"; height: 24px; }
+                SettingRow {
+                    label: root.lang-en ? "Record session logs" : "记录会话日志";
+                    desc: root.lang-en
+                        ? "Save each new terminal tab's output as timestamped plain text. Keystrokes are not recorded, so passwords typed at hidden prompts stay out of the log. A saved session can override this in its advanced options."
+                        : "将每个新终端标签页的输出保存为带时间戳的纯文本。不记录按键,在隐藏输入的提示处键入的密码不会进入日志。已保存会话可在高级选项中单独覆盖此设置。";
+                    Switch {
+                        on: root.session-log-enabled;
+                        toggled(v) => { root.session-log-enabled = v; root.set-session-log-enabled(v); }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Log folder" : "日志目录";
+                    desc: root.session-log-dir;
+                    show-divider: false;
+                    HorizontalLayout {
+                        spacing: 6px;
+                        if root.session-log-dir-custom : GhostButton {
+                            text: root.lang-en ? "Default" : "恢复默认";
+                            clicked => { root.reset-session-log-dir(); }
+                        }
+                        GhostButton {
+                            text: root.lang-en ? "Change…" : "更改…";
+                            clicked => { root.pick-session-log-dir(); }
+                        }
+                        GhostButton {
+                            text: root.lang-en ? "Open" : "打开";
+                            clicked => { root.open-session-log-dir(); }
+                        }
+                    }
+                }
+                Text {
+                    text: root.lang-en
+                        ? "One file per tab: <session>_<date-time>.log. Changes apply to tabs opened afterwards."
+                        : "每个标签页一个文件:<会话名>_<日期-时间>.log。修改仅对之后打开的标签页生效。";
+                    font-size: 11px * Theme.panel-font;
+                    color: Theme.text-muted;
+                    wrap: word-wrap;
+                }
+            }
+
+            // --- MCP page ----------------------------------------------
+            if root.ifd-page == "mcp" : VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                // Room below the config snippet so it scrolls clear of the
+                // card's bottom edge / resize grip.
+                padding-bottom: 24px;
+                spacing: 0;
+                alignment: start;
+                SectionHeader { text: "MODEL CONTEXT PROTOCOL"; height: 24px; }
+                SettingRow {
+                    label: root.lang-en ? "Enable MCP server" : "启用 MCP 服务";
+                    desc: root.lang-en
+                        ? "Allows local MCP clients to start Kimi Terminal mcp serve over stdio."
+                        : "允许本机 MCP 客户端通过 Kimi Terminal mcp serve 启动 stdio 服务。";
+                    Switch {
+                        on: root.mcp-enabled;
+                        toggled(v) => {
+                            root.mcp-enabled = v;
+                            root.set-mcp-permissions(v, root.mcp-use-saved-credentials, root.mcp-allow-commands, root.mcp-allow-file-transfers, root.mcp-allow-sudo, root.mcp-audit-enabled);
+                        }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Use saved credentials" : "使用已保存凭据";
+                    desc: root.lang-en
+                        ? "MCP may authenticate with saved passwords and private keys, but can never read them."
+                        : "MCP 可以使用已保存的密码和私钥完成认证，但永远不能读取其内容。";
+                    Switch {
+                        on: root.mcp-use-saved-credentials;
+                        toggled(v) => {
+                            root.mcp-use-saved-credentials = v;
+                            root.set-mcp-permissions(root.mcp-enabled, v, root.mcp-allow-commands, root.mcp-allow-file-transfers, root.mcp-allow-sudo, root.mcp-audit-enabled);
+                        }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Allow arbitrary SSH commands" : "允许任意 SSH 命令";
+                    desc: root.lang-en
+                        ? "Preview setting: permits run_command on saved SSH sessions."
+                        : "预览阶段设置：允许对已保存的 SSH 会话调用 run_command。";
+                    show-divider: false;
+                    Switch {
+                        on: root.mcp-allow-commands;
+                        toggled(v) => {
+                            root.mcp-allow-commands = v;
+                            root.set-mcp-permissions(root.mcp-enabled, root.mcp-use-saved-credentials, v, root.mcp-allow-file-transfers, root.mcp-allow-sudo, root.mcp-audit-enabled);
+                        }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Allow file transfers" : "允许文件传输";
+                    desc: root.lang-en
+                        ? "Permits MCP uploads from local paths and downloads to local directories."
+                        : "允许 MCP 从本地路径上传文件，以及将远程文件下载到本地目录。";
+                    show-divider: false;
+                    Switch {
+                        on: root.mcp-allow-file-transfers;
+                        toggled(v) => {
+                            root.mcp-allow-file-transfers = v;
+                            root.set-mcp-permissions(root.mcp-enabled, root.mcp-use-saved-credentials, root.mcp-allow-commands, v, root.mcp-allow-sudo, root.mcp-audit-enabled);
+                        }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Allow sudo / run as another user" : "允许 sudo / 以其他用户运行";
+                    desc: root.lang-en
+                        ? "Lets run_command elevate with sudo or run as another account. The saved password is piped to sudo and never shown. Off by default."
+                        : "允许 run_command 通过 sudo 提权或以其他账户运行。已保存的密码通过管道交给 sudo，不会显示。默认关闭。";
+                    show-divider: false;
+                    Switch {
+                        on: root.mcp-allow-sudo;
+                        toggled(v) => {
+                            root.mcp-allow-sudo = v;
+                            root.set-mcp-permissions(root.mcp-enabled, root.mcp-use-saved-credentials, root.mcp-allow-commands, root.mcp-allow-file-transfers, v, root.mcp-audit-enabled);
+                        }
+                    }
+                }
+                SettingRow {
+                    label: root.lang-en ? "Audit log" : "操作审计日志";
+                    desc: root.lang-en
+                        ? "Records every MCP and CLI operation per host in mcp-audit.jsonl beside sessions.json, with secrets redacted and a tamper-evident hash chain. View it with Kimi Terminal cli audit."
+                        : "按主机记录每次 MCP 和 CLI 操作，写入 sessions.json 旁的 mcp-audit.jsonl；敏感信息已脱敏，并以哈希链防篡改。可用 Kimi Terminal cli audit 查看。";
+                    show-divider: false;
+                    Switch {
+                        on: root.mcp-audit-enabled;
+                        toggled(v) => {
+                            root.mcp-audit-enabled = v;
+                            root.set-mcp-permissions(root.mcp-enabled, root.mcp-use-saved-credentials, root.mcp-allow-commands, root.mcp-allow-file-transfers, root.mcp-allow-sudo, v);
+                        }
+                    }
+                }
+                // Per-session MCP scope lives in the session editor (#432).
+                Rectangle { height: 10px; }
+                Text {
+                    text: root.lang-en
+                        ? "To keep a server manual-only, untick \"Allow MCP access to this session\" in its session editor."
+                        : "如需某台服务器仅供手动使用，请在其会话编辑窗口中取消勾选“允许 MCP 访问此会话”。";
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                Rectangle { height: 18px; }
+                SectionHeader { text: root.lang-en ? "CLIENT CONFIGURATION" : "客户端配置"; height: 22px; }
+                Text {
+                    text: root.lang-en
+                        ? "Add this entry under \"mcpServers\" in your MCP client's config (for example claude_desktop_config.json). Transport: stdio, local process only."
+                        : "把这段配置加到 MCP 客户端配置的 \"mcpServers\" 下（例如 claude_desktop_config.json）。传输方式：stdio，仅本机进程。";
+                    color: Theme.text-muted;
+                    font-size: 11px * Theme.panel-font;
+                    wrap: word-wrap;
+                }
+                Rectangle { height: 8px; }
+                // The snippet, with a copy button in its top-right corner.
+                Rectangle {
+                    border-radius: 6px;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    background: Theme.bg-elevated;
+                    height: mcp-json-text.preferred-height + 24px;
+                    mcp-json-text := Text {
+                        x: 12px;
+                        y: 12px;
+                        width: parent.width - 12px - 44px;
+                        text: root.mcp-config-json;
+                        color: Theme.text-primary;
+                        font-family: Theme.term-font-family;
+                        font-size: 12px * Theme.panel-font;
+                        wrap: char-wrap;
+                    }
+                    copy-btn := Rectangle {
+                        x: parent.width - self.width - 6px;
+                        y: 6px;
+                        width: 30px;
+                        height: 26px;
+                        border-radius: 5px;
+                        background: copy-ta.has-hover ? Theme.bg-hover : transparent;
+                        Text {
+                            text: root.mcp-json-copied ? "\u{E5CA}" : "\u{E14D}"; // check / content_copy
+                            font-family: "Material Icons";
+                            font-size: 16px * Theme.panel-font;
+                            color: root.mcp-json-copied ? Theme.success : Theme.text-secondary;
+                            width: 100%;
+                            height: 100%;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        copy-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.copy-text(root.mcp-config-json);
+                                root.mcp-json-copied = true;
+                            }
+                        }
+                    }
+                    // Flip the check back to the copy icon after a moment.
+                    Timer {
+                        interval: 1500ms;
+                        running: root.mcp-json-copied;
+                        triggered => { root.mcp-json-copied = false; }
+                    }
+                }
+            }
+
+            // --- Updates -----------------------------------------------
+                settings-pages-end := Rectangle { height: 0px; }
+                }
+            }
+        }
+    }
+}

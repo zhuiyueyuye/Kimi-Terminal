@@ -1,0 +1,149 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Kimi Terminal" AutomationProperties.AutomationId="KimiWizard"
+        Width="808" Height="496" ResizeMode="NoResize" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI, Microsoft YaHei"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" Foreground="#382318">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="DemiBold"/>
+      <Setter Property="Padding" Value="20,0"/>
+      <Setter Property="Height" Value="46"/>
+      <Setter Property="Background" Value="#FFFDF9"/>
+      <Setter Property="Foreground" Value="#553C2D"/>
+      <Setter Property="BorderBrush" Value="#D9C9B8"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border CornerRadius="11" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+              <Grid>
+                <Border Name="Tint" CornerRadius="10" Background="Transparent"/>
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"/>
+                <Border Name="Focus" CornerRadius="8" BorderThickness="2" Margin="3"/>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tint" Property="Background" Value="#14FF9B43"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Tint" Property="Background" Value="#25341805"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Focus" Property="BorderBrush" Value="#EDA14A"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="#E8DACB"/>
+                <Setter Property="Foreground" Value="#786352"/>
+                <Setter Property="BorderBrush" Value="#DDCBBA"/>
+                <Setter Property="Cursor" Value="Arrow"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="#B93D16"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderBrush" Value="#AB3814"/>
+    </Style>
+    <DrawingBrush x:Key="Paw" Stretch="Uniform">
+      <DrawingBrush.Drawing>
+        <GeometryDrawing Brush="#80432714" Geometry="M 16,13 C 11,13 3,22 5,26 C 7,31 13,27 16,27 C 19,27 25,31 27,26 C 29,22 21,13 16,13 Z M 1,12 A 3,4 0 1 1 7,12 A 3,4 0 1 1 1,12 M 8,5 A 3.5,4.7 0 1 1 15,5 A 3.5,4.7 0 1 1 8,5 M 17,5 A 3.5,4.7 0 1 1 24,5 A 3.5,4.7 0 1 1 17,5 M 25,12 A 3,4 0 1 1 31,12 A 3,4 0 1 1 25,12"/>
+      </DrawingBrush.Drawing>
+    </DrawingBrush>
+  </Window.Resources>
+  <Viewbox Stretch="Uniform">
+    <Border Name="Paper" Width="772" Height="460" Margin="18" CornerRadius="23" BorderBrush="#DBBFA7" BorderThickness="1" Background="#FFFCF6">
+      <Border.Effect><DropShadowEffect Color="#321707" ShadowDepth="4" BlurRadius="17" Opacity="0.23"/></Border.Effect>
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="61"/><RowDefinition/></Grid.RowDefinitions>
+        <Grid Name="TitleBar" Background="Transparent">
+          <StackPanel Orientation="Horizontal" Margin="24,0">
+            <Border Width="29" Height="25" CornerRadius="7" Background="#422718">
+              <Path Stroke="#FFD599" StrokeThickness="2" StrokeEndLineCap="Round" StrokeStartLineCap="Round" StrokeLineJoin="Round" Data="M7,8 L12,12.5 L7,17 M15,17 L21,17"/>
+            </Border>
+            <TextBlock Text="Kimi Terminal" FontFamily="Segoe UI" FontWeight="Bold" FontSize="18" Margin="10,0,11,1" VerticalAlignment="Center"/>
+            <TextBlock Name="Mode" FontSize="13" Foreground="#806452" VerticalAlignment="Center"/>
+          </StackPanel>
+          <Button Name="Dismiss" AutomationProperties.Name="关闭窗口" Width="34" Height="34" Padding="0" Margin="0,0,16,0" HorizontalAlignment="Right" Background="Transparent" BorderBrush="Transparent">
+            <Path Stroke="#755743" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,1 L12,12 M12,1 L1,12"/>
+          </Button>
+        </Grid>
+        <Grid Grid.Row="1" Margin="19,0,19,19">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="301"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Border CornerRadius="17" Background="#FFE1AB">
+            <Grid>
+              <Canvas ClipToBounds="True" IsHitTestVisible="False">
+                <Ellipse Width="258" Height="258" Fill="#FFC477" Canvas.Left="21" Canvas.Top="55"/>
+                <Rectangle Width="49" Height="45" Fill="{StaticResource Paw}" Canvas.Left="23" Canvas.Top="39" Opacity=".37"><Rectangle.RenderTransform><RotateTransform Angle="-24"/></Rectangle.RenderTransform></Rectangle>
+                <Rectangle Width="32" Height="30" Fill="{StaticResource Paw}" Canvas.Left="253" Canvas.Top="308" Opacity=".4"><Rectangle.RenderTransform><RotateTransform Angle="25"/></Rectangle.RenderTransform></Rectangle>
+                <Path Fill="#CC651E" Data="M251 21 Q253 36 265 38 Q253 40 251 55 Q249 40 237 38 Q249 36 251 21 Z M270 47 Q271 54 277 55 Q271 56 270 63 Q269 56 263 55 Q269 54 270 47 Z"/>
+                <Path Stroke="#AD5423" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M22 307 L37 302 M24 286 L36 288 M32 323 L43 315"/>
+              </Canvas>
+              <Grid Name="Portrait" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin=".5,.5">
+                <Grid.RenderTransform><RotateTransform Angle="-3"/></Grid.RenderTransform>
+                <Border Background="#FFFFFB" Padding="8,8,8,12" CornerRadius="7">
+                  <Border.Effect><DropShadowEffect Color="#80380F" BlurRadius="14" ShadowDepth="4" Opacity=".24"/></Border.Effect>
+                  <StackPanel>
+                    <Image Name="Movie" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="橘猫动图"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                      <Rectangle Width="16" Height="15" Fill="{StaticResource Paw}" Margin="0,0,7,0"/>
+                      <TextBlock Name="Caption" FontSize="14" FontWeight="Bold" Foreground="#794423"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+                <Rectangle Width="76" Height="21" VerticalAlignment="Top" Margin="0,-11,0,0" Fill="#D6F7AF52" RenderTransformOrigin=".5,.5">
+                  <Rectangle.RenderTransform><RotateTransform Angle="7"/></Rectangle.RenderTransform>
+                </Rectangle>
+              </Grid>
+            </Grid>
+          </Border>
+          <Grid Grid.Column="1" Name="Page" Margin="34,23,15,23">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <StackPanel Orientation="Horizontal">
+              <Border Background="#FCE7D3" CornerRadius="7" Padding="10,5">
+                <TextBlock Name="Stage" FontSize="13" FontWeight="Bold" Foreground="#A53D12"/>
+              </Border>
+              <TextBlock Name="Version" Foreground="#866D58" VerticalAlignment="Center" Margin="12,0,0,0" FontFamily="Segoe UI" FontSize="13"/>
+            </StackPanel>
+            <StackPanel Name="PageBody" Grid.Row="1" VerticalAlignment="Center">
+              <TextBlock Name="Heading" AutomationProperties.AutomationId="Heading" FontWeight="Bold" FontSize="26" TextWrapping="Wrap" LineHeight="39"/>
+              <StackPanel Name="Agreement" Visibility="Collapsed" Margin="0,7,0,0">
+                <StackPanel.Resources>
+                  <Style x:Key="Clause" TargetType="TextBlock">
+                    <Setter Property="FontSize" Value="14"/>
+                    <Setter Property="Foreground" Value="#624532"/>
+                    <Setter Property="TextWrapping" Value="Wrap"/>
+                    <Setter Property="LineHeight" Value="21"/>
+                    <Setter Property="Margin" Value="0,0,0,7"/>
+                  </Style>
+                </StackPanel.Resources>
+                <TextBlock Style="{StaticResource Clause}"><Bold Foreground="#A53D12">开源整活　</Bold>本耄是个开源小玩具，陪你学习、整活。哈气是玩笑，开源许可照旧。</TextBlock>
+                <TextBlock Style="{StaticResource Clause}"><Bold Foreground="#A53D12">谨慎落爪　</Bold>软件按现状提供。只连获准访问的主机，回车前看仔细，本耄可不会帮你撤回命令。</TextBlock>
+                <TextBlock Style="{StaticResource Clause}"><Bold Foreground="#A53D12">提前备份　</Bold>卸载会删除本机保存的会话和个人配置。重要数据请先备份，数据可没有九条命！</TextBlock>
+                <Border Background="#FCE7D3" CornerRadius="10" Margin="0,3,0,0">
+                  <CheckBox Name="AcceptTerms" AutomationProperties.AutomationId="AcceptTerms"
+                            IsChecked="False" Cursor="Hand" Padding="7,0,0,0" Margin="12,9"
+                            VerticalContentAlignment="Center" FontSize="14" FontWeight="DemiBold"
+                            Foreground="#78310E" Content="我已阅读并同意《本耄哈气协议》"/>
+                </Border>
+              </StackPanel>
+              <TextBlock Name="Description" FontSize="15" Foreground="#72533D" Margin="0,10,0,0" TextWrapping="Wrap" LineHeight="26"/>
+              <StackPanel Name="Location" Margin="0,17,0,0">
+                <TextBlock Text="安装位置" Foreground="#6F4831" FontSize="13" Margin="0,0,0,7"/>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Border CornerRadius="9" BorderBrush="#DBC5B0" BorderThickness="1" Background="White" Padding="9,0">
+                    <TextBox Name="Folder" AutomationProperties.Name="安装位置" FontSize="14" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="220"/>
+                  </Border>
+                  <Button Name="Browse" Grid.Column="1" Height="40" Margin="8,0,0,0" Padding="15,0" FontSize="14" Content="浏览"/>
+                </Grid>
+              </StackPanel>
+              <TextBlock Name="Hint" Margin="0,14,0,0" FontSize="13" Foreground="#94542E" TextWrapping="Wrap" LineHeight="21" MaxHeight="63" TextTrimming="CharacterEllipsis"/>
+              <ProgressBar Name="Progress" AutomationProperties.AutomationId="WizardProgress" AutomationProperties.Name="当前进度" Height="10" BorderThickness="0" Background="#F6DFC7" Foreground="#C94E1D" Margin="0,18,0,0"/>
+            </StackPanel>
+            <StackPanel Name="Choices" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"/>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Border>
+  </Viewbox>
+</Window>
