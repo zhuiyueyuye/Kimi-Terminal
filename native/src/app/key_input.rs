@@ -168,9 +168,6 @@ pub(super) fn wire_key_input(
         let ctx = ctx.clone();
         window.on_reconnect_tab_only(move |id| { try_reconnect(&id, &ctx); });
     }
-    // For pasting images / copied files (#605); taken before `ctx` moves.
-    let paste_sftp_handles = ctx.sftp_handles.clone();
-    let paste_tab_statuses = ctx.tab_statuses.clone();
     wire_tunnel_callbacks(
         window,
         handles.clone(),
@@ -565,6 +562,8 @@ pub(super) fn wire_key_input(
         // Shared timestamp: the last time the Shift key alone was pressed
         // (key="", shift=true).  Used by the time-based Backspace filter below.
         let last_shift_time: Arc<Mutex<Option<std::time::Instant>>> = Arc::new(Mutex::new(None));
+        let ctx = ctx.clone();
+        let broadcast = broadcast.clone();
         window.on_send_key(move |tab_id: SharedString, key: SharedString, ctrl: bool, alt: bool, shift: bool| {
             if broadcast.reviewing() { return; }
             // ── Enter on a disconnected tab → reconnect in place (#79) ──────
@@ -846,8 +845,7 @@ pub(super) fn wire_key_input(
             if !bytes.is_empty() {
                 let h = handles.borrow();
                 if broadcast.enabled_for(tab_id.as_str()) {
-                    let online = ctx.tab_statuses.lock().unwrap().iter().filter(|(_,v)| v.state==1 && !v.is_rdp)
-                        .map(|(id,_)| id.clone()).collect::<HashSet<_>>();
+                    let online = broadcast::online_terminals(&ctx.tab_statuses);
                     let blocked = broadcast.blocked_in(&online);
                     if matches!(key.as_str(), "\n" | "\r") && !ctrl && !alt
                         && broadcast.review_return(&ctx, &h, &online, &blocked, tab_id.as_str(), &bytes) {
@@ -982,53 +980,48 @@ pub(super) fn wire_key_input(
             }
         });
     }
-    // Middle-click / Ctrl+Shift+V: paste clipboard text into PTY.
-    // Full clipboard payload for an open multi-line review dialog lives only
-    // in `pending_paste` (not in a Slint string property): the software
-    // renderer panics when a huge Text layout overflows i16 coordinates
-    // (#434 / slint#12985).
-    let pending_paste: Arc<PendingPaste> = Arc::new(Mutex::new(None));
+    // Keyboard, context menu and mouse pastes share this window's selection.
+    // Each request owns its preview and full payload until it reaches the UI.
+    enum ReadPaste {
+        Direct(String),
+        Review { full: PendingPaste, preview: String, large: bool },
+    }
+    let pending_paste = Rc::new(RefCell::new(None));
     {
-        let handles = handles.clone();
-        let bufs = bufs.clone();
-        let weak = window.as_weak();
+        let ctx = ctx.clone();
+        let broadcast = broadcast.clone();
         let pending_paste = pending_paste.clone();
-        let sftp_handles = paste_sftp_handles.clone();
-        let tab_statuses = paste_tab_statuses.clone();
         window.on_paste_from_clipboard(move |tab_id: SharedString| {
-            // Clone the (Send) command sender for this tab so the clipboard read
-            // can run off the UI thread.  Reading arboard on the event-loop
-            // thread is what froze the app on middle-click / paste — see the
-            // copy handler above for the deadlock explanation.
-            let sender = handles
-                .borrow()
-                .get(tab_id.as_str())
-                .map(|h| h.commands.clone());
-            let Some(sender) = sender else { return };
-            let bracketed = terminal_uses_bracketed_paste(&bufs, tab_id.as_str());
-            let confirm_multiline = weak
-                .upgrade()
-                .map(|w| w.get_paste_confirm_enabled())
-                .unwrap_or(true);
+            let Some(w) = ctx.weak.upgrade() else { return };
+            if w.get_paste_confirm_open() || broadcast.reviewing() {
+                return;
+            }
+            let tab_id = tab_id.to_string();
+            let Some(targets) = broadcast.paste_targets(&ctx, &tab_id) else { return };
+            let confirm_multiline = w.get_paste_confirm_enabled();
             // Where an image or copied file would have to go if the clipboard
             // holds no text (#605): the tab's SFTP connection, or this
             // machine for a local shell. Serial / Telnet tabs have neither.
-            let paste_target = sftp_handles
+            let paste_target = ctx.sftp_handles
                 .lock()
                 .ok()
                 .and_then(|h| h.get(tab_id.as_str()).map(|s| s.commands.clone()))
                 .map(clipboard_paste::PasteTarget::Remote)
                 .or_else(|| {
-                    tab_statuses
+                    ctx.tab_statuses
                         .lock()
                         .ok()
                         .and_then(|s| s.get(tab_id.as_str()).map(|status| status.is_local))
                         .filter(|is_local| *is_local)
                         .map(|_| clipboard_paste::PasteTarget::Local)
                 });
-            let weak = weak.clone();
-            let pending_paste = pending_paste.clone();
-            let tab_id = tab_id.to_string();
+            let weak = w.as_weak();
+            let source = tab_id.clone();
+            let sender = ctx.handles.borrow()[&tab_id].commands.clone();
+            let bracketed = terminal_uses_bracketed_paste(&ctx.bufs, &tab_id);
+            // Clipboard access can block on another window. Keep it and the
+            // bounded preview calculation off the Slint event loop (#434).
+            let (tx, rx) = futures::channel::oneshot::channel();
             std::thread::spawn(move || {
                 let mut clipboard = match arboard::Clipboard::new() {
                     Ok(clipboard) => clipboard,
@@ -1042,71 +1035,73 @@ pub(super) fn wire_key_input(
                     if let Some(target) = paste_target {
                         if let Some(payload) = clipboard_paste::read_clipboard_payload(&mut clipboard) {
                             drop(clipboard);
-                            paste_clipboard_payload(&weak, &tab_id, &sender, bracketed, target, payload);
+                            paste_clipboard_payload(&weak, &source, &sender, bracketed, target, payload);
                             return;
                         }
                     }
                 }
-                match text.ok_or(arboard::Error::ContentNotAvailable) {
-                    Ok(text) => {
-                        let force_review = text.len() > 100 * 1024;
-                        if text.contains(['\r', '\n']) && (confirm_multiline || force_review) {
-                            let large = paste_requires_large_review(&text);
-                            // Only a bounded preview enters the UI tree. Confirm
-                            // reads the full payload via take_pending_paste.
-                            let preview = store_pending_paste(&pending_paste, tab_id.clone(), text);
-                            let _ = slint::invoke_from_event_loop(move || {
-                                if let Some(w) = weak.upgrade() {
-                                    w.set_paste_confirm_tab(tab_id.into());
-                                    w.set_paste_confirm_preview(preview.into());
-                                    w.set_paste_confirm_large(large);
-                                    w.set_paste_confirm_open(true);
-                                }
-                            });
-                        } else {
-                            let bytes = encode_pasted_text(&text, bracketed);
-                            let _ = sender.send(SessionCommand::RawInput(bytes));
-                        }
+                drop(clipboard);
+                let Some(text) = text else { return };
+                let read = if text.contains(['\r', '\n']) && (confirm_multiline || text.len() > 100 * 1024) {
+                    let full = PendingPaste::default();
+                    let large = paste_requires_large_review(&text);
+                    let preview = store_pending_paste(&full, source, text);
+                    ReadPaste::Review { full, preview, large }
+                } else {
+                    ReadPaste::Direct(text)
+                };
+                let _ = tx.send(read);
+            });
+            let ctx = ctx.clone();
+            let broadcast = broadcast.clone();
+            let pending_paste = pending_paste.clone();
+            let _ = slint::spawn_local(async move {
+                let Ok(read) = rx.await else { return };
+                let Some(w) = ctx.weak.upgrade() else { return };
+                // A concurrent read must never replace the payload under a
+                // visible confirmation, even when both use the same tab.
+                if w.get_paste_confirm_open() || broadcast.reviewing() {
+                    return;
+                }
+                match read {
+                    ReadPaste::Direct(text) => broadcast.paste_text(&ctx, &tab_id, targets, &text),
+                    ReadPaste::Review { full, preview, large } => {
+                        w.set_paste_confirm_count(targets.count());
+                        *pending_paste.borrow_mut() = Some((full, targets));
+                        w.set_paste_confirm_tab(tab_id.into());
+                        w.set_paste_confirm_preview(preview.into());
+                        w.set_paste_confirm_large(large);
+                        w.set_paste_confirm_open(true);
                     }
-                    Err(e) => tracing::warn!("paste_from_clipboard: clipboard error: {}", e),
                 }
             });
         });
     }
 
-    // Accept a previously reviewed multi-line paste (#262).
     {
-        let handles_paste = handles.clone();
-        let bufs_paste = bufs.clone();
         let pending_paste = pending_paste.clone();
-        let weak = window.as_weak();
+        let ctx = ctx.clone();
         window.on_paste_confirmed(move |tab_id: SharedString| {
-            let Some(sender) = handles_paste
-                .borrow()
-                .get(tab_id.as_str())
-                .map(|h| h.commands.clone())
-            else {
-                return;
-            };
-            let text = take_pending_paste(&pending_paste, tab_id.as_str());
-            if let Some(w) = weak.upgrade() {
+            let Some((full, targets)) = pending_paste.borrow_mut().take() else { return };
+            if let Some(w) = ctx.weak.upgrade() {
                 w.set_paste_confirm_open(false);
+                w.set_paste_confirm_preview("".into());
             }
-            let Some(text) = text else {
-                tracing::warn!("paste_confirmed: no pending paste payload for tab {tab_id}");
-                return;
-            };
-            let bracketed = terminal_uses_bracketed_paste(&bufs_paste, tab_id.as_str());
-            let _ = sender.send(SessionCommand::RawInput(encode_pasted_text(
-                &text, bracketed,
-            )));
+            if let Some(text) = take_pending_paste(&full, tab_id.as_str()) {
+                broadcast.paste_text(&ctx, tab_id.as_str(), targets, &text);
+            }
         });
     }
-
     {
-        let pending_paste = pending_paste.clone();
+        let weak = window.as_weak();
         window.on_paste_confirm_cancelled(move || {
-            clear_pending_paste(&pending_paste);
+            if let Some((full, _)) = pending_paste.borrow_mut().take() {
+                clear_pending_paste(&full);
+            }
+            if let Some(w) = weak.upgrade() {
+                w.set_paste_confirm_preview("".into());
+                w.set_paste_confirm_open(false);
+            }
         });
     }
 

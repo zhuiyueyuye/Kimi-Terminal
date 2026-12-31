@@ -1391,6 +1391,7 @@ export component AppWindow inherits Window {
     // Multi-line terminal paste safety prompt (#262).
     in-out property <bool> paste-confirm-open: false;
     in-out property <string> paste-confirm-tab;
+    in-out property <int> paste-confirm-count: 1;
     // Preview only — Rust truncates this before set. The full paste payload
     // lives on the Rust side until the user confirms (#434 / slint#12985).
     in-out property <string> paste-confirm-preview;
@@ -5522,13 +5523,18 @@ export component AppWindow inherits Window {
         covered: root.active-modal != ModalKind.paste-confirm;
         dismiss-on-backdrop: false;
         confirm-on-enter: true;
-        title: root.lang-en ? "Confirm multi-line paste" : "确认多行粘贴";
+        title: root.paste-confirm-count > 1
+            ? (root.lang-en ? "Paste to " + root.paste-confirm-count + " terminals?"
+                            : "确认粘贴到 " + root.paste-confirm-count + " 个终端")
+            : (root.lang-en ? "Confirm multi-line paste" : "确认多行粘贴");
         message: root.lang-en
             ? "The clipboard contains line breaks and may execute multiple commands. Review it before pasting."
             : "剪贴板内容包含换行，粘贴后可能连续执行多个命令，请确认内容后再继续。";
         detail: root.paste-confirm-preview;
         large-detail: root.paste-confirm-large;
-        confirm-label: root.lang-en ? "Paste" : "粘贴";
+        confirm-label: root.paste-confirm-count > 1
+            ? (root.lang-en ? "Broadcast paste" : "广播粘贴")
+            : (root.lang-en ? "Paste" : "粘贴");
         confirm => {
             root.paste-confirmed(root.paste-confirm-tab);
             root.paste-confirm-open = false;

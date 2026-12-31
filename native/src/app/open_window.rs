@@ -831,18 +831,21 @@ pub(super) fn open_window(
                 let w = weak.upgrade().unwrap();
                 let shot = w.window().take_snapshot().expect("two terminals");
                 image::save_buffer(folder.join("two-terminals.png"), shot.as_bytes(), shot.width(), shot.height(), image::ColorType::Rgba8).unwrap();
-                w.set_sync_input(false);
-                w.invoke_set_sync_input(false);
                 let id = w.get_active_tab_id();
                 assert!(w.get_tabs().iter().any(|t| t.local && t.connected && t.id == id));
+                let peer = w.get_tabs().iter()
+                    .find(|t| t.local && t.connected && t.id != id).expect("second CMD").id;
                 w.invoke_tab_decorate(id.clone(), "pin".into());
                 assert!(w.get_tabs().iter().any(|t| t.id == id && t.pinned));
-                shells.borrow().get(id.as_str()).expect("local CMD")
-                    .send_raw(b"echo KIMI-CMD-TAIL & exit\r".to_vec());
-                SmokeShells {
-                    weak: w.as_weak(), folder, buffers, id, center_on_first_event,
-                    step: SmokeStep::Exit, since: std::time::Instant::now(),
-                }.check();
+                w.invoke_broadcast_select("all".into(), "".into());
+                assert_eq!(w.get_broadcast_count(), 2);
+                assert!(!w.get_paste_confirm_enabled());
+                let smoke = SmokeShells {
+                    weak: w.as_weak(), folder, buffers, shells, id, peer, center_on_first_event,
+                    step: SmokeStep::PasteBoth, since: std::time::Instant::now(),
+                };
+                smoke.paste("BOTH");
+                smoke.check();
             });
         } else {
             window.invoke_connect_session("system:cmd".into());
@@ -870,14 +873,16 @@ pub(super) fn open_window(
 // order on the event loop, always following the original tab by id.
 #[cfg(any(windows, test))]
 #[derive(Debug)]
-enum SmokeStep { Exit, Reconnect, Batch }
+enum SmokeStep { PasteBoth, PasteOne, ReviewPaste, ConfirmedPaste, Exit, Reconnect, Batch }
 
 #[cfg(any(windows, test))]
 struct SmokeShells {
     weak: slint::Weak<AppWindow>,
     folder: std::path::PathBuf,
     buffers: TermBuffers,
+    shells: Rc<RefCell<HashMap<String, SessionHandle>>>,
     id: SharedString,
+    peer: SharedString,
     center_on_first_event: bool,
     step: SmokeStep,
     since: std::time::Instant,
@@ -885,6 +890,20 @@ struct SmokeShells {
 
 #[cfg(any(windows, test))]
 impl SmokeShells {
+    fn paste(&self, marker: &str) {
+        let weak = self.weak.clone();
+        let id = self.id.to_string();
+        let text = format!("echo KIMI-{marker}-A\r\necho KIMI-{marker}-B\r\n");
+        // As with real copy/paste, keep clipboard access off the UI thread.
+        std::thread::spawn(move || {
+            let written = arboard::Clipboard::new().and_then(|mut cb| cb.set_text(text));
+            slint::invoke_from_event_loop(move || {
+                written.expect("write smoke clipboard");
+                weak.upgrade().expect("paste window").invoke_paste_from_clipboard(id.into());
+            }).expect("schedule smoke paste");
+        });
+    }
+
     fn check(mut self) {
         let w = self.weak.upgrade().expect("smoke window closed");
         let tab = w.get_tabs().iter().find(|t| t.id == self.id).expect("lost pinned CMD");
@@ -892,6 +911,13 @@ impl SmokeShells {
         let live = w.get_tabs().iter().filter(|t| t.local && t.connected && !t.connecting).count();
         let screen = |id: &str| term_buf(&self.buffers, id)
             .map(|b| b.lock().unwrap().parser.screen().contents()).unwrap_or_default();
+        // Match the two output lines in order, not the commands echoed by CMD.
+        let echoed = |id: &SharedString, marker: &str| {
+            let prefix = format!("KIMI-{marker}-");
+            let text = screen(id.as_str());
+            text.lines().map(str::trim).filter(|line| line.starts_with(&prefix))
+                .eq([format!("{prefix}A"), format!("{prefix}B")])
+        };
         let save = |name: &str| {
             let shot = w.window().take_snapshot().expect("render shell preview");
             assert!(shot.width() > 0 && shot.height() > 0);
@@ -899,6 +925,46 @@ impl SmokeShells {
                 image::ColorType::Rgba8).expect("save shell preview");
         };
         match self.step {
+            SmokeStep::PasteBoth if echoed(&self.id, "BOTH") && echoed(&self.peer, "BOTH") => {
+                assert!(w.invoke_toggle_participation(self.peer.clone()));
+                assert!(!w.get_excluded_current());
+                assert_eq!(w.get_broadcast_count(), 1);
+                self.paste("ONLY");
+                self.step = SmokeStep::PasteOne;
+                self.since = std::time::Instant::now();
+            }
+            SmokeStep::PasteOne if echoed(&self.id, "ONLY") => {
+                w.invoke_broadcast_select("all".into(), "".into());
+                w.set_paste_confirm_enabled(true);
+                self.paste("REVIEW");
+                self.step = SmokeStep::ReviewPaste;
+                self.since = std::time::Instant::now();
+            }
+            SmokeStep::ReviewPaste if w.get_paste_confirm_open() => {
+                assert_eq!(w.get_paste_confirm_tab(), self.id);
+                assert_eq!(w.get_paste_confirm_count(), 2);
+                assert!(w.get_paste_confirm_preview().contains("KIMI-REVIEW-B"));
+                for id in [&self.id, &self.peer] {
+                    assert!(!screen(id.as_str()).contains("KIMI-REVIEW"), "paste before review");
+                }
+                save("broadcast-paste.png");
+                w.invoke_paste_confirmed(w.get_paste_confirm_tab());
+                assert!(!w.get_paste_confirm_open());
+                self.step = SmokeStep::ConfirmedPaste;
+                self.since = std::time::Instant::now();
+            }
+            SmokeStep::ConfirmedPaste if echoed(&self.id, "REVIEW") && echoed(&self.peer, "REVIEW") => {
+                // The later paste has reached both PTYs: a slow reader can't
+                // accidentally make the exclusion check pass early.
+                assert!(!screen(self.peer.as_str()).contains("KIMI-ONLY"), "paste leaked to excluded CMD");
+                w.set_paste_confirm_enabled(false);
+                w.set_sync_input(false);
+                w.invoke_set_sync_input(false);
+                self.shells.borrow().get(self.id.as_str()).expect("local CMD")
+                    .send_raw(b"echo KIMI-CMD-TAIL & exit\r".to_vec());
+                self.step = SmokeStep::Exit;
+                self.since = std::time::Instant::now();
+            }
             SmokeStep::Exit if !tab.connected && !tab.connecting => {
                 assert_eq!(live, 1);
                 assert!(screen(self.id.as_str()).contains("KIMI-CMD-TAIL"), "missing final CMD output");

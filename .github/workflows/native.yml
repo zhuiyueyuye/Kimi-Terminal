@@ -80,7 +80,7 @@ jobs:
             throw "Native window failure $($app.ExitCode)"
           }
           if (!(Test-Path (Join-Path $dir 'config'))) { throw 'Missing portable profile' }
-          foreach ($name in "home-dark","home-light","about-light","about-wallpaper","settings-sftp","settings-wallpaper","new-session","transfers","two-terminals","broadcast-selection","cmd-exited","cmd-reconnected","batch-terminals") {
+          foreach ($name in "home-dark","home-light","about-light","about-wallpaper","settings-sftp","settings-wallpaper","new-session","transfers","two-terminals","broadcast-selection","broadcast-paste","cmd-exited","cmd-reconnected","batch-terminals") {
             if (!(Test-Path "target/previews/$name.png")) { throw "Missing theme capture: $name" }
           }
           $key = Join-Path $dir 'config\secret.key'
@@ -151,4 +151,12 @@ jobs:
           $digest = (Get-FileHash "out/$setup" -Algorithm SHA256).Hash.ToLowerInvariant()
           if ((Get-Content "out/$setup.sha256" -Raw).Trim() -cne "$digest  $setup") { throw 'Release hash mismatch' }
           if (!(Test-Path "docs/releases/v$version.md")) { throw 'Missing versioned release notes' }
+          # Keep published files available during a rebuild. Never replace an
+          # existing version automatically, even after all checks pass.
+          $published = gh release list --limit 100 --json tagName --jq '.[].tagName'
+          if ($LASTEXITCODE) { throw 'Could not check published versions' }
+          if ($published -contains "v$version") {
+            Write-Host "::notice::v$version already exists. Review the tested native-windows artifact before replacing the release."
+            exit 0
+          }
           gh release create "v$version" @files $channel --target $env:GITHUB_SHA --title "Kimi Terminal $version" --notes-file "docs/releases/v$version.md"

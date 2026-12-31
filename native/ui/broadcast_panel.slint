@@ -58,8 +58,8 @@ export component BroadcastPanel inherits Rectangle {
             }
         }
         Text {
-            text: root.lang-en ? "Typing in a checked tab reaches all checked terminals in this window."
-                : "在勾选的终端中键入时，本窗口所有勾选的终端都会收到输入。";
+            text: root.lang-en ? "Typing or pasting text in a checked tab sends it to all checked terminals in this window. Line breaks may run commands."
+                : "在勾选的终端里键入或粘贴文本，会同步到本窗口所有勾选的终端。换行可能直接执行命令。";
             color: Theme.text-secondary; font-size: Theme.fs-sm;
             wrap: word-wrap;
         }
